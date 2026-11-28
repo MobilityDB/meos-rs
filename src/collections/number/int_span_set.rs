@@ -131,7 +131,11 @@ impl SpanSet for IntSpanSet {
         let d = delta.unwrap_or(0);
         let w = width.unwrap_or(0);
         let modified = unsafe {
-            meos_call!(meos_sys::intspanset_shift_scale(self.inner(), d, w, delta.is_some(), width.is_some()))
+            match (delta, width) {
+                (Some(_), None) => meos_call!(meos_sys::intspanset_shift(self.inner(), d)),
+                (None, Some(_)) => meos_call!(meos_sys::intspanset_scale(self.inner(), w)),
+                _ => meos_call!(meos_sys::intspanset_shift_scale(self.inner(), d, w)),
+            }
         };
         IntSpanSet::from_inner(modified)
     }

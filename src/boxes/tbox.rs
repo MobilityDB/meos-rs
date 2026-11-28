@@ -695,7 +695,11 @@ impl TBox {
         let d = delta.unwrap_or_default();
         let w = width.unwrap_or_default();
         let modified = unsafe {
-            meos_call!(meos_sys::tfloatbox_shift_scale(self.inner(), d, w, delta.is_some(), width.is_some()))
+            match (delta, width) {
+                (Some(_), None) => meos_call!(meos_sys::tfloatbox_shift_value(self.inner(), d)),
+                (None, Some(_)) => meos_call!(meos_sys::tfloatbox_scale_value(self.inner(), w)),
+                _ => meos_call!(meos_sys::tfloatbox_shift_scale_value(self.inner(), d, w)),
+            }
         };
         TBox::from_inner(modified)
     }

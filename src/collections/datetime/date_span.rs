@@ -196,13 +196,11 @@ impl Span for DateSpan {
             .try_into()
             .expect("Number too big");
         let modified = unsafe {
-            meos_call!(meos_sys::datespan_shift_scale(
-                self._inner.as_ptr(),
-                d,
-                w,
-                delta.is_some(),
-                width.is_some(),
-            ))
+            match (delta, width) {
+                (Some(_), None) => meos_call!(meos_sys::datespan_shift(self._inner.as_ptr(), d)),
+                (None, Some(_)) => meos_call!(meos_sys::datespan_scale(self._inner.as_ptr(), w)),
+                _ => meos_call!(meos_sys::datespan_shift_scale(self._inner.as_ptr(), d, w)),
+            }
         };
         DateSpan::from_inner(modified)
     }

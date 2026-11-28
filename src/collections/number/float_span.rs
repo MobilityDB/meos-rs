@@ -165,7 +165,11 @@ impl Span for FloatSpan {
         let d = delta.unwrap_or(0.0);
         let w = width.unwrap_or(0.0);
         let modified = unsafe {
-            meos_call!(meos_sys::floatspan_shift_scale(self.inner(), d, w, delta.is_some(), width.is_some()))
+            match (delta, width) {
+                (Some(_), None) => meos_call!(meos_sys::floatspan_shift(self.inner(), d)),
+                (None, Some(_)) => meos_call!(meos_sys::floatspan_scale(self.inner(), w)),
+                _ => meos_call!(meos_sys::floatspan_shift_scale(self.inner(), d, w)),
+            }
         };
         FloatSpan::from_inner(modified)
     }

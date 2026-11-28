@@ -141,7 +141,11 @@ impl SpanSet for DateSpanSet {
             .try_into()
             .expect("Number too big");
         let modified = unsafe {
-            meos_call!(meos_sys::datespanset_shift_scale(self.inner(), d, w, delta.is_some(), width.is_some()))
+            match (delta, width) {
+                (Some(_), None) => meos_call!(meos_sys::datespanset_shift(self.inner(), d)),
+                (None, Some(_)) => meos_call!(meos_sys::datespanset_scale(self.inner(), w)),
+                _ => meos_call!(meos_sys::datespanset_shift_scale(self.inner(), d, w)),
+            }
         };
         DateSpanSet::from_inner(modified)
     }
