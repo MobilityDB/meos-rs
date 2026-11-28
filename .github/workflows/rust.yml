@@ -96,11 +96,12 @@ jobs:
         submodules: recursive
 
     # The libraries a MEOS build with every family finds on the system beside the ones
-    # meos-src builds: libxml2 and zlib, and PROJ and SQLite for the GDAL below.
+    # meos-src builds: libxml2 and zlib, PROJ and SQLite for the GDAL below, and GEOS, which
+    # the geos crate links as the geometry type of the object layer.
     - name: Install build tools
       run: |
         sudo apt-get update
-        sudo apt-get install -y cmake clang libclang-dev pkg-config sqlite3 libsqlite3-dev libproj-dev libxml2-dev zlib1g-dev libnetcdf-dev
+        sudo apt-get install -y cmake clang libclang-dev pkg-config sqlite3 libsqlite3-dev libproj-dev libxml2-dev zlib1g-dev libnetcdf-dev libgeos-dev
 
     # The RASTER family links GDAL, built without GEOS by the script MEOS-API's
     # provision-meos action builds it with, at the commit the system job pins.
