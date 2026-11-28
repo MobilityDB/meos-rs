@@ -99,8 +99,42 @@ fn main() {
     println!("cargo:rustc-link-search=native={}", h3_lib_dir.display());
     println!("cargo:rustc-link-lib=static=h3");
 
-    // and the system libraries MEOS links
+    // and the system libraries MEOS links, GDAL from the directory its install states: the
+    // linker of recent Rust on Linux, rust-lld, searches no /usr/local/lib of its own
+    println!("cargo:rerun-if-env-changed=GDAL_ROOT");
+    for dir in gdal_lib_dirs() {
+        println!("cargo:rustc-link-search=native={dir}");
+    }
     println!("cargo:rustc-link-lib=dylib=gdal");
     println!("cargo:rustc-link-lib=dylib=xml2");
     println!("cargo:rustc-link-lib=dylib=z");
+}
+
+/// The directories holding the GDAL library the build links: `lib` of `GDAL_ROOT` when the
+/// environment names one, as CMake's FindGDAL reads it, else the `-L` directories of
+/// `gdal-config --libs`; none when neither is there, the linker's own search path then deciding.
+/// It probes the installed library as `#detect_meos_via_pkg_config` of `sys/build.rs` probes
+/// MEOS, through the configuration program GDAL installs since this crate has no pkg-config
+/// dependency, as geos-sys reads `geos-config`.
+fn gdal_lib_dirs() -> Vec<String> {
+    if let Ok(root) = std::env::var("GDAL_ROOT") {
+        return vec![format!("{root}/lib")];
+    }
+    std::process::Command::new("gdal-config")
+        .arg("--libs")
+        .output()
+        .ok()
+        .filter(|out| out.status.success())
+        .map(|out| link_dirs(&String::from_utf8_lossy(&out.stdout)))
+        .unwrap_or_default()
+}
+
+/// The `-L` directories of a linker command line, in their order.
+fn link_dirs(flags: &str) -> Vec<String> {
+    flags
+        .split_whitespace()
+        .filter_map(|flag| flag.strip_prefix("-L"))
+        .filter(|dir| !dir.is_empty())
+        .map(str::to_owned)
+        .collect()
 }
