@@ -70,7 +70,7 @@ fn main() {
 
             // Print only 1 out of 1000 records
             if no_records % 1000 == 0 {
-                let t_out = rec.t.to_string();
+                let t_out = rec.t.format("%Y-%m-%d %H:%M:%S");
                 let point_buffer = format!(
                     "SRID=4326;Point({} {})@{}+00",
                     rec.longitude, rec.latitude, t_out
