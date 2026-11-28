@@ -41,7 +41,9 @@ python3 "$REPO/sys/allowlist.py" "$CATALOG" "$PREFIX/include" "$REPO/sys"
 rm -rf "$TARGET"
 PKG_CONFIG_LIBDIR="$PREFIX/lib/pkgconfig" \
   cargo build --manifest-path "$REPO/sys/Cargo.toml" --features bindgen --target-dir "$TARGET"
-mapfile -t OUT < <(find "$TARGET" -path '*/meos-sys-*/out/bindings.rs')
+# Cargo writes a build script's output to build/<package>-<hash>/out, and to
+# build/<package>/<hash>/out since its newer build-directory layout.
+mapfile -t OUT < <(find "$TARGET" \( -path '*/build/meos-sys-*/out/bindings.rs' -o -path '*/build/meos-sys/*/out/bindings.rs' \))
 if [ "${#OUT[@]}" -ne 1 ]; then
   echo "expected one bindings.rs under $TARGET, found ${#OUT[@]}" >&2
   exit 1
