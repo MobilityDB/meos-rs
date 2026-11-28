@@ -57,6 +57,7 @@ pub const MEOS_FLAG_T: u32 = 64;
 pub const MEOS_FLAG_GEODETIC: u32 = 128;
 pub const MEOS_FLAG_GEOM: u32 = 256;
 pub const MEOS_FLAG_PARTS: u32 = 512;
+pub const MEOS_FLAG_WHOLE: u32 = 1024;
 pub const MEOS_ARRAY_INITIAL_SIZE: u32 = 16;
 pub const SKIPLIST_MAXLEVEL: u32 = 32;
 pub const LWFLAG_VERSBIT2: u32 = 128;
@@ -350,8 +351,10 @@ pub struct Span {
     pub lower_inc: bool,
     #[doc = "< upper bound is inclusive (vs exclusive)"]
     pub upper_inc: bool,
+    #[doc = "< Flags, read only on the keys of a multi-entry\nindex, see #MEOS_FLAG_WHOLE"]
+    pub flags: int16,
     #[doc = "< Not used"]
-    pub padding: [::std::os::raw::c_char; 4usize],
+    pub padding: [::std::os::raw::c_char; 2usize],
     #[doc = "< lower bound value"]
     pub lower: Datum,
     #[doc = "< upper bound value"]
@@ -365,7 +368,8 @@ const _: () = {
     ["Offset of field: Span::basetype"][::std::mem::offset_of!(Span, basetype) - 1usize];
     ["Offset of field: Span::lower_inc"][::std::mem::offset_of!(Span, lower_inc) - 2usize];
     ["Offset of field: Span::upper_inc"][::std::mem::offset_of!(Span, upper_inc) - 3usize];
-    ["Offset of field: Span::padding"][::std::mem::offset_of!(Span, padding) - 4usize];
+    ["Offset of field: Span::flags"][::std::mem::offset_of!(Span, flags) - 4usize];
+    ["Offset of field: Span::padding"][::std::mem::offset_of!(Span, padding) - 6usize];
     ["Offset of field: Span::lower"][::std::mem::offset_of!(Span, lower) - 8usize];
     ["Offset of field: Span::upper"][::std::mem::offset_of!(Span, upper) - 16usize];
 };
@@ -1118,7 +1122,7 @@ unsafe extern "C" {
     pub fn meos_finalize_collation();
 }
 unsafe extern "C" {
-    #[doc = " Delete a PROJ structure referenced by a PostGIS projection structure"]
+    #[doc = " Get the Proj cache entry from the global variable if one exists"]
     pub fn meos_finalize_projsrs();
 }
 unsafe extern "C" {
@@ -1152,7 +1156,7 @@ unsafe extern "C" {
     pub fn meos_get_intervalstyle(size_out: *mut usize) -> *mut ::std::os::raw::c_char;
 }
 unsafe extern "C" {
-    #[doc = " Functions for transforming coordinates from one SRID to another one"]
+    #[doc = " Cache of the PROJ transformations of MEOS, kept per thread, the systems read from the file spatial_ref_sys.csv"]
     pub fn meos_set_spatial_ref_sys_csv(path: *const ::std::os::raw::c_char);
 }
 unsafe extern "C" {
@@ -1174,14 +1178,6 @@ unsafe extern "C" {
 unsafe extern "C" {
     #[doc = " Return the versions of the MEOS library and its dependencies"]
     pub fn meos_full_version(size_out: *mut usize) -> *mut ::std::os::raw::c_char;
-}
-unsafe extern "C" {
-    #[doc = " Return the version of the MobilityDB extension"]
-    pub fn mobilitydb_version(size_out: *mut usize) -> *mut ::std::os::raw::c_char;
-}
-unsafe extern "C" {
-    #[doc = " Return the versions of the MobilityDB extension and its dependencies"]
-    pub fn mobilitydb_full_version(size_out: *mut usize) -> *mut ::std::os::raw::c_char;
 }
 unsafe extern "C" {
     #[doc = " Return a set from its Well-Known Text (WKT) representation"]
@@ -1455,6 +1451,10 @@ unsafe extern "C" {
     pub fn date_to_unix_days(d: DateADT) -> int32;
 }
 unsafe extern "C" {
+    #[doc = " Return the origins of the days of a date set in a time zone"]
+    pub fn dateset_origins(s: *const Set, zone: *const text) -> *mut Set;
+}
+unsafe extern "C" {
     #[doc = " Convert a date set into a timestamptz set"]
     pub fn dateset_to_tstzset(s: *const Set) -> *mut Set;
 }
@@ -1576,6 +1576,10 @@ unsafe extern "C" {
     pub fn timestamptz_to_spanset(t: TimestampTz) -> *mut SpanSet;
 }
 unsafe extern "C" {
+    #[doc = " Return the milliseconds from the Unix epoch of a timestamptz"]
+    pub fn timestamptz_to_unix_ms(t: TimestampTz) -> int64;
+}
+unsafe extern "C" {
     #[doc = " Return the microseconds from the Unix epoch of a timestamptz"]
     pub fn timestamptz_to_unix_us(t: TimestampTz) -> int64;
 }
@@ -1594,6 +1598,10 @@ unsafe extern "C" {
 unsafe extern "C" {
     #[doc = " Return the date of a count of days from the Unix epoch"]
     pub fn unix_days_to_date(days: int32) -> DateADT;
+}
+unsafe extern "C" {
+    #[doc = " Return the timestamptz of a count of milliseconds from the Unix epoch"]
+    pub fn unix_ms_to_timestamptz(ms: int64) -> TimestampTz;
 }
 unsafe extern "C" {
     #[doc = " Return the timestamp of a count of microseconds from the Unix epoch"]
@@ -1957,64 +1965,92 @@ unsafe extern "C" {
     pub fn tstzspanset_upper(ss: *const SpanSet) -> TimestampTz;
 }
 unsafe extern "C" {
-    #[doc = " Return a big integer set shifted and/or scaled by two values"]
-    pub fn bigintset_shift_scale(
-        s: *const Set,
-        shift: int64,
-        width: int64,
-        hasshift: bool,
-        haswidth: bool,
-    ) -> *mut Set;
+    #[doc = " Return a big integer set scaled to a width"]
+    pub fn bigintset_scale(s: *const Set, width: int64) -> *mut Set;
 }
 unsafe extern "C" {
-    #[doc = " Return a big integer span shifted and/or scaled by the values"]
-    pub fn bigintspan_shift_scale(
-        s: *const Span,
-        shift: int64,
-        width: int64,
-        hasshift: bool,
-        haswidth: bool,
-    ) -> *mut Span;
+    #[doc = " Return a big integer set shifted by a value and scaled to a width"]
+    pub fn bigintset_shift_scale(s: *const Set, shift: int64, width: int64) -> *mut Set;
 }
 unsafe extern "C" {
-    #[doc = " Return a big integer span shifted and/or scaled by two values"]
+    #[doc = " Return a big integer set shifted by a value"]
+    pub fn bigintset_shift(s: *const Set, shift: int64) -> *mut Set;
+}
+unsafe extern "C" {
+    #[doc = " Return a big integer span scaled to a width"]
+    pub fn bigintspan_scale(s: *const Span, width: int64) -> *mut Span;
+}
+unsafe extern "C" {
+    #[doc = " Return a big integer span shifted by a value and scaled to a width"]
+    pub fn bigintspan_shift_scale(s: *const Span, shift: int64, width: int64) -> *mut Span;
+}
+unsafe extern "C" {
+    #[doc = " Return a big integer span shifted by a value"]
+    pub fn bigintspan_shift(s: *const Span, shift: int64) -> *mut Span;
+}
+unsafe extern "C" {
+    #[doc = " Return a big integer span set scaled to a width"]
+    pub fn bigintspanset_scale(ss: *const SpanSet, width: int64) -> *mut SpanSet;
+}
+unsafe extern "C" {
+    #[doc = " Return a big integer span set shifted by a value and scaled to a width"]
     pub fn bigintspanset_shift_scale(
         ss: *const SpanSet,
         shift: int64,
         width: int64,
-        hasshift: bool,
-        haswidth: bool,
     ) -> *mut SpanSet;
 }
 unsafe extern "C" {
-    #[doc = " Return a date set shifted and/or scaled by two values"]
+    #[doc = " Return a big integer span set shifted by a value"]
+    pub fn bigintspanset_shift(ss: *const SpanSet, shift: int64) -> *mut SpanSet;
+}
+unsafe extern "C" {
+    #[doc = " Return a date set scaled to a width in days"]
+    pub fn dateset_scale(s: *const Set, width: ::std::os::raw::c_int) -> *mut Set;
+}
+unsafe extern "C" {
+    #[doc = " Return a date set shifted by a number of days and scaled to a width in days"]
     pub fn dateset_shift_scale(
         s: *const Set,
         shift: ::std::os::raw::c_int,
         width: ::std::os::raw::c_int,
-        hasshift: bool,
-        haswidth: bool,
     ) -> *mut Set;
 }
 unsafe extern "C" {
-    #[doc = " Return a date span shifted and/or scaled by the values"]
+    #[doc = " Return a date set shifted by a number of days"]
+    pub fn dateset_shift(s: *const Set, shift: ::std::os::raw::c_int) -> *mut Set;
+}
+unsafe extern "C" {
+    #[doc = " Return a date span scaled to a width in days"]
+    pub fn datespan_scale(s: *const Span, width: ::std::os::raw::c_int) -> *mut Span;
+}
+unsafe extern "C" {
+    #[doc = " Return a date span shifted by a number of days and scaled to a width in days"]
     pub fn datespan_shift_scale(
         s: *const Span,
         shift: ::std::os::raw::c_int,
         width: ::std::os::raw::c_int,
-        hasshift: bool,
-        haswidth: bool,
     ) -> *mut Span;
 }
 unsafe extern "C" {
-    #[doc = " Return a date span shifted and/or scaled by two values"]
+    #[doc = " Return a date span shifted by a number of days"]
+    pub fn datespan_shift(s: *const Span, shift: ::std::os::raw::c_int) -> *mut Span;
+}
+unsafe extern "C" {
+    #[doc = " Return a date span set scaled to a width in days"]
+    pub fn datespanset_scale(ss: *const SpanSet, width: ::std::os::raw::c_int) -> *mut SpanSet;
+}
+unsafe extern "C" {
+    #[doc = " Return a date span set shifted by a number of days and scaled to a width in days"]
     pub fn datespanset_shift_scale(
         ss: *const SpanSet,
         shift: ::std::os::raw::c_int,
         width: ::std::os::raw::c_int,
-        hasshift: bool,
-        haswidth: bool,
     ) -> *mut SpanSet;
+}
+unsafe extern "C" {
+    #[doc = " Return a date span set shifted by a number of days"]
+    pub fn datespanset_shift(ss: *const SpanSet, shift: ::std::os::raw::c_int) -> *mut SpanSet;
 }
 unsafe extern "C" {
     #[doc = " Return a float set rounded up to the nearest integer"]
@@ -2033,14 +2069,16 @@ unsafe extern "C" {
     pub fn floatset_radians(s: *const Set) -> *mut Set;
 }
 unsafe extern "C" {
-    #[doc = " Return a float set shifted and/or scaled by two values"]
-    pub fn floatset_shift_scale(
-        s: *const Set,
-        shift: f64,
-        width: f64,
-        hasshift: bool,
-        haswidth: bool,
-    ) -> *mut Set;
+    #[doc = " Return a float set scaled to a width"]
+    pub fn floatset_scale(s: *const Set, width: f64) -> *mut Set;
+}
+unsafe extern "C" {
+    #[doc = " Return a float set shifted by a value and scaled to a width"]
+    pub fn floatset_shift_scale(s: *const Set, shift: f64, width: f64) -> *mut Set;
+}
+unsafe extern "C" {
+    #[doc = " Return a float set shifted by a value"]
+    pub fn floatset_shift(s: *const Set, shift: f64) -> *mut Set;
 }
 unsafe extern "C" {
     #[doc = " Return a float span rounded up to the nearest integer"]
@@ -2063,14 +2101,16 @@ unsafe extern "C" {
     pub fn floatspan_round(s: *const Span, maxdd: ::std::os::raw::c_int) -> *mut Span;
 }
 unsafe extern "C" {
-    #[doc = " Return a float span shifted and/or scaled by the values"]
-    pub fn floatspan_shift_scale(
-        s: *const Span,
-        shift: f64,
-        width: f64,
-        hasshift: bool,
-        haswidth: bool,
-    ) -> *mut Span;
+    #[doc = " Return a float span scaled to a width"]
+    pub fn floatspan_scale(s: *const Span, width: f64) -> *mut Span;
+}
+unsafe extern "C" {
+    #[doc = " Return a float span shifted by a value and scaled to a width"]
+    pub fn floatspan_shift_scale(s: *const Span, shift: f64, width: f64) -> *mut Span;
+}
+unsafe extern "C" {
+    #[doc = " Return a float span shifted by a value"]
+    pub fn floatspan_shift(s: *const Span, shift: f64) -> *mut Span;
 }
 unsafe extern "C" {
     #[doc = " Return a float span set rounded up to the nearest integer"]
@@ -2093,44 +2133,64 @@ unsafe extern "C" {
     pub fn floatspanset_round(ss: *const SpanSet, maxdd: ::std::os::raw::c_int) -> *mut SpanSet;
 }
 unsafe extern "C" {
-    #[doc = " Return a float span shifted and/or scaled by two values"]
-    pub fn floatspanset_shift_scale(
-        ss: *const SpanSet,
-        shift: f64,
-        width: f64,
-        hasshift: bool,
-        haswidth: bool,
-    ) -> *mut SpanSet;
+    #[doc = " Return a float span set scaled to a width"]
+    pub fn floatspanset_scale(ss: *const SpanSet, width: f64) -> *mut SpanSet;
 }
 unsafe extern "C" {
-    #[doc = " Return an integer set shifted and/or scaled by two values"]
+    #[doc = " Return a float span set shifted by a value and scaled to a width"]
+    pub fn floatspanset_shift_scale(ss: *const SpanSet, shift: f64, width: f64) -> *mut SpanSet;
+}
+unsafe extern "C" {
+    #[doc = " Return a float span set shifted by a value"]
+    pub fn floatspanset_shift(ss: *const SpanSet, shift: f64) -> *mut SpanSet;
+}
+unsafe extern "C" {
+    #[doc = " Return an integer set scaled to a width"]
+    pub fn intset_scale(s: *const Set, width: ::std::os::raw::c_int) -> *mut Set;
+}
+unsafe extern "C" {
+    #[doc = " Return an integer set shifted by a value and scaled to a width"]
     pub fn intset_shift_scale(
         s: *const Set,
         shift: ::std::os::raw::c_int,
         width: ::std::os::raw::c_int,
-        hasshift: bool,
-        haswidth: bool,
     ) -> *mut Set;
 }
 unsafe extern "C" {
-    #[doc = " Return an integer span shifted and/or scaled by the values"]
+    #[doc = " Return an integer set shifted by a value"]
+    pub fn intset_shift(s: *const Set, shift: ::std::os::raw::c_int) -> *mut Set;
+}
+unsafe extern "C" {
+    #[doc = " Return an integer span scaled to a width"]
+    pub fn intspan_scale(s: *const Span, width: ::std::os::raw::c_int) -> *mut Span;
+}
+unsafe extern "C" {
+    #[doc = " Return an integer span shifted by a value and scaled to a width"]
     pub fn intspan_shift_scale(
         s: *const Span,
         shift: ::std::os::raw::c_int,
         width: ::std::os::raw::c_int,
-        hasshift: bool,
-        haswidth: bool,
     ) -> *mut Span;
 }
 unsafe extern "C" {
-    #[doc = " Return an integer span shifted and/or scaled by two values"]
+    #[doc = " Return an integer span shifted by a value"]
+    pub fn intspan_shift(s: *const Span, shift: ::std::os::raw::c_int) -> *mut Span;
+}
+unsafe extern "C" {
+    #[doc = " Return an integer span set scaled to a width"]
+    pub fn intspanset_scale(ss: *const SpanSet, width: ::std::os::raw::c_int) -> *mut SpanSet;
+}
+unsafe extern "C" {
+    #[doc = " Return an integer span set shifted by a value and scaled to a width"]
     pub fn intspanset_shift_scale(
         ss: *const SpanSet,
         shift: ::std::os::raw::c_int,
         width: ::std::os::raw::c_int,
-        hasshift: bool,
-        haswidth: bool,
     ) -> *mut SpanSet;
+}
+unsafe extern "C" {
+    #[doc = " Return an integer span set shifted by a value"]
+    pub fn intspanset_shift(ss: *const SpanSet, shift: ::std::os::raw::c_int) -> *mut SpanSet;
 }
 unsafe extern "C" {
     #[doc = " Return a timestamptz span with its bounds expanded/decreased by an interval"]
@@ -2341,6 +2401,30 @@ unsafe extern "C" {
     pub fn set_spans(s: *const Set, count: *mut ::std::os::raw::c_int) -> *mut Span;
 }
 unsafe extern "C" {
+    #[doc = " Return an array of spans obtained by merging the boxes of the consecutive elements of a set, each time the consecutive pair whose union adds the least size to theirs, until a box holds on average a number of them"]
+    pub fn set_merge_each_n_spans(
+        s: *const Set,
+        elems_per_span: ::std::os::raw::c_int,
+        count: *mut ::std::os::raw::c_int,
+    ) -> *mut Span;
+}
+unsafe extern "C" {
+    #[doc = " Return an array of N spans obtained by merging the boxes of the consecutive elements of a set, each time the consecutive pair whose union adds the least size to theirs"]
+    pub fn set_merge_n_spans(
+        s: *const Set,
+        span_count: ::std::os::raw::c_int,
+        count: *mut ::std::os::raw::c_int,
+    ) -> *mut Span;
+}
+unsafe extern "C" {
+    #[doc = " Return an array of spans obtained by merging the boxes of the consecutive elements of a set into those a query of the width of a query span is expected to read least"]
+    pub fn set_merge_query_spans(
+        s: *const Set,
+        query: *const Span,
+        count: *mut ::std::os::raw::c_int,
+    ) -> *mut Span;
+}
+unsafe extern "C" {
     #[doc = " Return an array of spans from a set obtained by merging consecutive elements"]
     pub fn set_split_each_n_spans(
         s: *const Set,
@@ -2359,6 +2443,30 @@ unsafe extern "C" {
 unsafe extern "C" {
     #[doc = " Return the array of spans of a spanset"]
     pub fn spanset_spans(ss: *const SpanSet, count: *mut ::std::os::raw::c_int) -> *mut Span;
+}
+unsafe extern "C" {
+    #[doc = " Return an array of spans obtained by merging the boxes of the consecutive elements of a span set, each time the consecutive pair whose union adds the least size to theirs, until a box holds on average a number of them"]
+    pub fn spanset_merge_each_n_spans(
+        ss: *const SpanSet,
+        elems_per_span: ::std::os::raw::c_int,
+        count: *mut ::std::os::raw::c_int,
+    ) -> *mut Span;
+}
+unsafe extern "C" {
+    #[doc = " Return an array of N spans obtained by merging the boxes of the consecutive elements of a span set, each time the consecutive pair whose union adds the least size to theirs"]
+    pub fn spanset_merge_n_spans(
+        ss: *const SpanSet,
+        span_count: ::std::os::raw::c_int,
+        count: *mut ::std::os::raw::c_int,
+    ) -> *mut Span;
+}
+unsafe extern "C" {
+    #[doc = " Return an array of spans obtained by merging the boxes of the consecutive elements of a span set into those a query of the width of a query span is expected to read least"]
+    pub fn spanset_merge_query_spans(
+        ss: *const SpanSet,
+        query: *const Span,
+        count: *mut ::std::os::raw::c_int,
+    ) -> *mut Span;
 }
 unsafe extern "C" {
     #[doc = " Return an array of N spans from a spanset obtained by merging consecutive composing spans"]
@@ -4317,24 +4425,32 @@ unsafe extern "C" {
     pub fn tbox_round(box_: *const TBox, maxdd: ::std::os::raw::c_int) -> *mut TBox;
 }
 unsafe extern "C" {
-    #[doc = " Return a temporal box with the value span shifted and/or scaled by the values"]
-    pub fn tfloatbox_shift_scale(
-        box_: *const TBox,
-        shift: f64,
-        width: f64,
-        hasshift: bool,
-        haswidth: bool,
-    ) -> *mut TBox;
+    #[doc = " Return a temporal float box with the value span scaled to a width"]
+    pub fn tfloatbox_scale_value(box_: *const TBox, width: f64) -> *mut TBox;
 }
 unsafe extern "C" {
-    #[doc = " Return a temporal box with the value span shifted and/or scaled by the values"]
-    pub fn tintbox_shift_scale(
+    #[doc = " Return a temporal float box with the value span shifted by a value and scaled to a width"]
+    pub fn tfloatbox_shift_scale_value(box_: *const TBox, shift: f64, width: f64) -> *mut TBox;
+}
+unsafe extern "C" {
+    #[doc = " Return a temporal float box with the value span shifted by a value"]
+    pub fn tfloatbox_shift_value(box_: *const TBox, shift: f64) -> *mut TBox;
+}
+unsafe extern "C" {
+    #[doc = " Return a temporal integer box with the value span scaled to a width"]
+    pub fn tintbox_scale_value(box_: *const TBox, width: ::std::os::raw::c_int) -> *mut TBox;
+}
+unsafe extern "C" {
+    #[doc = " Return a temporal integer box with the value span shifted by a value and scaled to a width"]
+    pub fn tintbox_shift_scale_value(
         box_: *const TBox,
         shift: ::std::os::raw::c_int,
         width: ::std::os::raw::c_int,
-        hasshift: bool,
-        haswidth: bool,
     ) -> *mut TBox;
+}
+unsafe extern "C" {
+    #[doc = " Return a temporal integer box with the value span shifted by a value"]
+    pub fn tintbox_shift_value(box_: *const TBox, shift: ::std::os::raw::c_int) -> *mut TBox;
 }
 unsafe extern "C" {
     #[doc = " Return a temporal box with the time span scaled by an interval"]
@@ -4357,14 +4473,17 @@ unsafe extern "C" {
     pub fn tbigintbox_expand(box_: *const TBox, i: int64) -> *mut TBox;
 }
 unsafe extern "C" {
-    #[doc = " Return a temporal box with the value span shifted and/or scaled by two values"]
-    pub fn tbigintbox_shift_scale(
-        box_: *const TBox,
-        shift: int64,
-        width: int64,
-        hasshift: bool,
-        haswidth: bool,
-    ) -> *mut TBox;
+    #[doc = " Return a temporal big integer box with the value span scaled to a width"]
+    pub fn tbigintbox_scale_value(box_: *const TBox, width: int64) -> *mut TBox;
+}
+unsafe extern "C" {
+    #[doc = " Return a temporal big integer box with the value span shifted by a value and scaled to a width"]
+    pub fn tbigintbox_shift_scale_value(box_: *const TBox, shift: int64, width: int64)
+    -> *mut TBox;
+}
+unsafe extern "C" {
+    #[doc = " Return a temporal big integer box with the value span shifted by a value"]
+    pub fn tbigintbox_shift_value(box_: *const TBox, shift: int64) -> *mut TBox;
 }
 unsafe extern "C" {
     #[doc = " Return the union of two temporal boxes"]
@@ -4660,6 +4779,14 @@ unsafe extern "C" {
         maxdd: ::std::os::raw::c_int,
         size_out: *mut usize,
     ) -> *mut ::std::os::raw::c_char;
+}
+unsafe extern "C" {
+    #[doc = " Return the Well-Known Text (WKT) representation of an array of temporal values"]
+    pub fn temparr_out(
+        temparr: *mut *const Temporal,
+        count: ::std::os::raw::c_int,
+        maxdd: ::std::os::raw::c_int,
+    ) -> *mut *mut ::std::os::raw::c_char;
 }
 unsafe extern "C" {
     #[doc = " Return a temporal float from its MF-JSON representation"]
@@ -5300,6 +5427,34 @@ unsafe extern "C" {
         temparr: *mut *const Temporal,
         count: ::std::os::raw::c_int,
         maxdd: ::std::os::raw::c_int,
+    ) -> *mut *mut Temporal;
+}
+unsafe extern "C" {
+    #[doc = " Return the occurrence of a temporal value at an origin"]
+    pub fn temporal_occurrence(
+        temp: *const Temporal,
+        ref_: TimestampTz,
+        origin: TimestampTz,
+    ) -> *mut Temporal;
+}
+unsafe extern "C" {
+    #[doc = " Return the origins at which the occurrence of a temporal value meets a period"]
+    pub fn temporal_occurrence_origins(
+        temp: *const Temporal,
+        ref_: TimestampTz,
+        origins: *const Set,
+        s: *const Span,
+    ) -> *mut Set;
+}
+unsafe extern "C" {
+    #[doc = " Return the occurrences of a temporal value that meet a period, with their origins"]
+    pub fn temporal_occurrences(
+        temp: *const Temporal,
+        ref_: TimestampTz,
+        origins: *const Set,
+        s: *const Span,
+        occ_origins: *mut *mut TimestampTz,
+        count: *mut ::std::os::raw::c_int,
     ) -> *mut *mut Temporal;
 }
 unsafe extern "C" {
@@ -6521,11 +6676,35 @@ unsafe extern "C" {
     pub fn tne_ttext_text(temp: *const Temporal, txt: *const text) -> *mut Temporal;
 }
 unsafe extern "C" {
-    #[doc = " Return an array of spans obtained from the instants or segments of a temporal value"]
+    #[doc = " Return an array of spans from the instants or segments of a temporal value"]
     pub fn temporal_spans(temp: *const Temporal, count: *mut ::std::os::raw::c_int) -> *mut Span;
 }
 unsafe extern "C" {
-    #[doc = " Return an array of spans obtained from the instants or segments of a temporal value"]
+    #[doc = " Return an array of spans obtained by merging the boxes of the consecutive instants or segments of a temporal value, each time the consecutive pair whose union adds the least size to theirs, until a box holds on average a number of them"]
+    pub fn temporal_merge_each_n_spans(
+        temp: *const Temporal,
+        elem_count: ::std::os::raw::c_int,
+        count: *mut ::std::os::raw::c_int,
+    ) -> *mut Span;
+}
+unsafe extern "C" {
+    #[doc = " Return an array of N spans obtained by merging the boxes of the consecutive instants or segments of a temporal value, each time the consecutive pair whose union adds the least size to theirs"]
+    pub fn temporal_merge_n_spans(
+        temp: *const Temporal,
+        span_count: ::std::os::raw::c_int,
+        count: *mut ::std::os::raw::c_int,
+    ) -> *mut Span;
+}
+unsafe extern "C" {
+    #[doc = " Return an array of spans obtained by merging the boxes of the consecutive instants or segments of a temporal value into those a query of the extents of a query box is expected to read least"]
+    pub fn temporal_merge_query_spans(
+        temp: *const Temporal,
+        query: *const Span,
+        count: *mut ::std::os::raw::c_int,
+    ) -> *mut Span;
+}
+unsafe extern "C" {
+    #[doc = " Return an array of spans obtained by merging consecutive instants or segments of a temporal value"]
     pub fn temporal_split_each_n_spans(
         temp: *const Temporal,
         elem_count: ::std::os::raw::c_int,
@@ -6533,7 +6712,7 @@ unsafe extern "C" {
     ) -> *mut Span;
 }
 unsafe extern "C" {
-    #[doc = " Return an array of N spans obtained from the instants or segments of a temporal value"]
+    #[doc = " Return an array of N spans obtained by merging consecutive instants or segments of a temporal value"]
     pub fn temporal_split_n_spans(
         temp: *const Temporal,
         span_count: ::std::os::raw::c_int,
@@ -6541,7 +6720,31 @@ unsafe extern "C" {
     ) -> *mut Span;
 }
 unsafe extern "C" {
-    #[doc = " Return an array of temporal boxes obtained from the instants or segments of a temporal number"]
+    #[doc = " Return an array of temporal boxes obtained by merging the boxes of the consecutive instants or segments of a temporal number, each time the consecutive pair whose union adds the least size to theirs, until a box holds on average a number of them"]
+    pub fn tnumber_merge_each_n_tboxes(
+        temp: *const Temporal,
+        elem_count: ::std::os::raw::c_int,
+        count: *mut ::std::os::raw::c_int,
+    ) -> *mut TBox;
+}
+unsafe extern "C" {
+    #[doc = " Return an array of N temporal boxes obtained by merging the boxes of the consecutive instants or segments of a temporal number, each time the consecutive pair whose union adds the least size to theirs"]
+    pub fn tnumber_merge_n_tboxes(
+        temp: *const Temporal,
+        box_count: ::std::os::raw::c_int,
+        count: *mut ::std::os::raw::c_int,
+    ) -> *mut TBox;
+}
+unsafe extern "C" {
+    #[doc = " Return an array of temporal boxes obtained by merging the boxes of the consecutive instants or segments of a temporal number into those a query of the extents of a query box is expected to read least"]
+    pub fn tnumber_merge_query_tboxes(
+        temp: *const Temporal,
+        query: *const TBox,
+        count: *mut ::std::os::raw::c_int,
+    ) -> *mut TBox;
+}
+unsafe extern "C" {
+    #[doc = " Return an array of temporal boxes obtained by merging consecutive instants or segments of a temporal number"]
     pub fn tnumber_split_each_n_tboxes(
         temp: *const Temporal,
         elem_count: ::std::os::raw::c_int,
@@ -6549,7 +6752,7 @@ unsafe extern "C" {
     ) -> *mut TBox;
 }
 unsafe extern "C" {
-    #[doc = " Return an array of N temporal boxes obtained from the instants or segments of a temporal number"]
+    #[doc = " Return an array of N temporal boxes obtained by merging consecutive instants or segments of a temporal number"]
     pub fn tnumber_split_n_tboxes(
         temp: *const Temporal,
         box_count: ::std::os::raw::c_int,
@@ -6557,7 +6760,7 @@ unsafe extern "C" {
     ) -> *mut TBox;
 }
 unsafe extern "C" {
-    #[doc = " Return an array of temporal boxes obtained from the instants or segments of a temporal number"]
+    #[doc = " Return an array of temporal boxes from the instants or segments of a temporal number"]
     pub fn tnumber_tboxes(temp: *const Temporal, count: *mut ::std::os::raw::c_int) -> *mut TBox;
 }
 unsafe extern "C" {
@@ -8686,6 +8889,22 @@ unsafe extern "C" {
     ) -> *mut u8;
 }
 unsafe extern "C" {
+    #[doc = " Return the Extended Well-Known Text (EWKT) representation of an array of geometries/geographies"]
+    pub fn geoarr_as_ewkt(
+        geoarr: *mut *const GSERIALIZED,
+        count: ::std::os::raw::c_int,
+        precision: ::std::os::raw::c_int,
+    ) -> *mut *mut ::std::os::raw::c_char;
+}
+unsafe extern "C" {
+    #[doc = " Return the Well-Known Text (WKT) representation of an array of geometries/geographies"]
+    pub fn geoarr_as_text(
+        geoarr: *mut *const GSERIALIZED,
+        count: ::std::os::raw::c_int,
+        precision: ::std::os::raw::c_int,
+    ) -> *mut *mut ::std::os::raw::c_char;
+}
+unsafe extern "C" {
     #[doc = " Return the Extended Well-Known Text (EWKT) representation of a geometry/geography"]
     pub fn geo_as_ewkt(
         gs: *const GSERIALIZED,
@@ -8712,6 +8931,14 @@ unsafe extern "C" {
     ) -> *mut ::std::os::raw::c_char;
 }
 unsafe extern "C" {
+    #[doc = " Return the ASCII hex-encoded Well-Known Binary (HexWKB) representation of a geometry/geography"]
+    pub fn geo_as_hexwkb(
+        gs: *const GSERIALIZED,
+        endian: *const ::std::os::raw::c_char,
+        size_out: *mut usize,
+    ) -> *mut ::std::os::raw::c_char;
+}
+unsafe extern "C" {
     #[doc = " Return the Well-Known Text (WKT) representation of a geometry/geography"]
     pub fn geo_as_text(
         gs: *const GSERIALIZED,
@@ -8720,11 +8947,19 @@ unsafe extern "C" {
     ) -> *mut ::std::os::raw::c_char;
 }
 unsafe extern "C" {
+    #[doc = " Return the Well-Known Binary (WKB) representation of a geometry/geography"]
+    pub fn geo_as_wkb(
+        gs: *const GSERIALIZED,
+        endian: *const ::std::os::raw::c_char,
+        size: *mut usize,
+    ) -> *mut u8;
+}
+unsafe extern "C" {
     #[doc = " Return a geometry/geography from its EWKB representation"]
     pub fn geo_from_ewkb(wkb: *const u8, wkb_size: usize, srid: i32) -> *mut GSERIALIZED;
 }
 unsafe extern "C" {
-    #[doc = " Return a geometry/geography from its GeoJSON representation"]
+    #[doc = " Return a geometry from its GeoJSON representation"]
     pub fn geo_from_geojson(geojson: *const ::std::os::raw::c_char) -> *mut GSERIALIZED;
 }
 unsafe extern "C" {
@@ -8736,7 +8971,19 @@ unsafe extern "C" {
     pub fn geo_out(gs: *const GSERIALIZED, size_out: *mut usize) -> *mut ::std::os::raw::c_char;
 }
 unsafe extern "C" {
-    #[doc = " Return a geography from its ASCII hex-encoded Extended Well-Known Binary (HexEWKB) representation"]
+    #[doc = " Return a geography from its Well-Known Binary (WKB) or Extended Well-Known Binary (EWKB) representation"]
+    pub fn geog_from_ewkb(wkb: *const u8, wkb_size: usize) -> *mut GSERIALIZED;
+}
+unsafe extern "C" {
+    #[doc = " Return a geography from its Well-Known Text (WKT) or Extended Well-Known Text (EWKT) representation"]
+    pub fn geog_from_ewkt(ewkt: *const ::std::os::raw::c_char) -> *mut GSERIALIZED;
+}
+unsafe extern "C" {
+    #[doc = " Return a geography from its GeoJSON representation"]
+    pub fn geog_from_geojson(geojson: *const ::std::os::raw::c_char) -> *mut GSERIALIZED;
+}
+unsafe extern "C" {
+    #[doc = " Return a geography from its ASCII hex-encoded Well-Known Binary (HexWKB) or Extended Well-Known Binary (HexEWKB) representation"]
     pub fn geog_from_hexewkb(hexwkb: *const ::std::os::raw::c_char) -> *mut GSERIALIZED;
 }
 unsafe extern "C" {
@@ -8744,7 +8991,11 @@ unsafe extern "C" {
     pub fn geog_in(str_: *const ::std::os::raw::c_char, typmod: int32) -> *mut GSERIALIZED;
 }
 unsafe extern "C" {
-    #[doc = " Return a geometry from its ASCII hex-encoded Extended Well-Known Binary (HexEWKB) representation"]
+    #[doc = " Return a geometry from its Well-Known Text (WKT) or Extended Well-Known Text (EWKT) representation"]
+    pub fn geom_from_ewkt(ewkt: *const ::std::os::raw::c_char) -> *mut GSERIALIZED;
+}
+unsafe extern "C" {
+    #[doc = " Return a geometry from its ASCII hex-encoded Well-Known Binary (HexWKB) or Extended Well-Known Binary (HexEWKB) representation"]
     pub fn geom_from_hexewkb(hexwkb: *const ::std::os::raw::c_char) -> *mut GSERIALIZED;
 }
 unsafe extern "C" {
@@ -8780,7 +9031,7 @@ unsafe extern "C" {
     pub fn geog_to_geom(geog: *const GSERIALIZED) -> *mut GSERIALIZED;
 }
 unsafe extern "C" {
-    #[doc = " Get the SRID of a geometry/geography"]
+    #[doc = " Return true if a geometry/geography is empty"]
     pub fn geo_is_empty(gs: *const GSERIALIZED) -> bool;
 }
 unsafe extern "C" {
@@ -9146,7 +9397,7 @@ unsafe extern "C" {
     pub fn geom_relate_pattern(
         gs1: *const GSERIALIZED,
         gs2: *const GSERIALIZED,
-        patt: *mut ::std::os::raw::c_char,
+        patt: *const ::std::os::raw::c_char,
     ) -> bool;
 }
 unsafe extern "C" {
@@ -9156,6 +9407,30 @@ unsafe extern "C" {
 unsafe extern "C" {
     #[doc = " Return an array of spatial boxes from the segments of a (mult)linestring"]
     pub fn geo_stboxes(gs: *const GSERIALIZED, count: *mut ::std::os::raw::c_int) -> *mut STBox;
+}
+unsafe extern "C" {
+    #[doc = " Return an array of spatiotemporal boxes obtained by merging the boxes of the consecutive segments of a (multi)line, each time the consecutive pair whose union adds the least size to theirs, until a box holds on average a number of them"]
+    pub fn geo_merge_each_n_stboxes(
+        gs: *const GSERIALIZED,
+        elem_count: ::std::os::raw::c_int,
+        count: *mut ::std::os::raw::c_int,
+    ) -> *mut STBox;
+}
+unsafe extern "C" {
+    #[doc = " Return an array of N spatiotemporal boxes obtained by merging the boxes of the consecutive segments of a (multi)line, each time the consecutive pair whose union adds the least size to theirs"]
+    pub fn geo_merge_n_stboxes(
+        gs: *const GSERIALIZED,
+        box_count: ::std::os::raw::c_int,
+        count: *mut ::std::os::raw::c_int,
+    ) -> *mut STBox;
+}
+unsafe extern "C" {
+    #[doc = " Return an array of spatiotemporal boxes obtained by merging the boxes of the consecutive segments of a (multi)line into those a query of the extents of a query box is expected to read least"]
+    pub fn geo_merge_query_stboxes(
+        gs: *const GSERIALIZED,
+        query: *const STBox,
+        count: *mut ::std::os::raw::c_int,
+    ) -> *mut STBox;
 }
 unsafe extern "C" {
     #[doc = " Return an array of spatial boxes from the segments of a (multi)linestring"]
@@ -9810,6 +10085,22 @@ unsafe extern "C" {
     ) -> *mut ::std::os::raw::c_char;
 }
 unsafe extern "C" {
+    #[doc = " Return the Extended Well-Known Text (EWKT) representation of an array of spatiotemporal values"]
+    pub fn tspatialarr_as_ewkt(
+        temparr: *mut *const Temporal,
+        count: ::std::os::raw::c_int,
+        maxdd: ::std::os::raw::c_int,
+    ) -> *mut *mut ::std::os::raw::c_char;
+}
+unsafe extern "C" {
+    #[doc = " Return the Well-Known Text (WKT) representation of an array of spatiotemporal values"]
+    pub fn tspatialarr_as_text(
+        temparr: *mut *const Temporal,
+        count: ::std::os::raw::c_int,
+        maxdd: ::std::os::raw::c_int,
+    ) -> *mut *mut ::std::os::raw::c_char;
+}
+unsafe extern "C" {
     #[doc = " Return a temporal geo from a geometry/geography and the time frame of another temporal value"]
     pub fn tgeo_from_base_temp(gs: *const GSERIALIZED, temp: *const Temporal) -> *mut Temporal;
 }
@@ -9987,6 +10278,10 @@ unsafe extern "C" {
     pub fn tgeo_end_value(temp: *const Temporal) -> *mut GSERIALIZED;
 }
 unsafe extern "C" {
+    #[doc = " Return the space-time volume of a temporal geo that is not a point, the integral of its area over its time"]
+    pub fn tgeo_space_time_volume(temp: *const Temporal, spheroid: bool) -> f64;
+}
+unsafe extern "C" {
     #[doc = " Return a copy of the start value of a temporal geo"]
     pub fn tgeo_start_value(temp: *const Temporal) -> *mut GSERIALIZED;
 }
@@ -10057,6 +10352,16 @@ unsafe extern "C" {
 unsafe extern "C" {
     #[doc = " Return the Z coordinates of a temporal point as a temporal float"]
     pub fn tpoint_get_z(temp: *const Temporal) -> *mut Temporal;
+}
+unsafe extern "C" {
+    #[doc = " Return the coordinates and the timestamps of the distinct instants of a temporal point as parallel arrays"]
+    pub fn tpoint_coords(
+        temp: *const Temporal,
+        ycoords: *mut *mut f64,
+        zcoords: *mut *mut f64,
+        times: *mut *mut TimestampTz,
+        count: *mut ::std::os::raw::c_int,
+    ) -> *mut f64;
 }
 unsafe extern "C" {
     #[doc = " Return true if a temporal point does not self-intersect"]
@@ -10410,6 +10715,30 @@ unsafe extern "C" {
         torigin: TimestampTz,
         bitmatrix: bool,
         border_inc: bool,
+        count: *mut ::std::os::raw::c_int,
+    ) -> *mut STBox;
+}
+unsafe extern "C" {
+    #[doc = " Return an array of spatiotemporal boxes obtained by merging the boxes of the consecutive instants or segments of a temporal geo, each time the consecutive pair whose union adds the least size to theirs, until a box holds on average a number of them"]
+    pub fn tgeo_merge_each_n_stboxes(
+        temp: *const Temporal,
+        elem_count: ::std::os::raw::c_int,
+        count: *mut ::std::os::raw::c_int,
+    ) -> *mut STBox;
+}
+unsafe extern "C" {
+    #[doc = " Return an array of N spatiotemporal boxes obtained by merging the boxes of the consecutive instants or segments of a temporal geo, each time the consecutive pair whose union adds the least size to theirs"]
+    pub fn tgeo_merge_n_stboxes(
+        temp: *const Temporal,
+        box_count: ::std::os::raw::c_int,
+        count: *mut ::std::os::raw::c_int,
+    ) -> *mut STBox;
+}
+unsafe extern "C" {
+    #[doc = " Return an array of spatiotemporal boxes obtained by merging the boxes of the consecutive instants or segments of a temporal geo into those a query of the extents of a query box is expected to read least"]
+    pub fn tgeo_merge_query_stboxes(
+        temp: *const Temporal,
+        query: *const STBox,
         count: *mut ::std::os::raw::c_int,
     ) -> *mut STBox;
 }
@@ -11659,7 +11988,9 @@ pub const MeosType_T_S2CELL: MeosType = 85;
 pub const MeosType_T_S2CELLSET: MeosType = 86;
 #[doc = "< temporal S2 index type (cell index over time)"]
 pub const MeosType_T_TS2CELL: MeosType = 87;
-pub const MeosType_NUM_MEOS_TYPES: MeosType = 88;
+#[doc = "< PostGIS raster type"]
+pub const MeosType_T_RASTER: MeosType = 88;
+pub const MeosType_NUM_MEOS_TYPES: MeosType = 89;
 #[doc = " @brief Enumeration that defines the built-in and temporal types used in\n MobilityDB."]
 pub type MeosType = ::std::os::raw::c_uint;
 pub const MeosOper_UNKNOWN_OP: MeosOper = 0;
@@ -12213,6 +12544,22 @@ unsafe extern "C" {
     ) -> *mut ::std::os::raw::c_char;
 }
 unsafe extern "C" {
+    #[doc = " Return the Extended Well-Known Text (EWKT) representation of an array of circular buffers"]
+    pub fn cbufferarr_as_ewkt(
+        cbarr: *mut *const Cbuffer,
+        count: ::std::os::raw::c_int,
+        maxdd: ::std::os::raw::c_int,
+    ) -> *mut *mut ::std::os::raw::c_char;
+}
+unsafe extern "C" {
+    #[doc = " Return the Well-Known Text (WKT) representation of an array of circular buffers"]
+    pub fn cbufferarr_as_text(
+        cbarr: *mut *const Cbuffer,
+        count: ::std::os::raw::c_int,
+        maxdd: ::std::os::raw::c_int,
+    ) -> *mut *mut ::std::os::raw::c_char;
+}
+unsafe extern "C" {
     #[doc = " Return the Well-Known Binary (WKB) representation of a circular buffer"]
     pub fn cbuffer_as_wkb(cb: *const Cbuffer, variant: u8, size_out: *mut usize) -> *mut u8;
 }
@@ -12539,6 +12886,10 @@ unsafe extern "C" {
 unsafe extern "C" {
     #[doc = " Return the array of radii of a temporal circular buffer"]
     pub fn tcbuffer_radius(temp: *const Temporal) -> *mut Set;
+}
+unsafe extern "C" {
+    #[doc = " Return the space-time volume of a temporal circular buffer, the integral of the area of its disc over its time"]
+    pub fn tcbuffer_space_time_volume(temp: *const Temporal) -> f64;
 }
 unsafe extern "C" {
     #[doc = " Return the traversed area of a temporal circular buffer"]
@@ -14193,11 +14544,19 @@ const _: () = {
     ["Offset of field: MeosArray::elems"][::std::mem::offset_of!(MeosArray, elems) - 32usize];
 };
 unsafe extern "C" {
+    #[doc = " Add a value to the array, for a caller that has made the array and, for a fixed-size array, holds the value"]
+    pub fn meos_array_add_intl(array: *mut MeosArray, value: *mut ::std::os::raw::c_void);
+}
+unsafe extern "C" {
     #[doc = " Get the n-th element of the array (0-based), for a caller that has validated the index"]
     pub fn meos_array_get_intl(
         array: *const MeosArray,
         n: ::std::os::raw::c_int,
     ) -> *mut ::std::os::raw::c_void;
+}
+unsafe extern "C" {
+    #[doc = " Return the number of elements in the array, for a caller holding the array"]
+    pub fn meos_array_count_intl(array: *const MeosArray) -> ::std::os::raw::c_int;
 }
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
@@ -15230,14 +15589,6 @@ unsafe extern "C" {
     pub fn temporal_in(str_: *const ::std::os::raw::c_char, temptype: MeosType) -> *mut Temporal;
 }
 unsafe extern "C" {
-    #[doc = " Return the Well-Known Text (WKT) representation of an array of temporal values"]
-    pub fn temparr_out(
-        temparr: *mut *const Temporal,
-        count: ::std::os::raw::c_int,
-        maxdd: ::std::os::raw::c_int,
-    ) -> *mut *mut ::std::os::raw::c_char;
-}
-unsafe extern "C" {
     #[doc = " Return a temporal float instant from its MF-JSON representation"]
     pub fn tfloatinst_from_mfjson(mfjson: *mut json_object) -> *mut TInstant;
 }
@@ -15590,6 +15941,195 @@ unsafe extern "C" {
 unsafe extern "C" {
     #[doc = " Return in the last argument the time span of a temporal sequence set"]
     pub fn tsequenceset_set_tstzspan(ss: *const TSequenceSet, s: *mut Span);
+}
+unsafe extern "C" {
+    #[doc = " Return a singleton array of spans from a temporal value instant"]
+    pub fn tinstant_spans(inst: *const TInstant) -> *mut Span;
+}
+unsafe extern "C" {
+    #[doc = " Return an array of spans from the instants or segments of a temporal value sequence"]
+    pub fn tsequence_spans(seq: *const TSequence, count: *mut ::std::os::raw::c_int) -> *mut Span;
+}
+unsafe extern "C" {
+    #[doc = " Return an array of spans from the segments of a temporal value sequence set"]
+    pub fn tsequenceset_spans(
+        ss: *const TSequenceSet,
+        count: *mut ::std::os::raw::c_int,
+    ) -> *mut Span;
+}
+unsafe extern "C" {
+    #[doc = " Return an array of N spans from the instants or segments of a temporal value sequence"]
+    pub fn tsequence_split_n_spans(
+        seq: *const TSequence,
+        span_count: ::std::os::raw::c_int,
+        count: *mut ::std::os::raw::c_int,
+    ) -> *mut Span;
+}
+unsafe extern "C" {
+    #[doc = " Return an array of N spans from the segments of a temporal value sequence set"]
+    pub fn tsequenceset_split_n_spans(
+        ss: *const TSequenceSet,
+        span_count: ::std::os::raw::c_int,
+        count: *mut ::std::os::raw::c_int,
+    ) -> *mut Span;
+}
+unsafe extern "C" {
+    #[doc = " Return an array of spans obtained by merging consecutive instants or segments of a temporal value sequence"]
+    pub fn tsequence_split_each_n_spans(
+        seq: *const TSequence,
+        elem_count: ::std::os::raw::c_int,
+        count: *mut ::std::os::raw::c_int,
+    ) -> *mut Span;
+}
+unsafe extern "C" {
+    #[doc = " Return an array of spans obtained by merging consecutive segments of a temporal value sequence set"]
+    pub fn tsequenceset_split_each_n_spans(
+        ss: *const TSequenceSet,
+        elem_count: ::std::os::raw::c_int,
+        count: *mut ::std::os::raw::c_int,
+    ) -> *mut Span;
+}
+unsafe extern "C" {
+    #[doc = " Return a singleton array of temporal boxes from a temporal number instant"]
+    pub fn tnumberinst_tboxes(inst: *const TInstant) -> *mut TBox;
+}
+unsafe extern "C" {
+    #[doc = " Return an array of temporal boxes from the instants or segments of a temporal number sequence"]
+    pub fn tnumberseq_tboxes(seq: *const TSequence, count: *mut ::std::os::raw::c_int)
+    -> *mut TBox;
+}
+unsafe extern "C" {
+    #[doc = " Return an array of temporal boxes from the segments of a temporal number sequence set"]
+    pub fn tnumberseqset_tboxes(
+        ss: *const TSequenceSet,
+        count: *mut ::std::os::raw::c_int,
+    ) -> *mut TBox;
+}
+unsafe extern "C" {
+    #[doc = " Return an array of N temporal boxes from the instants or segments of a temporal number sequence"]
+    pub fn tnumberseq_split_n_tboxes(
+        seq: *const TSequence,
+        box_count: ::std::os::raw::c_int,
+        count: *mut ::std::os::raw::c_int,
+    ) -> *mut TBox;
+}
+unsafe extern "C" {
+    #[doc = " Return an array of N temporal boxes from the segments of a temporal number sequence set"]
+    pub fn tnumberseqset_split_n_tboxes(
+        ss: *const TSequenceSet,
+        box_count: ::std::os::raw::c_int,
+        count: *mut ::std::os::raw::c_int,
+    ) -> *mut TBox;
+}
+unsafe extern "C" {
+    #[doc = " Return an array of temporal boxes obtained by merging consecutive instants or segments of a temporal number sequence"]
+    pub fn tnumberseq_split_each_n_tboxes(
+        seq: *const TSequence,
+        elem_count: ::std::os::raw::c_int,
+        count: *mut ::std::os::raw::c_int,
+    ) -> *mut TBox;
+}
+unsafe extern "C" {
+    #[doc = " Return an array of temporal boxes obtained by merging consecutive segments of a temporal number sequence set"]
+    pub fn tnumberseqset_split_each_n_tboxes(
+        ss: *const TSequenceSet,
+        elem_count: ::std::os::raw::c_int,
+        count: *mut ::std::os::raw::c_int,
+    ) -> *mut TBox;
+}
+unsafe extern "C" {
+    #[doc = " Return an array of spans from the instants or segments of a temporal value, its arguments valid"]
+    pub fn temporal_spans_intl(
+        temp: *const Temporal,
+        count: *mut ::std::os::raw::c_int,
+    ) -> *mut Span;
+}
+unsafe extern "C" {
+    #[doc = " Return an array of N spans obtained by merging consecutive instants or segments of a temporal value, its arguments valid"]
+    pub fn temporal_split_n_spans_intl(
+        temp: *const Temporal,
+        span_count: ::std::os::raw::c_int,
+        count: *mut ::std::os::raw::c_int,
+    ) -> *mut Span;
+}
+unsafe extern "C" {
+    #[doc = " Return an array of spans obtained by merging consecutive instants or segments of a temporal value, its arguments valid"]
+    pub fn temporal_split_each_n_spans_intl(
+        temp: *const Temporal,
+        elem_count: ::std::os::raw::c_int,
+        count: *mut ::std::os::raw::c_int,
+    ) -> *mut Span;
+}
+unsafe extern "C" {
+    #[doc = " Return an array of N spans obtained by merging the boxes of the consecutive instants or segments of a temporal value, each time the consecutive pair whose union adds the least size to theirs, its arguments valid"]
+    pub fn temporal_merge_n_spans_intl(
+        temp: *const Temporal,
+        span_count: ::std::os::raw::c_int,
+        count: *mut ::std::os::raw::c_int,
+    ) -> *mut Span;
+}
+unsafe extern "C" {
+    #[doc = " Return an array of spans obtained by merging the boxes of the consecutive instants or segments of a temporal value, each time the consecutive pair whose union adds the least size to theirs, until a box holds on average a number of them, its arguments valid"]
+    pub fn temporal_merge_each_n_spans_intl(
+        temp: *const Temporal,
+        elem_count: ::std::os::raw::c_int,
+        count: *mut ::std::os::raw::c_int,
+    ) -> *mut Span;
+}
+unsafe extern "C" {
+    #[doc = " Return an array of spans obtained by merging the boxes of the consecutive instants or segments of a temporal value into those a query of the extents of a query box is expected to read least, its arguments valid"]
+    pub fn temporal_merge_query_spans_intl(
+        temp: *const Temporal,
+        query: *const Span,
+        count: *mut ::std::os::raw::c_int,
+    ) -> *mut Span;
+}
+unsafe extern "C" {
+    #[doc = " Return an array of temporal boxes from the instants or segments of a temporal number, its arguments valid"]
+    pub fn tnumber_tboxes_intl(
+        temp: *const Temporal,
+        count: *mut ::std::os::raw::c_int,
+    ) -> *mut TBox;
+}
+unsafe extern "C" {
+    #[doc = " Return an array of N temporal boxes obtained by merging consecutive instants or segments of a temporal number, its arguments valid"]
+    pub fn tnumber_split_n_tboxes_intl(
+        temp: *const Temporal,
+        box_count: ::std::os::raw::c_int,
+        count: *mut ::std::os::raw::c_int,
+    ) -> *mut TBox;
+}
+unsafe extern "C" {
+    #[doc = " Return an array of temporal boxes obtained by merging consecutive instants or segments of a temporal number, its arguments valid"]
+    pub fn tnumber_split_each_n_tboxes_intl(
+        temp: *const Temporal,
+        elem_count: ::std::os::raw::c_int,
+        count: *mut ::std::os::raw::c_int,
+    ) -> *mut TBox;
+}
+unsafe extern "C" {
+    #[doc = " Return an array of N temporal boxes obtained by merging the boxes of the consecutive instants or segments of a temporal number, each time the consecutive pair whose union adds the least size to theirs, its arguments valid"]
+    pub fn tnumber_merge_n_tboxes_intl(
+        temp: *const Temporal,
+        box_count: ::std::os::raw::c_int,
+        count: *mut ::std::os::raw::c_int,
+    ) -> *mut TBox;
+}
+unsafe extern "C" {
+    #[doc = " Return an array of temporal boxes obtained by merging the boxes of the consecutive instants or segments of a temporal number, each time the consecutive pair whose union adds the least size to theirs, until a box holds on average a number of them, its arguments valid"]
+    pub fn tnumber_merge_each_n_tboxes_intl(
+        temp: *const Temporal,
+        elem_count: ::std::os::raw::c_int,
+        count: *mut ::std::os::raw::c_int,
+    ) -> *mut TBox;
+}
+unsafe extern "C" {
+    #[doc = " Return an array of temporal boxes obtained by merging the boxes of the consecutive instants or segments of a temporal number into those a query of the extents of a query box is expected to read least, its arguments valid"]
+    pub fn tnumber_merge_query_tboxes_intl(
+        temp: *const Temporal,
+        query: *const TBox,
+        count: *mut ::std::os::raw::c_int,
+    ) -> *mut TBox;
 }
 unsafe extern "C" {
     #[doc = " Return a pointer to the end instant of a temporal value"]
@@ -16939,6 +17479,16 @@ unsafe extern "C" {
     ) -> *mut Span;
 }
 unsafe extern "C" {
+    #[doc = " Return the time bins of a temporal value, its arguments valid"]
+    pub fn temporal_time_bins_intl(
+        temp: *const Temporal,
+        duration: *const Interval,
+        torigin: TimestampTz,
+        border_inc: bool,
+        count: *mut ::std::os::raw::c_int,
+    ) -> *mut Span;
+}
+unsafe extern "C" {
     #[doc = " Return the bins of a temporal number"]
     pub fn tnumber_value_bins(
         temp: *const Temporal,
@@ -17692,6 +18242,10 @@ unsafe extern "C" {
     ) -> *mut GSERIALIZED;
 }
 unsafe extern "C" {
+    #[doc = " Return a singleton array of spatiotemporal boxes from a temporal geo instant"]
+    pub fn tgeoinst_stboxes(inst: *const TInstant) -> *mut STBox;
+}
+unsafe extern "C" {
     #[doc = " Return an array of spatiotemporal boxes from the instants or segments of a temporal geo sequence"]
     pub fn tgeoseq_stboxes(seq: *const TSequence, count: *mut ::std::os::raw::c_int) -> *mut STBox;
 }
@@ -17700,6 +18254,14 @@ unsafe extern "C" {
     pub fn tgeoseq_split_n_stboxes(
         seq: *const TSequence,
         max_count: ::std::os::raw::c_int,
+        count: *mut ::std::os::raw::c_int,
+    ) -> *mut STBox;
+}
+unsafe extern "C" {
+    #[doc = " Return an array of spatiotemporal boxes obtained by merging consecutive instants or segments of a temporal geo sequence"]
+    pub fn tgeoseq_split_each_n_stboxes(
+        seq: *const TSequence,
+        elem_count: ::std::os::raw::c_int,
         count: *mut ::std::os::raw::c_int,
     ) -> *mut STBox;
 }
@@ -17734,6 +18296,61 @@ unsafe extern "C" {
     pub fn tgeoseqset_split_n_stboxes(
         ss: *const TSequenceSet,
         max_count: ::std::os::raw::c_int,
+        count: *mut ::std::os::raw::c_int,
+    ) -> *mut STBox;
+}
+unsafe extern "C" {
+    #[doc = " Return an array of spatiotemporal boxes obtained by merging consecutive segments of a temporal geo sequence set"]
+    pub fn tgeoseqset_split_each_n_stboxes(
+        ss: *const TSequenceSet,
+        elem_count: ::std::os::raw::c_int,
+        count: *mut ::std::os::raw::c_int,
+    ) -> *mut STBox;
+}
+unsafe extern "C" {
+    #[doc = " Return an array of spatiotemporal boxes from the instants or segments of a temporal geo, its arguments valid"]
+    pub fn tgeo_stboxes_intl(
+        temp: *const Temporal,
+        count: *mut ::std::os::raw::c_int,
+    ) -> *mut STBox;
+}
+unsafe extern "C" {
+    #[doc = " Return an array of N spatiotemporal boxes obtained by merging consecutive instants or segments of a temporal geo, its arguments valid"]
+    pub fn tgeo_split_n_stboxes_intl(
+        temp: *const Temporal,
+        box_count: ::std::os::raw::c_int,
+        count: *mut ::std::os::raw::c_int,
+    ) -> *mut STBox;
+}
+unsafe extern "C" {
+    #[doc = " Return an array of spatiotemporal boxes obtained by merging consecutive instants or segments of a temporal geo, its arguments valid"]
+    pub fn tgeo_split_each_n_stboxes_intl(
+        temp: *const Temporal,
+        elem_count: ::std::os::raw::c_int,
+        count: *mut ::std::os::raw::c_int,
+    ) -> *mut STBox;
+}
+unsafe extern "C" {
+    #[doc = " Return an array of N spatiotemporal boxes obtained by merging the boxes of the consecutive instants or segments of a temporal geo, each time the consecutive pair whose union adds the least size to theirs, its arguments valid"]
+    pub fn tgeo_merge_n_stboxes_intl(
+        temp: *const Temporal,
+        box_count: ::std::os::raw::c_int,
+        count: *mut ::std::os::raw::c_int,
+    ) -> *mut STBox;
+}
+unsafe extern "C" {
+    #[doc = " Return an array of spatiotemporal boxes obtained by merging the boxes of the consecutive instants or segments of a temporal geo, each time the consecutive pair whose union adds the least size to theirs, until a box holds on average a number of them, its arguments valid"]
+    pub fn tgeo_merge_each_n_stboxes_intl(
+        temp: *const Temporal,
+        elem_count: ::std::os::raw::c_int,
+        count: *mut ::std::os::raw::c_int,
+    ) -> *mut STBox;
+}
+unsafe extern "C" {
+    #[doc = " Return an array of spatiotemporal boxes obtained by merging the boxes of the consecutive instants or segments of a temporal geo into those a query of the extents of a query box is expected to read least, its arguments valid"]
+    pub fn tgeo_merge_query_stboxes_intl(
+        temp: *const Temporal,
+        query: *const STBox,
         count: *mut ::std::os::raw::c_int,
     ) -> *mut STBox;
 }
@@ -19471,6 +20088,22 @@ unsafe extern "C" {
     ) -> *mut ::std::os::raw::c_char;
 }
 unsafe extern "C" {
+    #[doc = " Return the Extended Well-Known Text (EWKT) representation of an array of network points"]
+    pub fn npointarr_as_ewkt(
+        nparr: *mut *const Npoint,
+        count: ::std::os::raw::c_int,
+        maxdd: ::std::os::raw::c_int,
+    ) -> *mut *mut ::std::os::raw::c_char;
+}
+unsafe extern "C" {
+    #[doc = " Return the Well-Known Text (WKT) representation of an array of network points"]
+    pub fn npointarr_as_text(
+        nparr: *mut *const Npoint,
+        count: ::std::os::raw::c_int,
+        maxdd: ::std::os::raw::c_int,
+    ) -> *mut *mut ::std::os::raw::c_char;
+}
+unsafe extern "C" {
     #[doc = " Return the Well-Known Binary (WKB) representation of a network point"]
     pub fn npoint_as_wkb(np: *const Npoint, variant: u8, size_out: *mut usize) -> *mut u8;
 }
@@ -19729,6 +20362,10 @@ unsafe extern "C" {
 unsafe extern "C" {
     #[doc = " Return true if the first network segment is not equal to the second one"]
     pub fn nsegment_ne(ns1: *const Nsegment, ns2: *const Nsegment) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Return the sort key of a network segment, the bytes whose unsigned byte order is the order of #nsegment_cmp and whose byte equality is #nsegment_eq"]
+    pub fn nsegment_sortkey(ns: *const Nsegment, size: *mut usize) -> *mut u8;
 }
 unsafe extern "C" {
     #[doc = " Set of network-based static point and segment types"]
@@ -20278,15 +20915,24 @@ unsafe extern "C" {
     ) -> *mut ::std::os::raw::c_char;
 }
 unsafe extern "C" {
-    #[doc = " Return a pcpoint from its hex-WKB representation"]
+    #[doc = " Return the ASCII hex-encoded Well-Known Binary (HexWKB) representation of a pcpoint"]
+    pub fn pcpoint_as_hexwkb(
+        pt: *const Pcpoint,
+        variant: u8,
+        size_out: *mut usize,
+    ) -> *mut ::std::os::raw::c_char;
+}
+unsafe extern "C" {
+    #[doc = " Return the Well-Known Binary (WKB) representation of a pcpoint"]
+    pub fn pcpoint_as_wkb(pt: *const Pcpoint, variant: u8, size_out: *mut usize) -> *mut u8;
+}
+unsafe extern "C" {
+    #[doc = " Return a pcpoint from its ASCII hex-encoded Well-Known Binary (HexWKB) representation"]
     pub fn pcpoint_from_hexwkb(hexwkb: *const ::std::os::raw::c_char) -> *mut Pcpoint;
 }
 unsafe extern "C" {
-    #[doc = " Return the hex-WKB representation of a pcpoint"]
-    pub fn pcpoint_as_hexwkb(
-        pt: *const Pcpoint,
-        size_out: *mut usize,
-    ) -> *mut ::std::os::raw::c_char;
+    #[doc = " Return a pcpoint from its Well-Known Binary (WKB) representation"]
+    pub fn pcpoint_from_wkb(wkb: *const u8, size: usize) -> *mut Pcpoint;
 }
 unsafe extern "C" {
     #[doc = " Return a pcpoint from the coordinates of the dimensions of the schema a point cloud identifier names"]
@@ -20339,6 +20985,10 @@ unsafe extern "C" {
 unsafe extern "C" {
     #[doc = " Convert a pcpoint to a degenerate single-point TPCBox"]
     pub fn pcpoint_to_tpcbox(pt: *const Pcpoint) -> *mut TPCBox;
+}
+unsafe extern "C" {
+    #[doc = " Return a pcpoint transformed into the schema of another pcid, which states the target SRID"]
+    pub fn pcpoint_transform(pt: *const Pcpoint, pcid: u32) -> *mut Pcpoint;
 }
 #[doc = " @brief One dimension of a point cloud schema, as it is stated\n\n The fields are the ones a schema states; @p size and @p byteoffset are\n absent because the engine computes them from @p interpretation and from\n the dimensions before this one."]
 #[repr(C)]
@@ -20435,7 +21085,7 @@ unsafe extern "C" {
     pub fn meos_pc_schema_ndims(pcid: u32) -> i32;
 }
 unsafe extern "C" {
-    #[doc = " Resolve a parsed PCSCHEMA by pcid, with hook fallback, answering"]
+    #[doc = " Set the file the point cloud schemas are read from"]
     pub fn meos_set_pointcloud_schemas_xml(path: *const ::std::os::raw::c_char);
 }
 unsafe extern "C" {
@@ -20451,7 +21101,7 @@ unsafe extern "C" {
     pub fn sptree_create_tpcbox(kind: SPTreeKind) -> *mut SPTree;
 }
 unsafe extern "C" {
-    #[doc = " Compare two pcpoints byte-wise"]
+    #[doc = " Compare two pcpoints, first by their pcid as a number, then by the bytes stored after it"]
     pub fn pcpoint_cmp(pt1: *const Pcpoint, pt2: *const Pcpoint) -> ::std::os::raw::c_int;
 }
 unsafe extern "C" {
@@ -20491,15 +21141,24 @@ unsafe extern "C" {
     ) -> *mut ::std::os::raw::c_char;
 }
 unsafe extern "C" {
-    #[doc = " Return a pcpatch from its hex-WKB representation"]
+    #[doc = " Return the ASCII hex-encoded Well-Known Binary (HexWKB) representation of a pcpatch"]
+    pub fn pcpatch_as_hexwkb(
+        pa: *const Pcpatch,
+        variant: u8,
+        size_out: *mut usize,
+    ) -> *mut ::std::os::raw::c_char;
+}
+unsafe extern "C" {
+    #[doc = " Return the Well-Known Binary (WKB) representation of a pcpatch"]
+    pub fn pcpatch_as_wkb(pa: *const Pcpatch, variant: u8, size_out: *mut usize) -> *mut u8;
+}
+unsafe extern "C" {
+    #[doc = " Return a pcpatch from its ASCII hex-encoded Well-Known Binary (HexWKB) representation"]
     pub fn pcpatch_from_hexwkb(hexwkb: *const ::std::os::raw::c_char) -> *mut Pcpatch;
 }
 unsafe extern "C" {
-    #[doc = " Return the hex-WKB representation of a pcpatch"]
-    pub fn pcpatch_as_hexwkb(
-        pa: *const Pcpatch,
-        size_out: *mut usize,
-    ) -> *mut ::std::os::raw::c_char;
+    #[doc = " Return a pcpatch from its Well-Known Binary (WKB) representation"]
+    pub fn pcpatch_from_wkb(wkb: *const u8, size: usize) -> *mut Pcpatch;
 }
 unsafe extern "C" {
     #[doc = " Return a pcpatch from an array of pcpoints"]
@@ -20557,7 +21216,11 @@ unsafe extern "C" {
     pub fn pcpatch_to_geog(pa: *const Pcpatch) -> *mut GSERIALIZED;
 }
 unsafe extern "C" {
-    #[doc = " Compare two pcpatch values byte-wise"]
+    #[doc = " Functions on pcpatch that MEOS alone states"]
+    pub fn pcpatch_transform(pa: *const Pcpatch, pcid: u32) -> *mut Pcpatch;
+}
+unsafe extern "C" {
+    #[doc = " Compare two pcpatch values, first by their pcid as a number, then by the bytes stored after it"]
     pub fn pcpatch_cmp(pa1: *const Pcpatch, pa2: *const Pcpatch) -> ::std::os::raw::c_int;
 }
 unsafe extern "C" {
@@ -20723,6 +21386,10 @@ unsafe extern "C" {
     pub fn pcpatch_union_transfn(state: *mut Set, pa: *const Pcpatch) -> *mut Set;
 }
 unsafe extern "C" {
+    #[doc = " Return a point cloud set transformed into the schema of another pcid, which states the target SRID"]
+    pub fn pointcloudset_transform(s: *const Set, pcid: u32) -> *mut Set;
+}
+unsafe extern "C" {
     #[doc = " Return the Extended Well-Known Binary (EWKB) representation of a point cloud box"]
     pub fn tpcbox_as_ewkb(box_: *const TPCBox, variant: u8, size_out: *mut usize) -> *mut u8;
 }
@@ -20803,6 +21470,57 @@ unsafe extern "C" {
     pub fn tpointcloud_to_tpcbox(temp: *const Temporal) -> *mut TPCBox;
 }
 unsafe extern "C" {
+    #[doc = " Return a temporal point cloud value transformed into the schema of another pcid, which states the target SRID"]
+    pub fn tpointcloud_transform(temp: *const Temporal, pcid: u32) -> *mut Temporal;
+}
+unsafe extern "C" {
+    #[doc = " Return an array of point cloud boxes from the instants or segments of a temporal point cloud value"]
+    pub fn tpointcloud_tpcboxes(
+        temp: *const Temporal,
+        count: *mut ::std::os::raw::c_int,
+    ) -> *mut TPCBox;
+}
+unsafe extern "C" {
+    #[doc = " Return an array of N point cloud boxes obtained by merging consecutive instants or segments of a temporal point cloud value"]
+    pub fn tpointcloud_split_n_tpcboxes(
+        temp: *const Temporal,
+        box_count: ::std::os::raw::c_int,
+        count: *mut ::std::os::raw::c_int,
+    ) -> *mut TPCBox;
+}
+unsafe extern "C" {
+    #[doc = " Return an array of point cloud boxes obtained by merging consecutive instants or segments of a temporal point cloud value"]
+    pub fn tpointcloud_split_each_n_tpcboxes(
+        temp: *const Temporal,
+        elem_count: ::std::os::raw::c_int,
+        count: *mut ::std::os::raw::c_int,
+    ) -> *mut TPCBox;
+}
+unsafe extern "C" {
+    #[doc = " Return an array of N point cloud boxes obtained by merging the boxes of the consecutive instants or segments of a temporal point cloud value, each time the consecutive pair whose union adds the least size to theirs"]
+    pub fn tpointcloud_merge_n_tpcboxes(
+        temp: *const Temporal,
+        box_count: ::std::os::raw::c_int,
+        count: *mut ::std::os::raw::c_int,
+    ) -> *mut TPCBox;
+}
+unsafe extern "C" {
+    #[doc = " Return an array of point cloud boxes obtained by merging the boxes of the consecutive instants or segments of a temporal point cloud value into those a query of the extents of a query box is expected to read least"]
+    pub fn tpointcloud_merge_query_tpcboxes(
+        temp: *const Temporal,
+        query: *const TPCBox,
+        count: *mut ::std::os::raw::c_int,
+    ) -> *mut TPCBox;
+}
+unsafe extern "C" {
+    #[doc = " Return an array of point cloud boxes obtained by merging the boxes of the consecutive instants or segments of a temporal point cloud value, each time the consecutive pair whose union adds the least size to theirs, until a box holds on average a number of them"]
+    pub fn tpointcloud_merge_each_n_tpcboxes(
+        temp: *const Temporal,
+        elem_count: ::std::os::raw::c_int,
+        count: *mut ::std::os::raw::c_int,
+    ) -> *mut TPCBox;
+}
+unsafe extern "C" {
     #[doc = " Return @p true if a TPCBox has its X dimension set"]
     pub fn tpcbox_hasx(box_: *const TPCBox) -> bool;
 }
@@ -20875,8 +21593,8 @@ unsafe extern "C" {
     pub fn tpcbox_round(box_: *const TPCBox, maxdd: ::std::os::raw::c_int) -> *mut TPCBox;
 }
 unsafe extern "C" {
-    #[doc = " Return a tpcbox stating a reference system its schema does not state"]
-    pub fn tpcbox_set_srid(box_: *const TPCBox, srid: i32) -> *mut TPCBox;
+    #[doc = " Return a TPCBox transformed into the schema of another pcid, which states the target SRID"]
+    pub fn tpcbox_transform(box_: *const TPCBox, pcid: u32) -> *mut TPCBox;
 }
 unsafe extern "C" {
     #[doc = " Return the union of two TPCBoxes"]
@@ -21110,6 +21828,25 @@ unsafe extern "C" {
 unsafe extern "C" {
     #[doc = " Return a copy of the value of a temporal pgpointcloud point instant"]
     pub fn tpcpoint_value(temp: *const Temporal) -> *mut Pcpoint;
+}
+unsafe extern "C" {
+    #[doc = " Return the X coordinate of a temporal pointcloud value as a temporal float"]
+    pub fn tpcpoint_get_x(temp: *const Temporal) -> *mut Temporal;
+}
+unsafe extern "C" {
+    #[doc = " Return the Y coordinate of a temporal pointcloud value as a temporal float"]
+    pub fn tpcpoint_get_y(temp: *const Temporal) -> *mut Temporal;
+}
+unsafe extern "C" {
+    #[doc = " Return the Z coordinate of a temporal pointcloud value as a temporal float"]
+    pub fn tpcpoint_get_z(temp: *const Temporal) -> *mut Temporal;
+}
+unsafe extern "C" {
+    #[doc = " Return a named dimension of a temporal pointcloud value as a temporal float"]
+    pub fn tpcpoint_get_dim(
+        temp: *const Temporal,
+        name: *const ::std::os::raw::c_char,
+    ) -> *mut Temporal;
 }
 unsafe extern "C" {
     #[doc = " Return the n-th value of a temporal pgpointcloud point"]
@@ -21910,6 +22647,22 @@ unsafe extern "C" {
     ) -> *mut ::std::os::raw::c_char;
 }
 unsafe extern "C" {
+    #[doc = " Return the Extended Well-Known Text (EWKT) representation of an array of poses"]
+    pub fn posearr_as_ewkt(
+        posearr: *mut *const Pose,
+        count: ::std::os::raw::c_int,
+        maxdd: ::std::os::raw::c_int,
+    ) -> *mut *mut ::std::os::raw::c_char;
+}
+unsafe extern "C" {
+    #[doc = " Return the Well-Known Text (WKT) representation of an array of poses"]
+    pub fn posearr_as_text(
+        posearr: *mut *const Pose,
+        count: ::std::os::raw::c_int,
+        maxdd: ::std::os::raw::c_int,
+    ) -> *mut *mut ::std::os::raw::c_char;
+}
+unsafe extern "C" {
     #[doc = " Return the Well-Known Binary (WKB) representation of a pose"]
     pub fn pose_as_wkb(pose: *const Pose, variant: u8, size_out: *mut usize) -> *mut u8;
 }
@@ -22707,6 +23460,22 @@ unsafe extern "C" {
         maxdd: ::std::os::raw::c_int,
         size_out: *mut usize,
     ) -> *mut ::std::os::raw::c_char;
+}
+unsafe extern "C" {
+    #[doc = " Return the Extended Well-Known Text (EWKT) representation of an array of pose chains"]
+    pub fn posechainarr_as_ewkt(
+        posechainarr: *mut *const PoseChain,
+        count: ::std::os::raw::c_int,
+        maxdd: ::std::os::raw::c_int,
+    ) -> *mut *mut ::std::os::raw::c_char;
+}
+unsafe extern "C" {
+    #[doc = " Return the Well-Known Text (WKT) representation of an array of pose chains"]
+    pub fn posechainarr_as_text(
+        posechainarr: *mut *const PoseChain,
+        count: ::std::os::raw::c_int,
+        maxdd: ::std::os::raw::c_int,
+    ) -> *mut *mut ::std::os::raw::c_char;
 }
 unsafe extern "C" {
     #[doc = " Return the Extended Well-Known Binary (EWKB) representation of a pose chain"]
@@ -23973,6 +24742,13 @@ unsafe extern "C" {
     ) -> *mut ::std::os::raw::c_char;
 }
 unsafe extern "C" {
+    #[doc = " Return a Raquet tile as a CoverageJSON grid coverage"]
+    pub fn raquet_as_coveragejson(
+        rq: *const Raquet,
+        size_out: *mut usize,
+    ) -> *mut ::std::os::raw::c_char;
+}
+unsafe extern "C" {
     #[doc = " Construct a Raquet tile from a QUADBIN cell, its dimensions, a pixel type and a row-major packed pixel array"]
     pub fn raquet_make(
         quadbin: Quadbin,
@@ -23996,6 +24772,16 @@ unsafe extern "C" {
 unsafe extern "C" {
     #[doc = " Return a Raquet tile decoded from an in-memory raster file via GDAL"]
     pub fn raquet_read_bytes(data: *const u8, size: usize, quadbin: Quadbin) -> *mut Raquet;
+}
+unsafe extern "C" {
+    #[doc = " Return the tile of one band of a row of a Raquet file"]
+    pub fn raquet_from_row(
+        block: Quadbin,
+        data: *const u8,
+        size: usize,
+        metadata: *const ::std::os::raw::c_char,
+        band: ::std::os::raw::c_int,
+    ) -> *mut Raquet;
 }
 unsafe extern "C" {
     #[doc = " Return the QUADBIN cell of a Raquet tile"]
@@ -24201,10 +24987,12 @@ pub struct RasterStatsState {
     pub mean: f64,
     #[doc = "< Running sum of squared deviations from the mean"]
     pub q: f64,
+    #[doc = "< Power of two the sum, the mean and the deviations\nare divided by, 0 unless the values reach 2^448"]
+    pub scale: int32,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
 const _: () = {
-    ["Size of RasterStatsState"][::std::mem::size_of::<RasterStatsState>() - 56usize];
+    ["Size of RasterStatsState"][::std::mem::size_of::<RasterStatsState>() - 64usize];
     ["Alignment of RasterStatsState"][::std::mem::align_of::<RasterStatsState>() - 8usize];
     ["Offset of field: RasterStatsState::band"]
         [::std::mem::offset_of!(RasterStatsState, band) - 0usize];
@@ -24221,10 +25009,62 @@ const _: () = {
     ["Offset of field: RasterStatsState::mean"]
         [::std::mem::offset_of!(RasterStatsState, mean) - 40usize];
     ["Offset of field: RasterStatsState::q"][::std::mem::offset_of!(RasterStatsState, q) - 48usize];
+    ["Offset of field: RasterStatsState::scale"]
+        [::std::mem::offset_of!(RasterStatsState, scale) - 56usize];
 };
 unsafe extern "C" {
     #[doc = " Return a raster from its Well-Known Binary (WKB) representation"]
     pub fn raster_from_wkb(wkb: *const u8, size: usize) -> *mut Raster;
+}
+unsafe extern "C" {
+    #[doc = " Return a raster as a CoverageJSON grid coverage"]
+    pub fn raster_as_coveragejson(
+        rast: *const Raster,
+        size_out: *mut usize,
+    ) -> *mut ::std::os::raw::c_char;
+}
+unsafe extern "C" {
+    #[doc = " Return a raster written in a format of GDAL"]
+    pub fn raster_as_gdal(
+        rast: *const Raster,
+        format: *const ::std::os::raw::c_char,
+        options: *mut *mut text,
+        count: ::std::os::raw::c_int,
+        srid: i32,
+        size_out: *mut usize,
+    ) -> *mut u8;
+}
+unsafe extern "C" {
+    #[doc = " Return a raster written as a GeoTIFF"]
+    pub fn raster_as_tiff(
+        rast: *const Raster,
+        options: *mut *mut text,
+        count: ::std::os::raw::c_int,
+        srid: i32,
+        size_out: *mut usize,
+    ) -> *mut u8;
+}
+unsafe extern "C" {
+    #[doc = " Return a raster written as a PNG image"]
+    pub fn raster_as_png(
+        rast: *const Raster,
+        options: *mut *mut text,
+        count: ::std::os::raw::c_int,
+        size_out: *mut usize,
+    ) -> *mut u8;
+}
+unsafe extern "C" {
+    #[doc = " Return a raster written as a JPEG image"]
+    pub fn raster_as_jpeg(
+        rast: *const Raster,
+        options: *mut *mut text,
+        count: ::std::os::raw::c_int,
+        size_out: *mut usize,
+    ) -> *mut u8;
+}
+unsafe extern "C" {
+    #[doc = " Return a raster read from the bytes of a file in a format of GDAL"]
+    pub fn raster_from_gdal(data: *const u8, size: usize, srid: i32) -> *mut Raster;
 }
 unsafe extern "C" {
     #[doc = " Return a raster from its ASCII hex-encoded Well-Known Binary (HexWKB) representation"]
@@ -24394,6 +25234,21 @@ unsafe extern "C" {
 unsafe extern "C" {
     #[doc = " Return in the last argument the maximum of raster band statistics"]
     pub fn bandstats_max(stats: *const BandStats, result: *mut f64) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Return raster band statistics from the text of their summarystats record"]
+    pub fn bandstats_in(str_: *const ::std::os::raw::c_char) -> *mut BandStats;
+}
+unsafe extern "C" {
+    #[doc = " Return the text of the summarystats record of raster band statistics"]
+    pub fn bandstats_out(
+        stats: *const BandStats,
+        size_out: *mut usize,
+    ) -> *mut ::std::os::raw::c_char;
+}
+unsafe extern "C" {
+    #[doc = " Return a copy of raster band statistics"]
+    pub fn bandstats_copy(stats: *const BandStats) -> *mut BandStats;
 }
 unsafe extern "C" {
     #[doc = " Return a raster keeping the pixels of another that a geometry covers"]
@@ -24741,6 +25596,22 @@ unsafe extern "C" {
     pub fn raster_to_stbox(rast: *const Raster) -> *mut STBox;
 }
 unsafe extern "C" {
+    #[doc = " Return true if two rasters are equal"]
+    pub fn raster_eq(rast1: *const Raster, rast2: *const Raster) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Return true if two rasters are different"]
+    pub fn raster_ne(rast1: *const Raster, rast2: *const Raster) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Return the 32-bit hash of a raster"]
+    pub fn raster_hash(rast: *const Raster) -> uint32;
+}
+unsafe extern "C" {
+    #[doc = " Return the 64-bit hash of a raster using a seed"]
+    pub fn raster_hash_extended(rast: *const Raster, seed: uint64) -> uint64;
+}
+unsafe extern "C" {
     #[doc = " Return -1, 0, or 1 depending on whether the first Raquet tile is less than, equal to, or greater than the second one"]
     pub fn raquet_cmp(rq1: *const Raquet, rq2: *const Raquet) -> ::std::os::raw::c_int;
 }
@@ -24767,6 +25638,10 @@ unsafe extern "C" {
 unsafe extern "C" {
     #[doc = " Return true if the first Raquet tile is greater than the second one"]
     pub fn raquet_gt(rq1: *const Raquet, rq2: *const Raquet) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Return the sort key of a Raquet tile, the bytes whose unsigned byte order is the order of #raquet_cmp and whose byte equality is #raquet_eq"]
+    pub fn raquet_sortkey(rq: *const Raquet, size: *mut usize) -> *mut u8;
 }
 unsafe extern "C" {
     #[doc = " Return the values of a raster band read along a trajectory"]
@@ -24873,6 +25748,14 @@ unsafe extern "C" {
     ) -> *mut Temporal;
 }
 unsafe extern "C" {
+    #[doc = " Return the values a trajectory reads as a CoverageJSON coverage"]
+    pub fn tfloat_as_coveragejson(
+        temp: *const Temporal,
+        traj: *const Temporal,
+        size_out: *mut usize,
+    ) -> *mut ::std::os::raw::c_char;
+}
+unsafe extern "C" {
     #[doc = " Return the values of a Raquet tile read along a trajectory"]
     pub fn raster_tile_value(traj: *const Temporal, rq: *const Raquet) -> *mut Temporal;
 }
@@ -24883,6 +25766,177 @@ unsafe extern "C" {
         rqarr: *mut *const Raquet,
         count: ::std::os::raw::c_int,
     ) -> *mut Temporal;
+}
+unsafe extern "C" {
+    #[doc = " Return a trajectory restricted to the times where the value it reads from a Raquet tile falls inside a float span"]
+    pub fn raster_tile_at_value(
+        traj: *const Temporal,
+        rq: *const Raquet,
+        vspan: *const Span,
+    ) -> *mut Temporal;
+}
+unsafe extern "C" {
+    #[doc = " Return a trajectory restricted to the times where the value it reads from a Raquet tile falls outside a float span"]
+    pub fn raster_tile_minus_value(
+        traj: *const Temporal,
+        rq: *const Raquet,
+        vspan: *const Span,
+    ) -> *mut Temporal;
+}
+unsafe extern "C" {
+    #[doc = " Return true if a trajectory ever reads a value inside a float span from a Raquet tile"]
+    pub fn eraster_tile_value(
+        traj: *const Temporal,
+        rq: *const Raquet,
+        vspan: *const Span,
+    ) -> ::std::os::raw::c_int;
+}
+unsafe extern "C" {
+    #[doc = " Return true if every value a trajectory reads from a Raquet tile falls inside a float span"]
+    pub fn araster_tile_value(
+        traj: *const Temporal,
+        rq: *const Raquet,
+        vspan: *const Span,
+    ) -> ::std::os::raw::c_int;
+}
+unsafe extern "C" {
+    #[doc = " Return a trajectory restricted to the times where the value it reads from an array of Raquet tiles falls inside a float span"]
+    pub fn raster_tile_at_value_array(
+        traj: *const Temporal,
+        rqarr: *mut *const Raquet,
+        count: ::std::os::raw::c_int,
+        vspan: *const Span,
+    ) -> *mut Temporal;
+}
+unsafe extern "C" {
+    #[doc = " Return a trajectory restricted to the times where the value it reads from an array of Raquet tiles falls outside a float span"]
+    pub fn raster_tile_minus_value_array(
+        traj: *const Temporal,
+        rqarr: *mut *const Raquet,
+        count: ::std::os::raw::c_int,
+        vspan: *const Span,
+    ) -> *mut Temporal;
+}
+unsafe extern "C" {
+    #[doc = " Return true if a trajectory ever reads a value inside a float span from an array of Raquet tiles"]
+    pub fn eraster_tile_value_array(
+        traj: *const Temporal,
+        rqarr: *mut *const Raquet,
+        count: ::std::os::raw::c_int,
+        vspan: *const Span,
+    ) -> ::std::os::raw::c_int;
+}
+unsafe extern "C" {
+    #[doc = " Return true if every value a trajectory reads from an array of Raquet tiles falls inside a float span"]
+    pub fn araster_tile_value_array(
+        traj: *const Temporal,
+        rqarr: *mut *const Raquet,
+        count: ::std::os::raw::c_int,
+        vspan: *const Span,
+    ) -> ::std::os::raw::c_int;
+}
+unsafe extern "C" {
+    #[doc = " Return the values a trajectory reads from a raster series"]
+    pub fn raster_value_series(
+        traj: *const Temporal,
+        rasts: *mut *const Raster,
+        spans: *const Span,
+        count: ::std::os::raw::c_int,
+        band: ::std::os::raw::c_int,
+    ) -> *mut Temporal;
+}
+unsafe extern "C" {
+    #[doc = " Return a trajectory restricted to the times where the value it reads from a raster series falls inside a float span"]
+    pub fn raster_at_value_series(
+        traj: *const Temporal,
+        rasts: *mut *const Raster,
+        spans: *const Span,
+        count: ::std::os::raw::c_int,
+        band: ::std::os::raw::c_int,
+        vspan: *const Span,
+    ) -> *mut Temporal;
+}
+unsafe extern "C" {
+    #[doc = " Return a trajectory restricted to the times where the value it reads from a raster series falls outside a float span"]
+    pub fn raster_minus_value_series(
+        traj: *const Temporal,
+        rasts: *mut *const Raster,
+        spans: *const Span,
+        count: ::std::os::raw::c_int,
+        band: ::std::os::raw::c_int,
+        vspan: *const Span,
+    ) -> *mut Temporal;
+}
+unsafe extern "C" {
+    #[doc = " Return true if the value a trajectory reads from a raster series ever falls inside a float span"]
+    pub fn eraster_value_series(
+        traj: *const Temporal,
+        rasts: *mut *const Raster,
+        spans: *const Span,
+        count: ::std::os::raw::c_int,
+        band: ::std::os::raw::c_int,
+        vspan: *const Span,
+    ) -> ::std::os::raw::c_int;
+}
+unsafe extern "C" {
+    #[doc = " Return true if every value a trajectory reads from a raster series falls inside a float span"]
+    pub fn araster_value_series(
+        traj: *const Temporal,
+        rasts: *mut *const Raster,
+        spans: *const Span,
+        count: ::std::os::raw::c_int,
+        band: ::std::os::raw::c_int,
+        vspan: *const Span,
+    ) -> ::std::os::raw::c_int;
+}
+unsafe extern "C" {
+    #[doc = " Return the values a trajectory reads from a series of Raquet tiles"]
+    pub fn raster_tile_value_series(
+        traj: *const Temporal,
+        rqarr: *mut *const Raquet,
+        spans: *const Span,
+        count: ::std::os::raw::c_int,
+    ) -> *mut Temporal;
+}
+unsafe extern "C" {
+    #[doc = " Return a trajectory restricted to the times where the value it reads from a series of Raquet tiles falls inside a float span"]
+    pub fn raster_tile_at_value_series(
+        traj: *const Temporal,
+        rqarr: *mut *const Raquet,
+        spans: *const Span,
+        count: ::std::os::raw::c_int,
+        vspan: *const Span,
+    ) -> *mut Temporal;
+}
+unsafe extern "C" {
+    #[doc = " Return a trajectory restricted to the times where the value it reads from a series of Raquet tiles falls outside a float span"]
+    pub fn raster_tile_minus_value_series(
+        traj: *const Temporal,
+        rqarr: *mut *const Raquet,
+        spans: *const Span,
+        count: ::std::os::raw::c_int,
+        vspan: *const Span,
+    ) -> *mut Temporal;
+}
+unsafe extern "C" {
+    #[doc = " Return true if the value a trajectory reads from a series of Raquet tiles ever falls inside a float span"]
+    pub fn eraster_tile_value_series(
+        traj: *const Temporal,
+        rqarr: *mut *const Raquet,
+        spans: *const Span,
+        count: ::std::os::raw::c_int,
+        vspan: *const Span,
+    ) -> ::std::os::raw::c_int;
+}
+unsafe extern "C" {
+    #[doc = " Return true if every value a trajectory reads from a series of Raquet tiles falls inside a float span"]
+    pub fn araster_tile_value_series(
+        traj: *const Temporal,
+        rqarr: *mut *const Raquet,
+        spans: *const Span,
+        count: ::std::os::raw::c_int,
+        vspan: *const Span,
+    ) -> ::std::os::raw::c_int;
 }
 unsafe extern "C" {
     #[doc = " Return a temporal rigid geometry from its Well-Known Text (WKT) representation"]
@@ -25008,6 +26062,10 @@ unsafe extern "C" {
     pub fn trgeometry_roll(temp: *const Temporal) -> *mut Temporal;
 }
 unsafe extern "C" {
+    #[doc = " Return the space-time volume of a temporal rigid geometry, the integral of the area of its body over its time"]
+    pub fn trgeometry_space_time_volume(temp: *const Temporal) -> f64;
+}
+unsafe extern "C" {
     #[doc = " Return a copy of the start value of a temporal rigid geometry"]
     pub fn trgeometry_start_value(temp: *const Temporal) -> *mut GSERIALIZED;
 }
@@ -25121,7 +26179,31 @@ unsafe extern "C" {
     ) -> *mut STBox;
 }
 unsafe extern "C" {
-    #[doc = " Return an array of spatiotemporal boxes obtained by merging each N consecutive instants or segments of a temporal rigid geometry"]
+    #[doc = " Return an array of spatiotemporal boxes obtained by merging the boxes of the consecutive instants or segments of a temporal rigid geometry, each time the consecutive pair whose union adds the least size to theirs, until a box holds on average a number of them"]
+    pub fn trgeometry_merge_each_n_stboxes(
+        temp: *const Temporal,
+        elem_count: ::std::os::raw::c_int,
+        count: *mut ::std::os::raw::c_int,
+    ) -> *mut STBox;
+}
+unsafe extern "C" {
+    #[doc = " Return an array of N spatiotemporal boxes obtained by merging the boxes of the consecutive instants or segments of a temporal rigid geometry, each time the consecutive pair whose union adds the least size to theirs"]
+    pub fn trgeometry_merge_n_stboxes(
+        temp: *const Temporal,
+        box_count: ::std::os::raw::c_int,
+        count: *mut ::std::os::raw::c_int,
+    ) -> *mut STBox;
+}
+unsafe extern "C" {
+    #[doc = " Return an array of spatiotemporal boxes obtained by merging the boxes of the consecutive instants or segments of a temporal rigid geometry into those a query of the extents of a query box is expected to read least"]
+    pub fn trgeometry_merge_query_stboxes(
+        temp: *const Temporal,
+        query: *const STBox,
+        count: *mut ::std::os::raw::c_int,
+    ) -> *mut STBox;
+}
+unsafe extern "C" {
+    #[doc = " Return an array of spatiotemporal boxes obtained by merging consecutive instants or segments of a temporal rigid geometry"]
     pub fn trgeometry_split_each_n_stboxes(
         temp: *const Temporal,
         elem_count: ::std::os::raw::c_int,
@@ -25129,11 +26211,11 @@ unsafe extern "C" {
     ) -> *mut STBox;
 }
 unsafe extern "C" {
-    #[doc = " Return the length traversed by the centroid of a temporal rigid geometry"]
+    #[doc = " Return the length traversed by the position of the pose of a temporal rigid geometry"]
     pub fn trgeometry_length(temp: *const Temporal) -> f64;
 }
 unsafe extern "C" {
-    #[doc = " Return the cumulative length traversed by the centroid of a temporal rigid geometry"]
+    #[doc = " Return the cumulative length traversed by the position of the pose of a temporal rigid geometry"]
     pub fn trgeometry_cumulative_length(temp: *const Temporal) -> *mut Temporal;
 }
 unsafe extern "C" {
@@ -25141,11 +26223,11 @@ unsafe extern "C" {
     pub fn trgeometry_angular_speed(temp: *const Temporal) -> *mut Temporal;
 }
 unsafe extern "C" {
-    #[doc = " Return the speed of the centroid of a temporal rigid geometry"]
+    #[doc = " Return the speed of the position of the pose of a temporal rigid geometry"]
     pub fn trgeometry_speed(temp: *const Temporal) -> *mut Temporal;
 }
 unsafe extern "C" {
-    #[doc = " Return the time-weighted centroid of the centroid trajectory of a temporal rigid geometry"]
+    #[doc = " Return the time-weighted centroid of the trajectory of the position of the pose of a temporal rigid geometry"]
     pub fn trgeometry_twcentroid(temp: *const Temporal) -> *mut GSERIALIZED;
 }
 unsafe extern "C" {
