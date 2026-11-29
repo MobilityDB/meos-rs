@@ -913,7 +913,7 @@ pub trait Temporal: Collection + Hash {
     ///
     /// `true` if the values of `self` are always equal to `other`, `false` otherwise.
     #[doc(alias = "always_eq_temporal_temporal")]
-    fn always_equal(&self, other: &Self) -> Option<bool> {
+    fn always_eq(&self, other: &Self) -> Option<bool> {
         let result = unsafe { meos_call!(meos_sys::always_eq_temporal_temporal(self.inner(), other.inner())) };
         if meos_sys::no_answer::always_eq_temporal_temporal(result) {
             None
@@ -932,7 +932,7 @@ pub trait Temporal: Collection + Hash {
     ///
     /// `true` if the values of `self` are always not equal to `other`, `false` otherwise.
     #[doc(alias = "always_ne_temporal_temporal")]
-    fn always_not_equal(&self, other: &Self) -> Option<bool> {
+    fn always_ne(&self, other: &Self) -> Option<bool> {
         let result = unsafe { meos_call!(meos_sys::always_ne_temporal_temporal(self.inner(), other.inner())) };
         if meos_sys::no_answer::always_ne_temporal_temporal(result) {
             None
@@ -951,7 +951,7 @@ pub trait Temporal: Collection + Hash {
     ///
     /// `true` if the values of `self` are ever equal to `other`, `false` otherwise.
     #[doc(alias = "ever_eq_temporal_temporal")]
-    fn ever_equal(&self, other: &Self) -> Option<bool> {
+    fn ever_eq(&self, other: &Self) -> Option<bool> {
         let result = unsafe { meos_call!(meos_sys::ever_eq_temporal_temporal(self.inner(), other.inner())) };
         if meos_sys::no_answer::ever_eq_temporal_temporal(result) {
             None
@@ -970,7 +970,7 @@ pub trait Temporal: Collection + Hash {
     ///
     /// `true` if the values of `self` are ever not equal to `other`, `false` otherwise.
     #[doc(alias = "ever_ne_temporal_temporal")]
-    fn ever_not_equal(&self, other: &Self) -> Option<bool> {
+    fn ever_ne(&self, other: &Self) -> Option<bool> {
         let result = unsafe { meos_call!(meos_sys::ever_ne_temporal_temporal(self.inner(), other.inner())) };
         if meos_sys::no_answer::ever_ne_temporal_temporal(result) {
             None
@@ -988,7 +988,7 @@ pub trait Temporal: Collection + Hash {
     /// ## Returns
     ///
     /// `true` if the values of `self` are always equal to `value`, `false` otherwise.
-    fn always_equal_than_value(&self, value: Self::Type) -> Option<bool>;
+    fn always_eq_value(&self, value: Self::Type) -> Option<bool>;
 
     /// Returns whether the values of `self` are always not equal to `value`.
     ///
@@ -999,7 +999,7 @@ pub trait Temporal: Collection + Hash {
     /// ## Returns
     ///
     /// `true` if the values of `self` are always not equal to `value`, `false` otherwise.
-    fn always_not_equal_than_value(&self, value: Self::Type) -> Option<bool>;
+    fn always_ne_value(&self, value: Self::Type) -> Option<bool>;
 
     /// Returns whether the values of `self` are ever equal to `value`.
     ///
@@ -1010,7 +1010,7 @@ pub trait Temporal: Collection + Hash {
     /// ## Returns
     ///
     /// `true` if the values of `self` are ever equal to `value`, `false` otherwise.
-    fn ever_equal_than_value(&self, value: Self::Type) -> Option<bool>;
+    fn ever_eq_value(&self, value: Self::Type) -> Option<bool>;
 
     /// Returns whether the values of `self` are ever not equal to `value`.
     ///
@@ -1021,7 +1021,7 @@ pub trait Temporal: Collection + Hash {
     /// ## Returns
     ///
     /// `true` if the values of `self` are ever not equal to `value`, `false` otherwise.
-    fn ever_not_equal_than_value(&self, value: Self::Type) -> Option<bool>;
+    fn ever_ne_value(&self, value: Self::Type) -> Option<bool>;
 
     /// Returns a `TBool` representing whether `self` is equal to `other` accross time.
     ///
@@ -1033,7 +1033,7 @@ pub trait Temporal: Collection + Hash {
     ///
     /// A temporal boolean indicating if `self` is equal to `other`, or `None` if they share no
     /// time.
-    fn temporal_equal(&self, other: &Self) -> Option<TBool> {
+    fn temporal_eq(&self, other: &Self) -> Option<TBool> {
         factory_or_none::<TBool>(unsafe {
             meos_call!(meos_sys::teq_temporal_temporal(self.inner(), other.inner()))
         })
@@ -1049,7 +1049,7 @@ pub trait Temporal: Collection + Hash {
     ///
     /// A temporal boolean indicating if `self` is not equal to `other`, or `None` if they share no
     /// time.
-    fn temporal_not_equal(&self, other: &Self) -> Option<TBool> {
+    fn temporal_ne(&self, other: &Self) -> Option<TBool> {
         factory_or_none::<TBool>(unsafe {
             meos_call!(meos_sys::tne_temporal_temporal(self.inner(), other.inner()))
         })
@@ -1064,7 +1064,7 @@ pub trait Temporal: Collection + Hash {
     /// ## Returns
     ///
     /// A temporal boolean indicating if `self` is equal to the given value.
-    fn temporal_equal_value(&self, other: &Self::Type) -> TBool;
+    fn temporal_eq_value(&self, other: &Self::Type) -> TBool;
 
     /// Returns a `TBool` representing whether `self` is not equal to the given value accross time.
     ///
@@ -1075,7 +1075,7 @@ pub trait Temporal: Collection + Hash {
     /// ## Returns
     ///
     /// A temporal boolean indicating if `self` is not equal to the given value.
-    fn temporal_not_equal_value(&self, other: &Self::Type) -> TBool;
+    fn temporal_ne_value(&self, other: &Self::Type) -> TBool;
 }
 
 pub trait OrderedTemporal: Temporal {
@@ -1134,7 +1134,7 @@ pub trait OrderedTemporal: Temporal {
     ///
     /// A temporal boolean indicating if `self` is greater than `other`, or `None` if they share no
     /// time.
-    fn temporal_greater_than(&self, other: &Self) -> Option<TBool> {
+    fn temporal_gt(&self, other: &Self) -> Option<TBool> {
         factory_or_none::<TBool>(unsafe {
             meos_call!(meos_sys::tgt_temporal_temporal(self.inner(), other.inner()))
         })
@@ -1150,7 +1150,7 @@ pub trait OrderedTemporal: Temporal {
     ///
     /// A temporal boolean indicating if `self` is greater than or equal to `other`, or `None` if
     /// they share no time.
-    fn temporal_greater_or_equal_than(&self, other: &Self) -> Option<TBool> {
+    fn temporal_ge(&self, other: &Self) -> Option<TBool> {
         factory_or_none::<TBool>(unsafe {
             meos_call!(meos_sys::tge_temporal_temporal(self.inner(), other.inner()))
         })
@@ -1166,7 +1166,7 @@ pub trait OrderedTemporal: Temporal {
     ///
     /// A temporal boolean indicating if `self` is less than `other`, or `None` if they share no
     /// time.
-    fn temporal_lower_than(&self, other: &Self) -> Option<TBool> {
+    fn temporal_lt(&self, other: &Self) -> Option<TBool> {
         factory_or_none::<TBool>(unsafe {
             meos_call!(meos_sys::tlt_temporal_temporal(self.inner(), other.inner()))
         })
@@ -1182,7 +1182,7 @@ pub trait OrderedTemporal: Temporal {
     ///
     /// A temporal boolean indicating if `self` is less than or equal to `other`, or `None` if they
     /// share no time.
-    fn temporal_lower_or_equal_than(&self, other: &Self) -> Option<TBool> {
+    fn temporal_le(&self, other: &Self) -> Option<TBool> {
         factory_or_none::<TBool>(unsafe {
             meos_call!(meos_sys::tle_temporal_temporal(self.inner(), other.inner()))
         })
@@ -1197,7 +1197,7 @@ pub trait OrderedTemporal: Temporal {
     /// ## Returns
     ///
     /// A temporal boolean indicating if `self` is greater than the given value.
-    fn temporal_greater_than_value(&self, other: &Self::Type) -> TBool;
+    fn temporal_gt_value(&self, other: &Self::Type) -> TBool;
 
     /// Returns a `TBool` representing whether `self` is greater than or equal to the given value accross time.
     ///
@@ -1208,7 +1208,7 @@ pub trait OrderedTemporal: Temporal {
     /// ## Returns
     ///
     /// A temporal boolean indicating if `self` is greater than or equal to the given value.
-    fn temporal_greater_or_equal_than_value(&self, other: &Self::Type) -> TBool;
+    fn temporal_ge_value(&self, other: &Self::Type) -> TBool;
 
     /// Returns a `TBool` representing whether `self` is less than the given value accross time.
     ///
@@ -1219,7 +1219,7 @@ pub trait OrderedTemporal: Temporal {
     /// ## Returns
     ///
     /// A temporal boolean indicating if `self` is less than the given value.
-    fn temporal_lower_than_value(&self, other: &Self::Type) -> TBool;
+    fn temporal_lt_value(&self, other: &Self::Type) -> TBool;
 
     /// Returns a `TBool` representing whether `self` is less than or equal to the given value accross time.
     ///
@@ -1230,7 +1230,7 @@ pub trait OrderedTemporal: Temporal {
     /// ## Returns
     ///
     /// A temporal boolean indicating if `self` is less than or equal to the given value.
-    fn temporal_lower_or_equal_than_value(&self, other: &Self::Type) -> TBool;
+    fn temporal_le_value(&self, other: &Self::Type) -> TBool;
 
     /// Returns whether the values of `self` are always less than `other`.
     ///
@@ -1242,7 +1242,7 @@ pub trait OrderedTemporal: Temporal {
     ///
     /// `true` if the values of `self` are always less than `other`, `false` otherwise.
     #[doc(alias = "always_lt_temporal_temporal")]
-    fn always_less(&self, other: &Self::Enum) -> Option<bool> {
+    fn always_lt(&self, other: &Self::Enum) -> Option<bool> {
         let result = unsafe { meos_call!(meos_sys::always_lt_temporal_temporal(self.inner(), other.inner())) };
         if meos_sys::no_answer::always_lt_temporal_temporal(result) {
             None
@@ -1261,7 +1261,7 @@ pub trait OrderedTemporal: Temporal {
     ///
     /// `true` if the values of `self` are always less than or equal to `other`, `false` otherwise.
     #[doc(alias = "always_le_temporal_temporal")]
-    fn always_less_or_equal(&self, other: &Self::Enum) -> Option<bool> {
+    fn always_le(&self, other: &Self::Enum) -> Option<bool> {
         let result = unsafe { meos_call!(meos_sys::always_le_temporal_temporal(self.inner(), other.inner())) };
         if meos_sys::no_answer::always_le_temporal_temporal(result) {
             None
@@ -1280,7 +1280,7 @@ pub trait OrderedTemporal: Temporal {
     ///
     /// `true` if the values of `self` are always greater than or equal to `other`, `false` otherwise.
     #[doc(alias = "always_ge_temporal_temporal")]
-    fn always_greater_or_equal(&self, other: &Self::Enum) -> Option<bool> {
+    fn always_ge(&self, other: &Self::Enum) -> Option<bool> {
         let result = unsafe { meos_call!(meos_sys::always_ge_temporal_temporal(self.inner(), other.inner())) };
         if meos_sys::no_answer::always_ge_temporal_temporal(result) {
             None
@@ -1299,7 +1299,7 @@ pub trait OrderedTemporal: Temporal {
     ///
     /// `true` if the values of `self` are always greater than `other`, `false` otherwise.
     #[doc(alias = "always_gt_temporal_temporal")]
-    fn always_greater(&self, other: &Self::Enum) -> Option<bool> {
+    fn always_gt(&self, other: &Self::Enum) -> Option<bool> {
         let result = unsafe { meos_call!(meos_sys::always_gt_temporal_temporal(self.inner(), other.inner())) };
         if meos_sys::no_answer::always_gt_temporal_temporal(result) {
             None
@@ -1317,7 +1317,7 @@ pub trait OrderedTemporal: Temporal {
     ///
     /// `true` if the values of `self` are ever less than `other`, `false` otherwise.
     #[doc(alias = "ever_lt_temporal_temporal")]
-    fn ever_less(&self, other: &Self::Enum) -> Option<bool> {
+    fn ever_lt(&self, other: &Self::Enum) -> Option<bool> {
         let result = unsafe { meos_call!(meos_sys::ever_lt_temporal_temporal(self.inner(), other.inner())) };
         if meos_sys::no_answer::ever_lt_temporal_temporal(result) {
             None
@@ -1335,7 +1335,7 @@ pub trait OrderedTemporal: Temporal {
     ///
     /// `true` if the values of `self` are ever less than or equal to `other`, `false` otherwise.
     #[doc(alias = "ever_le_temporal_temporal")]
-    fn ever_less_or_equal(&self, other: &Self::Enum) -> Option<bool> {
+    fn ever_le(&self, other: &Self::Enum) -> Option<bool> {
         let result = unsafe { meos_call!(meos_sys::ever_le_temporal_temporal(self.inner(), other.inner())) };
         if meos_sys::no_answer::ever_le_temporal_temporal(result) {
             None
@@ -1354,7 +1354,7 @@ pub trait OrderedTemporal: Temporal {
     ///
     /// `true` if the values of `self` are ever greater than or equal to `other`, `false` otherwise.
     #[doc(alias = "ever_ge_temporal_temporal")]
-    fn ever_greater_or_equal(&self, other: &Self::Enum) -> Option<bool> {
+    fn ever_ge(&self, other: &Self::Enum) -> Option<bool> {
         let result = unsafe { meos_call!(meos_sys::ever_ge_temporal_temporal(self.inner(), other.inner())) };
         if meos_sys::no_answer::ever_ge_temporal_temporal(result) {
             None
@@ -1373,7 +1373,7 @@ pub trait OrderedTemporal: Temporal {
     ///
     /// `true` if the values of `self` are ever greater than `other`, `false` otherwise.
     #[doc(alias = "ever_gt_temporal_temporal")]
-    fn ever_greater(&self, other: &Self::Enum) -> Option<bool> {
+    fn ever_gt(&self, other: &Self::Enum) -> Option<bool> {
         let result = unsafe { meos_call!(meos_sys::ever_gt_temporal_temporal(self.inner(), other.inner())) };
         if meos_sys::no_answer::ever_gt_temporal_temporal(result) {
             None
@@ -1391,7 +1391,7 @@ pub trait OrderedTemporal: Temporal {
     /// ## Returns
     ///
     /// `true` if the values of `self` are always less than `value`, `false` otherwise.
-    fn always_less_than_value(&self, value: Self::Type) -> Option<bool>;
+    fn always_lt_value(&self, value: Self::Type) -> Option<bool>;
 
     /// Returns whether the values of `self` are always less than or equal to `value`.
     ///
@@ -1402,7 +1402,7 @@ pub trait OrderedTemporal: Temporal {
     /// ## Returns
     ///
     /// `true` if the values of `self` are always less than or equal to `value`, `false` otherwise.
-    fn always_less_or_equal_than_value(&self, value: Self::Type) -> Option<bool>;
+    fn always_le_value(&self, value: Self::Type) -> Option<bool>;
 
     /// Returns whether the values of `self` are always greater than or equal to `value`.
     ///
@@ -1413,7 +1413,7 @@ pub trait OrderedTemporal: Temporal {
     /// ## Returns
     ///
     /// `true` if the values of `self` are always greater than or equal to `value`, `false` otherwise.
-    fn always_greater_or_equal_than_value(&self, value: Self::Type) -> Option<bool>;
+    fn always_ge_value(&self, value: Self::Type) -> Option<bool>;
 
     /// Returns whether the values of `self` are always greater than `value`.
     ///
@@ -1424,7 +1424,7 @@ pub trait OrderedTemporal: Temporal {
     /// ## Returns
     ///
     /// `true` if the values of `self` are always greater than `value`, `false` otherwise.
-    fn always_greater_than_value(&self, value: Self::Type) -> Option<bool>;
+    fn always_gt_value(&self, value: Self::Type) -> Option<bool>;
 
     /// Returns whether the values of `self` are ever less than `value`.
     ///
@@ -1435,7 +1435,7 @@ pub trait OrderedTemporal: Temporal {
     /// ## Returns
     ///
     /// `true` if the values of `self` are ever less than `value`, `false` otherwise.
-    fn ever_less_than_value(&self, value: Self::Type) -> Option<bool>;
+    fn ever_lt_value(&self, value: Self::Type) -> Option<bool>;
 
     /// Returns whether the values of `self` are ever less than or equal to `value`.
     ///
@@ -1446,7 +1446,7 @@ pub trait OrderedTemporal: Temporal {
     /// ## Returns
     ///
     /// `true` if the values of `self` are ever less than or equal to `value`, `false` otherwise.
-    fn ever_less_or_equal_than_value(&self, value: Self::Type) -> Option<bool>;
+    fn ever_le_value(&self, value: Self::Type) -> Option<bool>;
 
     /// Returns whether the values of `self` are ever greater than or equal to `value`.
     ///
@@ -1457,7 +1457,7 @@ pub trait OrderedTemporal: Temporal {
     /// ## Returns
     ///
     /// `true` if the values of `self` are ever greater than or equal to `value`, `false` otherwise.
-    fn ever_greater_or_equal_than_value(&self, value: Self::Type) -> Option<bool>;
+    fn ever_ge_value(&self, value: Self::Type) -> Option<bool>;
 
     /// Returns whether the values of `self` are ever greater than `value`.
     ///
@@ -1468,7 +1468,7 @@ pub trait OrderedTemporal: Temporal {
     /// ## Returns
     ///
     /// `true` if the values of `self` are ever greater than `value`, `false` otherwise.
-    fn ever_greater_than_value(&self, value: Self::Type) -> Option<bool>;
+    fn ever_gt_value(&self, value: Self::Type) -> Option<bool>;
 }
 
 /// A trait for simplifying temporal values in various ways.
@@ -1603,7 +1603,7 @@ macro_rules! impl_simple_traits_for_temporal {
 macro_rules! impl_always_and_ever_value_equality_functions {
     ($type:ident, $transform_function:expr) => {
         paste::paste! {
-            fn always_equal_than_value(&self, value: Self::Type) -> Option<bool> {
+            fn always_eq_value(&self, value: Self::Type) -> Option<bool> {
                 let arg = ($transform_function)(&value);
                 let result = unsafe { meos_call!(meos_sys::[<always_eq_t $type _ $type>](self.inner(), crate::utils::MeosArg::as_arg(&arg))) };
                 if result != -1 {
@@ -1612,7 +1612,7 @@ macro_rules! impl_always_and_ever_value_equality_functions {
                     None
                 }
             }
-            fn always_not_equal_than_value(&self, value: Self::Type) -> Option<bool> {
+            fn always_ne_value(&self, value: Self::Type) -> Option<bool> {
                 let arg = ($transform_function)(&value);
                 let result = unsafe { meos_call!(meos_sys::[<always_ne_t $type _ $type>](self.inner(), crate::utils::MeosArg::as_arg(&arg))) };
                 if result != -1 {
@@ -1621,7 +1621,7 @@ macro_rules! impl_always_and_ever_value_equality_functions {
                     None
                 }
             }
-            fn ever_equal_than_value(&self, value: Self::Type) -> Option<bool> {
+            fn ever_eq_value(&self, value: Self::Type) -> Option<bool> {
                 let arg = ($transform_function)(&value);
                 let result = unsafe { meos_call!(meos_sys::[<ever_eq_t $type _ $type>](self.inner(), crate::utils::MeosArg::as_arg(&arg))) };
                 if result != -1 {
@@ -1630,7 +1630,7 @@ macro_rules! impl_always_and_ever_value_equality_functions {
                     None
                 }
             }
-            fn ever_not_equal_than_value(&self, value: Self::Type) -> Option<bool> {
+            fn ever_ne_value(&self, value: Self::Type) -> Option<bool> {
                 let arg = ($transform_function)(&value);
                 let result = unsafe { meos_call!(meos_sys::[<ever_ne_t $type _ $type>](self.inner(), crate::utils::MeosArg::as_arg(&arg))) };
                 if result != -1 {
@@ -1651,7 +1651,7 @@ macro_rules! impl_ordered_temporal_functions {
 
     ($type:ident, $transform_function:expr) => {
         paste::paste! {
-            fn always_less_than_value(&self, value: Self::Type) -> Option<bool> {
+            fn always_lt_value(&self, value: Self::Type) -> Option<bool> {
                 let arg = ($transform_function)(&value);
                 let result = unsafe { meos_call!(meos_sys::[<always_lt_t $type _ $type>](self.inner(), crate::utils::MeosArg::as_arg(&arg))) };
                 if result != -1 {
@@ -1660,7 +1660,7 @@ macro_rules! impl_ordered_temporal_functions {
                     None
                 }
             }
-            fn always_less_or_equal_than_value(&self, value: Self::Type) -> Option<bool> {
+            fn always_le_value(&self, value: Self::Type) -> Option<bool> {
                 let arg = ($transform_function)(&value);
                 let result = unsafe { meos_call!(meos_sys::[<always_le_t $type _ $type>](self.inner(), crate::utils::MeosArg::as_arg(&arg))) };
                 if result != -1 {
@@ -1669,7 +1669,7 @@ macro_rules! impl_ordered_temporal_functions {
                     None
                 }
             }
-            fn always_greater_or_equal_than_value(&self, value: Self::Type) -> Option<bool> {
+            fn always_ge_value(&self, value: Self::Type) -> Option<bool> {
                 let arg = ($transform_function)(&value);
                 let result = unsafe { meos_call!(meos_sys::[<always_ge_t $type _ $type>](self.inner(), crate::utils::MeosArg::as_arg(&arg))) };
                 if result != -1 {
@@ -1678,7 +1678,7 @@ macro_rules! impl_ordered_temporal_functions {
                     None
                 }
             }
-            fn always_greater_than_value(&self, value: Self::Type) -> Option<bool> {
+            fn always_gt_value(&self, value: Self::Type) -> Option<bool> {
                 let arg = ($transform_function)(&value);
                 let result = unsafe { meos_call!(meos_sys::[<always_gt_t $type _ $type>](self.inner(), crate::utils::MeosArg::as_arg(&arg))) };
                 if result != -1 {
@@ -1687,7 +1687,7 @@ macro_rules! impl_ordered_temporal_functions {
                     None
                 }
             }
-            fn ever_less_than_value(&self, value: Self::Type) -> Option<bool> {
+            fn ever_lt_value(&self, value: Self::Type) -> Option<bool> {
                 let arg = ($transform_function)(&value);
                 let result = unsafe { meos_call!(meos_sys::[<ever_lt_t $type _ $type>](self.inner(), crate::utils::MeosArg::as_arg(&arg))) };
                 if result != -1 {
@@ -1696,7 +1696,7 @@ macro_rules! impl_ordered_temporal_functions {
                     None
                 }
             }
-            fn ever_less_or_equal_than_value(&self, value: Self::Type) -> Option<bool> {
+            fn ever_le_value(&self, value: Self::Type) -> Option<bool> {
                 let arg = ($transform_function)(&value);
                 let result = unsafe { meos_call!(meos_sys::[<ever_le_t $type _ $type>](self.inner(), crate::utils::MeosArg::as_arg(&arg))) };
                 if result != -1 {
@@ -1705,7 +1705,7 @@ macro_rules! impl_ordered_temporal_functions {
                     None
                 }
             }
-            fn ever_greater_or_equal_than_value(&self, value: Self::Type) -> Option<bool> {
+            fn ever_ge_value(&self, value: Self::Type) -> Option<bool> {
                 let arg = ($transform_function)(&value);
                 let result = unsafe { meos_call!(meos_sys::[<ever_ge_t $type _ $type>](self.inner(), crate::utils::MeosArg::as_arg(&arg))) };
                 if result != -1 {
@@ -1714,7 +1714,7 @@ macro_rules! impl_ordered_temporal_functions {
                     None
                 }
             }
-            fn ever_greater_than_value(&self, value: Self::Type) -> Option<bool> {
+            fn ever_gt_value(&self, value: Self::Type) -> Option<bool> {
                 let arg = ($transform_function)(&value);
                 let result = unsafe { meos_call!(meos_sys::[<ever_gt_t $type _ $type>](self.inner(), crate::utils::MeosArg::as_arg(&arg))) };
                 if result != -1 {
@@ -1724,22 +1724,22 @@ macro_rules! impl_ordered_temporal_functions {
                 }
             }
 
-            fn temporal_greater_than_value(&self, other: &Self::Type) -> TBool {
+            fn temporal_gt_value(&self, other: &Self::Type) -> TBool {
                 factory::<TBool>(unsafe {
                     meos_call!(meos_sys::[<tgt_t $type _ $type>](self.inner(), crate::utils::MeosArg::as_arg(&($transform_function)(other))))
                 })
             }
-            fn temporal_greater_or_equal_than_value(&self, other: &Self::Type) -> TBool {
+            fn temporal_ge_value(&self, other: &Self::Type) -> TBool {
                 factory::<TBool>(unsafe {
                     meos_call!(meos_sys::[<tge_t $type _ $type>](self.inner(), crate::utils::MeosArg::as_arg(&($transform_function)(other))))
                 })
             }
-            fn temporal_lower_than_value(&self, other: &Self::Type) -> TBool {
+            fn temporal_lt_value(&self, other: &Self::Type) -> TBool {
                 factory::<TBool>(unsafe {
                     meos_call!(meos_sys::[<tlt_t $type _ $type>](self.inner(), crate::utils::MeosArg::as_arg(&($transform_function)(other))))
                 })
             }
-            fn temporal_lower_or_equal_than_value(&self, other: &Self::Type) -> TBool {
+            fn temporal_le_value(&self, other: &Self::Type) -> TBool {
                 factory::<TBool>(unsafe {
                     meos_call!(meos_sys::[<tle_t $type _ $type>](self.inner(), crate::utils::MeosArg::as_arg(&($transform_function)(other))))
                 })
