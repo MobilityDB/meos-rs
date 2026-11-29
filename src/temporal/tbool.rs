@@ -87,7 +87,7 @@ macro_rules! impl_tbool_traits {
                     unsafe {
                         let values = meos_call!(meos_sys::tbool_values(self.inner(), ptr::addr_of_mut!(count)));
 
-                        std::slice::from_raw_parts(values, count as usize).to_vec()
+                        crate::utils::take_meos_array(values, count)
                     }
                 }
 
@@ -445,7 +445,7 @@ impl Temporal for TBool {
         unsafe {
             let values = meos_call!(meos_sys::tbool_values(self.inner(), ptr::addr_of_mut!(count)));
 
-            std::slice::from_raw_parts(values, count as usize).to_vec()
+            crate::utils::take_meos_array(values, count)
         }
     }
 
@@ -578,5 +578,19 @@ mod tests {
             format!("{result:?}"),
             format!("SequenceSet({})", string.to_owned())
         );
+    }
+
+    #[test]
+    fn the_values_of_a_temporal_boolean_are_read_once() {
+        meos_initialize();
+        meos_initialize_timezone("UTC");
+        let tbool: TBool = "{t@2001-01-01, f@2001-01-02, t@2001-01-03}"
+            .parse()
+            .unwrap();
+        let mut values = tbool.values();
+        values.sort_unstable();
+        assert_eq!(values, [false, true]);
+        assert_eq!(tbool.ever_equal_than_value(false), Some(true));
+        assert_eq!(tbool.always_equal_than_value(true), Some(false));
     }
 }

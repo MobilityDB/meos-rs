@@ -1,6 +1,7 @@
 # What MEOS allocates once per thread, which a thread that ends without meos_finalize never
 # frees: each test runs in a thread of its own, so the time zone cache, collation and PROJ
-# context MEOS sets up there are lost when the thread ends.
+# context MEOS sets up there are lost when the thread ends. A thread other than the one that
+# ran meos_initialize builds its own collation on its first text comparison.
 {
    meos-initialize-timezone
    Memcheck:Leak
@@ -14,4 +15,11 @@
    match-leak-kinds: definite,indirect
    ...
    fun:meos_initialize
+}
+{
+   meos-initialize-collation
+   Memcheck:Leak
+   match-leak-kinds: definite,indirect
+   ...
+   fun:meos_initialize_collation
 }

@@ -1,10 +1,5 @@
 use crate::utils::take_meos_string;
-use std::{
-    cmp,
-    ffi::{CStr, CString},
-    fmt::Debug,
-    ptr,
-};
+use std::{cmp, ffi::CString, fmt::Debug, ptr};
 
 use crate::temporal::Temporal;
 use chrono::{DateTime, TimeDelta, TimeZone, Utc};
@@ -93,19 +88,19 @@ impl MeosBox for TBox {
         unsafe { TsTzSpan::from_inner(meos_call!(meos_sys::tbox_to_tstzspan(self.inner()))) }
     }
 
-    fn as_wkb(&self, variant: WKBVariant) -> &[u8] {
+    fn as_wkb(&self, variant: WKBVariant) -> Vec<u8> {
         unsafe {
             let mut size: usize = 0;
             let ptr = meos_call!(meos_sys::tbox_as_wkb(self.inner(), variant.into(), &raw mut size));
-            std::slice::from_raw_parts(ptr, size)
+            crate::utils::take_meos_bytes(ptr, size)
         }
     }
 
-    fn as_hexwkb(&self, variant: WKBVariant) -> &[u8] {
+    fn as_hexwkb(&self, variant: WKBVariant) -> String {
         unsafe {
             let mut size: usize = 0;
             let ptr = meos_call!(meos_sys::tbox_as_hexwkb(self.inner(), variant.into(), &raw mut size));
-            CStr::from_ptr(ptr).to_bytes()
+            take_meos_string(ptr, size).expect("MEOS writes hex WKB as ASCII")
         }
     }
 

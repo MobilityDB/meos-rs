@@ -88,6 +88,56 @@ impl<T> Drop for Owned<T> {
     }
 }
 
+/// A value the crate passes to MEOS: a boolean or a number as itself, a value MEOS allocated for
+/// the call as its pointer, which its owner frees once the call has returned.
+pub(crate) trait MeosArg {
+    type Arg;
+    fn as_arg(&self) -> Self::Arg;
+}
+
+macro_rules! impl_meos_arg_by_value {
+    ($($type:ty),*) => {
+        $(impl MeosArg for $type {
+            type Arg = $type;
+            fn as_arg(&self) -> $type {
+                *self
+            }
+        })*
+    };
+}
+
+impl_meos_arg_by_value!(bool, i32, f64);
+
+impl<T> MeosArg for Owned<T> {
+    type Arg = *mut T;
+    fn as_arg(&self) -> *mut T {
+        self.as_ptr()
+    }
+}
+
+/// Copies an array of `count` values MEOS allocated, then frees it.
+///
+/// # Safety
+/// `values` is null or holds `count` values MEOS allocated, not yet freed.
+pub(crate) unsafe fn take_meos_array<T: Copy>(values: *mut T, count: i32) -> Vec<T> {
+    if values.is_null() {
+        return Vec::new();
+    }
+    let owned = unsafe { std::slice::from_raw_parts(values, count as usize) }.to_vec();
+    unsafe { libc::free(values.cast()) };
+    owned
+}
+
+/// Copies bytes MEOS allocated, then frees them, as `take_meos_string` reads a string.
+///
+/// # Safety
+/// `bytes` holds `size` bytes MEOS allocated, not yet freed.
+pub(crate) unsafe fn take_meos_bytes(bytes: *mut u8, size: usize) -> Vec<u8> {
+    let owned = unsafe { std::slice::from_raw_parts(bytes, size) }.to_vec();
+    unsafe { libc::free(bytes.cast()) };
+    owned
+}
+
 /// Casts an instant through `unix_us_to_timestamptz`, as `GoMEOS`'s `DatetimeToTimestamptz` does.
 pub(crate) fn to_meos_timestamp<Tz: TimeZone>(dt: &DateTime<Tz>) -> i64 {
     unsafe { meos_call!(meos_sys::unix_us_to_timestamptz(dt.timestamp_micros())) }
