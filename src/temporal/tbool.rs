@@ -1,6 +1,5 @@
 use crate::utils::take_meos_string;
 use std::{
-    ffi::CString,
     fmt::Debug,
     hash::Hash,
     ops::{BitAnd, BitOr},
@@ -209,9 +208,9 @@ impl MeosEnum for TBool {
         Self::SequenceSet(TBoolSequenceSet::from_inner(inner))
     }
 
-    fn from_mfjson(mfjson: &str) -> Self {
-        let cstr = CString::new(mfjson).unwrap();
-        factory::<Self>(unsafe { meos_call!(meos_sys::tbool_from_mfjson(cstr.as_ptr())) })
+    fn from_mfjson(mfjson: &str) -> Result<Self, crate::ParseError> {
+        crate::read_text(mfjson, |text| unsafe { meos_sys::tbool_from_mfjson(text) })
+            .map(factory::<Self>)
     }
 }
 
@@ -379,7 +378,7 @@ impl TryFrom<TBool> for TBoolInstant {
         if let TBool::Instant(new_value) = value {
             Ok(new_value)
         } else {
-            Err(ParseError)
+            Err(ParseError::new("The temporal value is not an instant"))
         }
     }
 }
@@ -390,7 +389,7 @@ impl TryFrom<TBool> for TBoolSequence {
         if let TBool::Sequence(new_value) = value {
             Ok(new_value)
         } else {
-            Err(ParseError)
+            Err(ParseError::new("The temporal value is not a sequence"))
         }
     }
 }
@@ -401,7 +400,7 @@ impl TryFrom<TBool> for TBoolSequenceSet {
         if let TBool::SequenceSet(new_value) = value {
             Ok(new_value)
         } else {
-            Err(ParseError)
+            Err(ParseError::new("The temporal value is not a sequence set"))
         }
     }
 }

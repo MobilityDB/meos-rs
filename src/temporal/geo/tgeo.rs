@@ -1706,17 +1706,14 @@ macro_rules! impl_tgeo_type {
                 fn from_sequence_set(inner: *mut meos_sys::TSequenceSet) -> Self {
                     Self::SequenceSet([<$prefix SequenceSet>]::from_inner(inner))
                 }
-                fn from_mfjson(mfjson: &str) -> Self {
-                    let cstr = CString::new(mfjson).unwrap();
-                    factory::<Self>(unsafe { meos_call!(meos_sys::$mfjson_fn(cstr.as_ptr())) })
+                fn from_mfjson(mfjson: &str) -> Result<Self, ParseError> {
+                    crate::read_text(mfjson, |text| unsafe { meos_sys::$mfjson_fn(text) }).map(factory::<Self>)
                 }
             }
             impl FromStr for $prefix {
                 type Err = ParseError;
                 fn from_str(s: &str) -> Result<Self, Self::Err> {
-                    CString::new(s).map_err(|_| ParseError).map(|string| {
-                        factory::<Self>(unsafe { meos_call!(meos_sys::$in_fn(string.as_ptr())) })
-                    })
+                    crate::read_text(s, |text| unsafe { meos_sys::$in_fn(text) }).map(factory::<Self>)
                 }
             }
             impl Collection for $prefix {

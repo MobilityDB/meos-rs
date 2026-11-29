@@ -1,5 +1,5 @@
 use crate::utils::take_meos_string;
-use std::{cmp, ffi::CString, fmt::Debug, ptr};
+use std::{cmp, fmt::Debug, ptr};
 
 use chrono::{DateTime, TimeDelta, TimeZone, Utc};
 #[cfg(feature = "geos")]
@@ -24,16 +24,14 @@ pub struct STBox {
 }
 
 impl MeosBox for STBox {
-    fn from_wkb(wkb: &[u8]) -> Self {
-        unsafe { Self::from_inner(meos_call!(meos_sys::stbox_from_wkb(wkb.as_ptr(), wkb.len()))) }
+    fn from_wkb(wkb: &[u8]) -> Result<Self, ParseError> {
+        crate::read_with(|| unsafe { meos_sys::stbox_from_wkb(wkb.as_ptr(), wkb.len()) })
+            .map(Self::from_inner)
     }
 
-    fn from_hexwkb(hexwkb: &[u8]) -> Self {
-        let c_hexwkb = CString::new(hexwkb).unwrap();
-        unsafe {
-            let inner = meos_call!(meos_sys::stbox_from_hexwkb(c_hexwkb.as_ptr()));
-            Self::from_inner(inner)
-        }
+    fn from_hexwkb(hexwkb: &str) -> Result<Self, ParseError> {
+        crate::read_text(hexwkb, |text| unsafe { meos_sys::stbox_from_hexwkb(text) })
+            .map(Self::from_inner)
     }
 
     fn from_temporal_span(span: TsTzSpan) -> Self {
@@ -256,7 +254,7 @@ impl STBox {
     #[cfg(feature = "geos")]
     pub fn from_geos(value: &Geometry) -> Self {
         let v: Vec<u8> = value.to_wkb().unwrap();
-        Self::from_wkb(&v)
+        Self::from_wkb(&v).expect("MEOS reads the WKB GEOS writes")
     }
 
     // pub fn from_tpoint(temporal: TPoint) -> Self {
@@ -381,10 +379,7 @@ impl std::str::FromStr for STBox {
     /// assert_eq!(temporal_span, TsTzSpan::from_str("[2001-01-01, 2001-01-02]").unwrap());
     /// ```
     fn from_str(string: &str) -> Result<Self, Self::Err> {
-        CString::new(string).map_err(|_| ParseError).map(|string| {
-            let inner = unsafe { meos_call!(meos_sys::stbox_in(string.as_ptr())) };
-            Self::from_inner(inner)
-        })
+        crate::read_text(string, |text| unsafe { meos_sys::stbox_in(text) }).map(Self::from_inner)
     }
 
     // ------------------------- Position Operations ---------------------------

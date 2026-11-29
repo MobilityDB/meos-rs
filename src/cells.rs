@@ -1,5 +1,3 @@
-use std::ffi::CString;
-
 use crate::{errors::ParseError, utils::take_meos_string, WKBVariant};
 
 /// Defines a grid cell type: a newtype over the `u64` MEOS passes the cell as, read and
@@ -26,15 +24,15 @@ macro_rules! impl_cell {
                     self.0
                 }
 
-                /// Reads a cell from its WKB.
-                pub fn from_wkb(wkb: &[u8]) -> Self {
-                    Self(unsafe { meos_call!(meos_sys::[<$prefix _from_wkb>](wkb.as_ptr(), wkb.len())) })
+                /// Reads a cell from its WKB, or answers the `ParseError` of a WKB MEOS can't read.
+                pub fn from_wkb(wkb: &[u8]) -> Result<Self, ParseError> {
+                    crate::read_with(|| unsafe { meos_sys::[<$prefix _from_wkb>](wkb.as_ptr(), wkb.len()) }).map(Self)
                 }
 
-                /// Reads a cell from its hex-encoded WKB.
-                pub fn from_hexwkb(hexwkb: &[u8]) -> Self {
-                    let c_hexwkb = CString::new(hexwkb).unwrap();
-                    Self(unsafe { meos_call!(meos_sys::[<$prefix _from_hexwkb>](c_hexwkb.as_ptr())) })
+                /// Reads a cell from its hex-encoded WKB, as `as_hexwkb` writes it, or answers the
+                /// `ParseError` of a hex WKB MEOS can't read.
+                pub fn from_hexwkb(hexwkb: &str) -> Result<Self, ParseError> {
+                    crate::read_text(hexwkb, |text| unsafe { meos_sys::[<$prefix _from_hexwkb>](text) }).map(Self)
                 }
 
                 /// Writes the cell as WKB in the given variant.
@@ -63,9 +61,7 @@ macro_rules! impl_cell {
 
                 /// Reads a cell from its text.
                 fn from_str(string: &str) -> Result<Self, Self::Err> {
-                    CString::new(string)
-                        .map_err(|_| ParseError)
-                        .map(|string| Self(unsafe { meos_call!(meos_sys::[<$prefix _in>](string.as_ptr())) }))
+                    crate::read_text(string, |text| unsafe { meos_sys::[<$prefix _in>](text) }).map(Self)
                 }
             }
 
@@ -150,10 +146,16 @@ mod tests {
         let cell = H3Index::from_str("8a2a1072b59ffff").unwrap();
         assert_eq!(cell.to_string(), "8a2a1072b59ffff");
         assert_eq!(H3Index::from_str("0x8a2a1072b59ffff").unwrap(), cell);
-        assert_eq!(H3Index::from_wkb(&cell.as_wkb(WKBVariant::NDR)), cell);
-        assert_eq!(H3Index::from_wkb(&cell.as_wkb(WKBVariant::XDR)), cell);
         assert_eq!(
-            H3Index::from_hexwkb(cell.as_hexwkb(WKBVariant::NDR).as_bytes()),
+            H3Index::from_wkb(&cell.as_wkb(WKBVariant::NDR)).unwrap(),
+            cell
+        );
+        assert_eq!(
+            H3Index::from_wkb(&cell.as_wkb(WKBVariant::XDR)).unwrap(),
+            cell
+        );
+        assert_eq!(
+            H3Index::from_hexwkb(&cell.as_hexwkb(WKBVariant::NDR)).unwrap(),
             cell
         );
     }
@@ -177,8 +179,14 @@ mod tests {
         );
         assert_eq!(cell.as_hexwkb(WKBVariant::NDR), "01470000FFFFFFFFFF7F4248");
         assert_eq!(cell.as_hexwkb(WKBVariant::XDR), "0000470048427FFFFFFFFFFF");
-        assert_eq!(Quadbin::from_wkb(&cell.as_wkb(WKBVariant::NDR)), cell);
-        assert_eq!(Quadbin::from_hexwkb(b"0000470048427FFFFFFFFFFF"), cell);
+        assert_eq!(
+            Quadbin::from_wkb(&cell.as_wkb(WKBVariant::NDR)).unwrap(),
+            cell
+        );
+        assert_eq!(
+            Quadbin::from_hexwkb("0000470048427FFFFFFFFFFF").unwrap(),
+            cell
+        );
     }
 
     #[test]
@@ -197,13 +205,19 @@ mod tests {
         );
         assert_eq!(cell.as_hexwkb(WKBVariant::NDR), "01550000000000C044C4C347");
         assert_eq!(cell.as_hexwkb(WKBVariant::XDR), "0000550047C3C444C0000000");
-        assert_eq!(S2Cell::from_wkb(&cell.as_wkb(WKBVariant::XDR)), cell);
-        assert_eq!(S2Cell::from_hexwkb(b"01550000000000C044C4C347"), cell);
+        assert_eq!(
+            S2Cell::from_wkb(&cell.as_wkb(WKBVariant::XDR)).unwrap(),
+            cell
+        );
+        assert_eq!(
+            S2Cell::from_hexwkb("01550000000000C044C4C347").unwrap(),
+            cell
+        );
     }
 
     #[test]
-    fn a_malformed_cell_is_a_meos_error() {
+    fn a_malformed_cell_is_a_parse_error() {
         meos_initialize();
-        assert!(std::panic::catch_unwind(|| Quadbin::from_str("not-a-hex-cell")).is_err());
+        assert!(Quadbin::from_str("not-a-hex-cell").is_err());
     }
 }

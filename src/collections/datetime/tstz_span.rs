@@ -1,7 +1,7 @@
 use crate::utils::take_meos_string;
 use std::{
     cmp,
-    ffi::{c_void, CString},
+    ffi::c_void,
     fmt::Debug,
     hash::Hash,
     ops::{BitAnd, Range, RangeInclusive},
@@ -335,10 +335,8 @@ impl std::str::FromStr for TsTzSpan {
     /// assert_eq!(span.upper(), from_ymd_opt(2019, 9, 10));
     /// ```
     fn from_str(string: &str) -> Result<Self, Self::Err> {
-        CString::new(string).map_err(|_| ParseError).map(|string| {
-            let inner = unsafe { meos_call!(meos_sys::tstzspan_in(string.as_ptr())) };
-            Self::from_inner(inner)
-        })
+        crate::read_text(string, |text| unsafe { meos_sys::tstzspan_in(text) })
+            .map(Self::from_inner)
     }
 }
 

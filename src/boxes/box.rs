@@ -2,12 +2,12 @@ use chrono::{DateTime, TimeDelta, TimeZone, Utc};
 
 use crate::{
     collections::{base::Collection, datetime::TsTzSpan},
-    WKBVariant,
+    ParseError, WKBVariant,
 };
 
 pub trait Box: Collection {
-    fn from_wkb(wkb: &[u8]) -> Self;
-    fn from_hexwkb(hexwkb: &[u8]) -> Self;
+    fn from_wkb(wkb: &[u8]) -> Result<Self, ParseError>;
+    fn from_hexwkb(hexwkb: &str) -> Result<Self, ParseError>;
     fn from_time<Tz: TimeZone>(time: DateTime<Tz>) -> Self;
     fn from_temporal_span(span: TsTzSpan) -> Self;
     fn tstzspan(&self) -> TsTzSpan;

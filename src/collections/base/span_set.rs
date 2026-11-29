@@ -1,6 +1,6 @@
-use std::{ffi::CString, ptr};
+use std::ptr;
 
-use crate::WKBVariant;
+use crate::{ParseError, WKBVariant};
 
 use super::{collection::Collection, span::Span};
 
@@ -17,9 +17,9 @@ pub trait SpanSet: Collection + FromIterator<Self::SpanType> {
     ///
     /// ## Returns
     /// * A new `Span` instance.
-    fn from_wkb(wkb: &[u8]) -> Self {
-        let span = unsafe { meos_call!(meos_sys::spanset_from_wkb(wkb.as_ptr(), wkb.len())) };
-        Self::from_inner(span)
+    fn from_wkb(wkb: &[u8]) -> Result<Self, ParseError> {
+        crate::read_with(|| unsafe { meos_sys::spanset_from_wkb(wkb.as_ptr(), wkb.len()) })
+            .map(Self::from_inner)
     }
 
     /// Creates a new `Span` from a hexadecimal WKB representation.
@@ -29,10 +29,11 @@ pub trait SpanSet: Collection + FromIterator<Self::SpanType> {
     ///
     /// ## Returns
     /// * A new `Span` instance.
-    fn from_hexwkb(hexwkb: &[u8]) -> Self {
-        let c_string = CString::new(hexwkb).expect("Cannot create CString");
-        let span = unsafe { meos_call!(meos_sys::spanset_from_hexwkb(c_string.as_ptr())) };
-        Self::from_inner(span)
+    fn from_hexwkb(hexwkb: &str) -> Result<Self, ParseError> {
+        crate::read_text(hexwkb, |text| unsafe {
+            meos_sys::spanset_from_hexwkb(text)
+        })
+        .map(Self::from_inner)
     }
 
     fn copy(&self) -> Self {

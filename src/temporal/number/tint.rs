@@ -1,6 +1,5 @@
 use crate::utils::take_meos_string;
 use std::{
-    ffi::CString,
     fmt::Debug,
     hash::Hash,
     ptr,
@@ -57,9 +56,9 @@ impl MeosEnum for TInt {
         Self::SequenceSet(TIntSequenceSet::from_inner(inner))
     }
 
-    fn from_mfjson(mfjson: &str) -> Self {
-        let cstr = CString::new(mfjson).unwrap();
-        factory::<Self>(unsafe { meos_call!(meos_sys::tint_from_mfjson(cstr.as_ptr())) })
+    fn from_mfjson(mfjson: &str) -> Result<Self, crate::ParseError> {
+        crate::read_text(mfjson, |text| unsafe { meos_sys::tint_from_mfjson(text) })
+            .map(factory::<Self>)
     }
 }
 
@@ -297,7 +296,7 @@ impl TryFrom<TInt> for TIntInstant {
         if let TInt::Instant(new_value) = value {
             Ok(new_value)
         } else {
-            Err(ParseError)
+            Err(ParseError::new("The temporal value is not an instant"))
         }
     }
 }
@@ -308,7 +307,7 @@ impl TryFrom<TInt> for TIntSequence {
         if let TInt::Sequence(new_value) = value {
             Ok(new_value)
         } else {
-            Err(ParseError)
+            Err(ParseError::new("The temporal value is not a sequence"))
         }
     }
 }
@@ -319,7 +318,7 @@ impl TryFrom<TInt> for TIntSequenceSet {
         if let TInt::SequenceSet(new_value) = value {
             Ok(new_value)
         } else {
-            Err(ParseError)
+            Err(ParseError::new("The temporal value is not a sequence set"))
         }
     }
 }

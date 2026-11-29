@@ -19,7 +19,7 @@ use crate::{
 };
 use chrono::{DateTime, TimeZone};
 use geos::Geometry;
-use std::{ffi::CString, hash::Hash, mem, ptr, str::FromStr};
+use std::{hash::Hash, mem, ptr, str::FromStr};
 
 use super::tgeo::{
     create_geogset, create_geomset, geometry_to_gserialized, geometry_to_gserialized_geog,

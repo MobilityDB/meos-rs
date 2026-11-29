@@ -1,5 +1,5 @@
 use crate::utils::take_meos_string;
-use std::ffi::{c_void, CString};
+use std::ffi::c_void;
 use std::ptr;
 
 use chrono::DateTime;
@@ -271,10 +271,8 @@ impl Hash for TsTzSpanSet {
 impl std::str::FromStr for TsTzSpanSet {
     type Err = ParseError;
     fn from_str(string: &str) -> Result<Self, Self::Err> {
-        CString::new(string).map_err(|_| ParseError).map(|string| {
-            let inner = unsafe { meos_call!(meos_sys::tstzspanset_in(string.as_ptr())) };
-            Self::from_inner(inner)
-        })
+        crate::read_text(string, |text| unsafe { meos_sys::tstzspanset_in(text) })
+            .map(Self::from_inner)
     }
 }
 

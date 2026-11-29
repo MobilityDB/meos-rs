@@ -32,13 +32,39 @@ thread_local! {
     static MEOS_ERROR: std::cell::RefCell<Option<String>> = const { std::cell::RefCell::new(None) };
 }
 
+/// Take the message of the MEOS error the call just made raised, if any.
+fn take_meos_error() -> Option<String> {
+    MEOS_ERROR.with(|e| e.borrow_mut().take())
+}
+
 /// Panic with the message of the MEOS error the call just made raised, if any. The
 /// panic is raised here, in Rust, after the C call has returned, so it unwinds as any
 /// Rust panic does; raised inside the C `#error_handler` it would abort the process.
 pub(crate) fn check_meos_error() {
-    if let Some(message) = MEOS_ERROR.with(|e| e.borrow_mut().take()) {
+    if let Some(message) = take_meos_error() {
         panic!("{message}");
     }
+}
+
+/// Make a MEOS call that reads the caller's input, a WKB or a text through `read_text`. The
+/// error MEOS raises for an input it can't read is the caller's to handle, so it returns as a
+/// `ParseError` with the MEOS message, where `meos_call!` panics.
+pub(crate) fn read_with<T>(read: impl FnOnce() -> T) -> Result<T, ParseError> {
+    let value = read();
+    match take_meos_error() {
+        Some(message) => Err(ParseError::new(message)),
+        None => Ok(value),
+    }
+}
+
+/// Read a text, an MF-JSON or a hex-encoded WKB with `read`, the MEOS function that reads it,
+/// as `read_with` does; a text holding a NUL byte, which a C string can't, is a `ParseError` too.
+pub(crate) fn read_text<T>(
+    text: &str,
+    read: impl FnOnce(*const std::ffi::c_char) -> T,
+) -> Result<T, ParseError> {
+    let text = CString::new(text).map_err(|error| ParseError::new(error.to_string()))?;
+    read_with(|| read(text.as_ptr()))
 }
 
 /// Call a MEOS function and report the error it raised (`#check_meos_error`), the way
@@ -199,8 +225,8 @@ pub trait MeosEnum: Debug + Sized + Temporal {
     /// * `mfjson` - The MF-JSON string.
     ///
     /// ## Returns
-    /// A temporal object.
-    fn from_mfjson(mfjson: &str) -> Self;
+    /// A temporal object, or the `ParseError` of an MF-JSON MEOS can't read.
+    fn from_mfjson(mfjson: &str) -> Result<Self, ParseError>;
 
     /// Creates a temporal object from Well-Known Binary (WKB) bytes.
     ///
@@ -208,24 +234,24 @@ pub trait MeosEnum: Debug + Sized + Temporal {
     /// * `wkb` - The WKB bytes.
     ///
     /// ## Returns
-    /// A temporal object.
-    fn from_wkb(wkb: &[u8]) -> Self {
-        factory::<Self>(unsafe { meos_call!(meos_sys::temporal_from_wkb(wkb.as_ptr(), wkb.len())) })
+    /// A temporal object, or the `ParseError` of a WKB MEOS can't read.
+    fn from_wkb(wkb: &[u8]) -> Result<Self, ParseError> {
+        read_with(|| unsafe { meos_sys::temporal_from_wkb(wkb.as_ptr(), wkb.len()) })
+            .map(factory::<Self>)
     }
 
-    /// Creates a temporal object from a hex-encoded WKB string.
+    /// Creates a temporal object from a hex-encoded WKB string, as `as_hexwkb` writes it.
     ///
     /// ## Arguments
     /// * `hexwkb` - The hex-encoded WKB string.
     ///
     /// ## Returns
-    /// A temporal object.
-    fn from_hexwkb(hexwkb: &[u8]) -> Self {
-        let c_hexwkb = CString::new(hexwkb).unwrap();
-        unsafe {
-            let inner = meos_call!(meos_sys::temporal_from_hexwkb(c_hexwkb.as_ptr()));
-            factory::<Self>(inner)
-        }
+    /// A temporal object, or the `ParseError` of a hex WKB MEOS can't read.
+    fn from_hexwkb(hexwkb: &str) -> Result<Self, ParseError> {
+        read_text(hexwkb, |text| unsafe {
+            meos_sys::temporal_from_hexwkb(text)
+        })
+        .map(factory::<Self>)
     }
 
     /// Creates a temporal object by merging multiple temporal objects.
@@ -310,10 +336,7 @@ macro_rules! impl_from_str {
             type Err = ParseError;
 
             fn from_str(s: &str) -> Result<Self, Self::Err> {
-                CString::new(s).map_err(|_| ParseError).map(|string| {
-                    let inner = unsafe { meos_call!(meos_sys::[<$type:lower _in>](string.as_ptr())) };
-                    factory::<Self>(inner)
-                })
+                $crate::read_text(s, |text| unsafe { meos_sys::[<$type:lower _in>](text) }).map(factory::<Self>)
             }
         }}
     };
@@ -326,20 +349,36 @@ pub(crate) use impl_from_str;
 mod error_tests {
     use std::str::FromStr;
 
-    use crate::{meos_initialize, TBox};
+    use crate::{meos_initialize, FloatSpan, Span, TBox, TFloat};
 
     /// A MEOS error reaches the caller as a Rust panic it can catch, carrying the MEOS
     /// message, and leaves no error behind for the next call (`#check_meos_error`).
     #[test]
     fn a_meos_error_is_a_catchable_panic() {
         meos_initialize();
-        let caught = std::panic::catch_unwind(|| TBox::from_str("not a box"));
-        let payload = caught.expect_err("a malformed box raises a MEOS error");
+        let span: FloatSpan = "[1, 2]".parse().unwrap();
+        let caught = std::panic::catch_unwind(|| span.scale(-1.0));
+        let payload = caught.expect_err("a negative width raises a MEOS error");
         let message = payload
             .downcast_ref::<String>()
             .map(String::as_str)
             .unwrap_or_default();
         assert!(!message.is_empty(), "the panic carries the MEOS message");
+        assert!(TBox::from_str("TBOXINT X([1, 2))").is_ok());
+    }
+
+    /// A text MEOS can't read is an `Err` with the MEOS message, not a panic, and leaves no
+    /// error behind for the next call.
+    #[test]
+    fn a_text_meos_cannot_read_is_an_err_with_its_message() {
+        meos_initialize();
+        let error = TFloat::from_str("garbage").expect_err("MEOS can't read the text");
+        assert_eq!(
+            error.to_string(),
+            "Missing delimeter character '@': garbage"
+        );
+        assert!(TBox::from_str("not a box").is_err());
+        assert!(TFloat::from_str("1@2001-01-01\0").is_err());
         assert!(TBox::from_str("TBOXINT X([1, 2))").is_ok());
     }
 }
@@ -357,41 +396,50 @@ mod wkb_tests {
         meos_initialize();
         meos_initialize_timezone("UTC");
         let span: FloatSpan = "[1, 2]".parse().unwrap();
-        assert_eq!(FloatSpan::from_wkb(&span.as_wkb(WKBVariant::NDR)), span);
         assert_eq!(
-            FloatSpan::from_hexwkb(span.as_hexwkb(WKBVariant::NDR).as_bytes()),
+            FloatSpan::from_wkb(&span.as_wkb(WKBVariant::NDR)).unwrap(),
+            span
+        );
+        assert_eq!(
+            FloatSpan::from_hexwkb(&span.as_hexwkb(WKBVariant::NDR)).unwrap(),
             span
         );
         let spans: FloatSpanSet = "{[1, 2], [3, 4]}".parse().unwrap();
         assert_eq!(spans.spans().len(), 2);
         assert_eq!(
-            FloatSpanSet::from_wkb(&spans.as_wkb(WKBVariant::NDR)),
+            FloatSpanSet::from_wkb(&spans.as_wkb(WKBVariant::NDR)).unwrap(),
             spans
         );
         assert_eq!(
-            FloatSpanSet::from_hexwkb(spans.as_hexwkb(WKBVariant::NDR).as_bytes()),
+            FloatSpanSet::from_hexwkb(&spans.as_hexwkb(WKBVariant::NDR)).unwrap(),
             spans
         );
         let tbox: TBox = "TBOXFLOAT XT([1, 2],[2001-01-01, 2001-01-02])"
             .parse()
             .unwrap();
-        assert_eq!(TBox::from_wkb(&tbox.as_wkb(WKBVariant::NDR)), tbox);
+        assert_eq!(TBox::from_wkb(&tbox.as_wkb(WKBVariant::NDR)).unwrap(), tbox);
         assert_eq!(
-            TBox::from_hexwkb(tbox.as_hexwkb(WKBVariant::NDR).as_bytes()),
+            TBox::from_hexwkb(&tbox.as_hexwkb(WKBVariant::NDR)).unwrap(),
             tbox
         );
         let stbox: STBox = "STBOX XT(((1,1),(2,2)),[2001-01-01, 2001-01-02])"
             .parse()
             .unwrap();
-        assert_eq!(STBox::from_wkb(&stbox.as_wkb(WKBVariant::NDR)), stbox);
         assert_eq!(
-            STBox::from_hexwkb(stbox.as_hexwkb(WKBVariant::NDR).as_bytes()),
+            STBox::from_wkb(&stbox.as_wkb(WKBVariant::NDR)).unwrap(),
+            stbox
+        );
+        assert_eq!(
+            STBox::from_hexwkb(&stbox.as_hexwkb(WKBVariant::NDR)).unwrap(),
             stbox
         );
         let tfloat: TFloat = "[1@2001-01-01, 2@2001-01-02]".parse().unwrap();
-        assert_eq!(TFloat::from_wkb(&tfloat.as_wkb(WKBVariant::NDR)), tfloat);
         assert_eq!(
-            TFloat::from_hexwkb(tfloat.as_hexwkb(WKBVariant::NDR).as_bytes()),
+            TFloat::from_wkb(&tfloat.as_wkb(WKBVariant::NDR)).unwrap(),
+            tfloat
+        );
+        assert_eq!(
+            TFloat::from_hexwkb(&tfloat.as_hexwkb(WKBVariant::NDR)).unwrap(),
             tfloat
         );
     }
