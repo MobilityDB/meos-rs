@@ -187,7 +187,6 @@ macro_rules! impl_temporal_for_tnumber {
                 type TSS = [<T $basic_type SequenceSet>];
                 type TBB = TBox;
                 type Enum = [<T $basic_type>];
-                type TBoolType = [<TBool $temporal_type>];
 
                 fn from_inner_as_temporal(inner: *mut meos_sys::Temporal) -> Self {
                     Self {
@@ -332,7 +331,6 @@ macro_rules! impl_meos_enum {
             type TSS = [<T $basic_type SequenceSet>];
             type TBB = TBox;
             type Enum = [<T $basic_type>];
-            type TBoolType = TBool;
 
             fn from_inner_as_temporal(inner: *mut meos_sys::Temporal) -> Self {
                 factory::<Self>(inner)

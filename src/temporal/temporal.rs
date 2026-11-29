@@ -12,10 +12,7 @@ use crate::{
 use chrono::{DateTime, TimeDelta, TimeZone, Utc};
 
 use super::{
-    interpolation::TInterpolation,
-    tbool::{TBool, TBoolTrait},
-    tinstant::TInstant,
-    tsequence::TSequence,
+    interpolation::TInterpolation, tbool::TBool, tinstant::TInstant, tsequence::TSequence,
     tsequence_set::TSequenceSet,
 };
 
@@ -25,7 +22,6 @@ pub trait Temporal: Collection + Hash {
     type TSS: TSequenceSet;
     type TBB: BoundingBox;
     type Enum: MeosEnum;
-    type TBoolType: TBoolTrait;
 
     fn from_inner_as_temporal(inner: *mut meos_sys::Temporal) -> Self;
 

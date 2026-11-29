@@ -1510,7 +1510,6 @@ macro_rules! impl_tpoint_traits {
                 type TSS = [<$enum_prefix SequenceSet>];
                 type TBB = STBox;
                 type Enum = [<$enum_prefix>];
-                type TBoolType = [<TBool $temporal_type>];
 
                 impl_always_and_ever_value_equality_functions!(geo, |geometry: &Geometry| crate::utils::Owned::new(Self::geometry_to_gserialized_typed(geometry)));
                 fn from_inner_as_temporal(inner: *mut meos_sys::Temporal) -> Self {
@@ -1736,7 +1735,6 @@ macro_rules! impl_tgeo_type {
                 type TSS = [<$prefix SequenceSet>];
                 type TBB = STBox;
                 type Enum = $prefix;
-                type TBoolType = TBool;
                 impl_always_and_ever_value_equality_functions!(geo, |geometry: &Geometry| crate::utils::Owned::new(Self::geometry_to_gserialized_typed(geometry)));
                 fn from_inner_as_temporal(inner: *mut meos_sys::Temporal) -> Self { factory::<Self>(inner) }
                 fn inner(&self) -> *const meos_sys::Temporal {

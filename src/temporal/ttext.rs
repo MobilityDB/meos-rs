@@ -17,7 +17,6 @@ use crate::{
     errors::ParseError,
     factory, factory_or_none, impl_from_str,
     temporal::{
-        tbool::{TBoolInstant, TBoolSequence, TBoolSequenceSet},
         temporal::{
             impl_always_and_ever_value_equality_functions, impl_ordered_temporal_functions,
             impl_simple_traits_for_temporal, OrderedTemporal, Temporal,
@@ -139,7 +138,6 @@ macro_rules! impl_ttext_traits {
                 type TSS = TTextSequenceSet;
                 type TBB = TsTzSpan;
                 type Enum = TText;
-                type TBoolType = [<TBool $temporal_type>];
 
                 impl_always_and_ever_value_equality_functions!(text, to_ctext);
                 fn from_inner_as_temporal(inner: *mut meos_sys::Temporal) -> Self {
@@ -532,7 +530,6 @@ impl Temporal for TText {
     type TSS = TTextSequenceSet;
     type TBB = TsTzSpan;
     type Enum = TText;
-    type TBoolType = TBool;
 
     impl_always_and_ever_value_equality_functions!(text, to_ctext);
     fn from_inner_as_temporal(inner: *mut meos_sys::Temporal) -> Self {

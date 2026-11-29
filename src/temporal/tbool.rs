@@ -65,7 +65,6 @@ macro_rules! impl_tbool_traits {
                 type TSS = TBoolSequenceSet;
                 type TBB = TsTzSpan;
                 type Enum = TBool;
-                type TBoolType = $type;
 
                 impl_always_and_ever_value_equality_functions!(bool);
                 fn from_inner_as_temporal(inner: *mut meos_sys::Temporal) -> Self {
@@ -423,7 +422,6 @@ impl Temporal for TBool {
     type TSS = TBoolSequenceSet;
     type TBB = TsTzSpan;
     type Enum = TBool;
-    type TBoolType = TBool;
 
     impl_always_and_ever_value_equality_functions!(bool);
     fn from_inner_as_temporal(inner: *mut meos_sys::Temporal) -> Self {

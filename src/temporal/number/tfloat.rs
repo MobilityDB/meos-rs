@@ -21,7 +21,7 @@ use crate::{
     factory, factory_or_none, impl_from_str,
     temporal::{
         interpolation::TInterpolation,
-        tbool::{TBool, TBoolInstant, TBoolSequence, TBoolSequenceSet},
+        tbool::TBool,
         temporal::{
             impl_always_and_ever_value_equality_functions, impl_ordered_temporal_functions,
             impl_simple_traits_for_temporal, OrderedTemporal, SimplifiableTemporal, Temporal,
