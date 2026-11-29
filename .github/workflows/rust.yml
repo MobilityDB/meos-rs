@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
 
     # A push or a pull request builds against the MobilityDB commit the source submodule pins,
     # so an upstream API change cannot turn main red; the scheduled run builds against master,
@@ -76,7 +76,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
 
     # The MobilityDB commit the system job builds against: the submodule's on a push or a pull
     # request, master on the scheduled run.
@@ -127,7 +127,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
 
     # A push or a pull request builds against the MobilityDB commit the source submodule pins,
     # so an upstream API change cannot turn main red; the scheduled run builds against master,
@@ -168,7 +168,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
       with:
         submodules: recursive
 
@@ -183,7 +183,7 @@ jobs:
     # The RASTER family links GDAL, built without GEOS by the script MEOS-API's
     # provision-meos action builds it with, at the commit the system job pins.
     - name: Fetch MEOS-API
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
       with:
         repository: MobilityDB/MEOS-API
         ref: de3253b3c233dce7a6deda34e0089c2e16c8a536
