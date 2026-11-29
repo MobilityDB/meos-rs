@@ -1836,9 +1836,9 @@ pub(super) use impl_tgeo_type;
 mod tests {
     use super::TGeoTrait;
     use crate::{
-        meos_initialize, meos_initialize_timezone, Box as _, Collection, TBool, TFloat, TGeogPoint,
-        TGeogPointInstant, TGeography, TGeomPoint, TGeomPointInstant, TGeometry, TInstant,
-        Temporal,
+        meos_initialize, meos_initialize_timezone, BoundingBox as _, Collection, TBool, TFloat,
+        TGeogPoint, TGeogPointInstant, TGeography, TGeomPoint, TGeomPointInstant, TGeometry,
+        TInstant, Temporal,
     };
     use chrono::{TimeDelta, TimeZone, Utc};
     use geos::{Geom, Geometry};
