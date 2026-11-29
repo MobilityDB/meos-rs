@@ -16,7 +16,7 @@ use crate::{
         datetime::{TsTzSpan, TsTzSpanSet},
     },
     errors::ParseError,
-    factory, impl_from_str,
+    factory, factory_or_none, impl_from_str,
     temporal::{
         temporal::{
             impl_always_and_ever_value_equality_functions, impl_simple_traits_for_temporal,
@@ -130,13 +130,13 @@ macro_rules! impl_tbool_traits {
                 /// Not implemented for `tbool` types
                 fn at_values(&self, _: &[<Self as Collection>::Type]) -> Option<Self::Enum> { unimplemented!("Not implemented for `tbool` types") }
 
-                fn minus_value(&self, value: Self::Type) -> Self::Enum {
-                    factory::<Self::Enum>(unsafe {
+                fn minus_value(&self, value: Self::Type) -> Option<Self::Enum> {
+                    factory_or_none::<Self::Enum>(unsafe {
                         meos_call!(meos_sys::tbool_minus_value(self.inner(), value))
                     })
                 }
                 /// Not implemented for `tbool` types
-                fn minus_values(&self, _: &[<Self as Collection>::Type]) -> Self::Enum { unimplemented!("Not implemented for `tbool` types") }
+                fn minus_values(&self, _: &[<Self as Collection>::Type]) -> Option<Self::Enum> { unimplemented!("Not implemented for `tbool` types") }
 
                 fn temporal_equal_value(&self, value: &Self::Type) -> Self {
                     Self::from_inner_as_temporal(unsafe {
@@ -487,11 +487,13 @@ impl Temporal for TBool {
         unimplemented!("Not implemented for `tbool` types")
     }
 
-    fn minus_value(&self, value: Self::Type) -> Self::Enum {
-        factory::<Self::Enum>(unsafe { meos_call!(meos_sys::tbool_minus_value(self.inner(), value)) })
+    fn minus_value(&self, value: Self::Type) -> Option<Self::Enum> {
+        factory_or_none::<Self::Enum>(unsafe {
+            meos_call!(meos_sys::tbool_minus_value(self.inner(), value))
+        })
     }
     /// Not implemented for `tbool` types
-    fn minus_values(&self, _: &[Self::Type]) -> Self::Enum {
+    fn minus_values(&self, _: &[Self::Type]) -> Option<Self::Enum> {
         unimplemented!("Not implemented for `tbool` types")
     }
 
@@ -592,5 +594,17 @@ mod tests {
         assert_eq!(values, [false, true]);
         assert_eq!(tbool.ever_equal_than_value(false), Some(true));
         assert_eq!(tbool.always_equal_than_value(true), Some(false));
+    }
+
+    #[test]
+    fn a_temporal_boolean_minus_its_only_value_is_none() {
+        meos_initialize();
+        meos_initialize_timezone("UTC");
+        let tbool: TBool = "t@2001-01-01".parse().unwrap();
+        assert_eq!(tbool.minus_value(true), None);
+        let TBool::Instant(instant) = tbool else {
+            unreachable!("the text is an instant")
+        };
+        assert_eq!(instant.minus_value(true), None);
     }
 }

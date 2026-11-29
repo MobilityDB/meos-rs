@@ -81,7 +81,10 @@ mod tests {
         );
     }
 
-    use crate::{OrderedTemporal, TBool, TFloat, TInt, Temporal};
+    use crate::{
+        FloatSpan, FloatSpanSet, OrderedTemporal, TBool, TFloat, TFloatInstant, TInstant, TInt,
+        TNumber, Temporal, TsTzSpan, TsTzSpanSet,
+    };
     use chrono::{TimeDelta, TimeZone, Utc};
 
     fn day(day: u32) -> chrono::DateTime<Utc> {
@@ -136,5 +139,106 @@ mod tests {
         assert_eq!(pieces.len(), 2);
         assert!((pieces[0].start_value() - 1.0).abs() < f64::EPSILON);
         assert!((pieces[1].start_value() - 2.0).abs() < f64::EPSILON);
+    }
+
+    #[test]
+    fn removing_all_of_a_temporal_number_leaves_none() {
+        meos_initialize();
+        meos_initialize_timezone("UTC");
+        let tfloat: TFloat = "1@2001-01-01".parse().unwrap();
+        let span = || "[2001-01-01, 2001-01-02]".parse::<TsTzSpan>().unwrap();
+        let span_set = || "{[2001-01-01, 2001-01-02]}".parse::<TsTzSpanSet>().unwrap();
+        assert_eq!(tfloat.minus_value(1.0), None);
+        assert_eq!(tfloat.minus_values(&[1.0]), None);
+        assert_eq!(tfloat.minus_timestamp(day(1)), None);
+        assert_eq!(tfloat.minus_timestamp_set(&[day(1)]), None);
+        assert_eq!(tfloat.minus_tstz_span(span()), None);
+        assert_eq!(tfloat.minus_tstz_span_set(span_set()), None);
+        assert_eq!(tfloat.minus_min(), None);
+        assert_eq!(tfloat.minus_max(), None);
+        assert_eq!(
+            tfloat.minus_span("[0, 2]".parse::<FloatSpan>().unwrap()),
+            None
+        );
+        assert_eq!(
+            tfloat.minus_span_set("{[0, 2]}".parse::<FloatSpanSet>().unwrap()),
+            None
+        );
+        assert_eq!(tfloat.delete_at_timestamp(day(1), true), None);
+        assert_eq!(tfloat.delete_at_tstz_span(span(), true), None);
+        assert_eq!(tfloat.delete_at_tstz_span_set(span_set(), true), None);
+        let instant = TFloatInstant::from_value_and_timestamp(1.0, day(1));
+        assert_eq!(instant.minus_value(1.0), None);
+        let tint: TInt = "1@2001-01-01".parse().unwrap();
+        assert_eq!(tint.minus_value(1), None);
+    }
+
+    #[test]
+    fn restricting_a_temporal_number_to_a_time_or_extreme_it_lacks_gives_none() {
+        meos_initialize();
+        meos_initialize_timezone("UTC");
+        let tfloat: TFloat = "[1@2001-01-01, 2@2001-01-02]".parse().unwrap();
+        assert_eq!(tfloat.at_timestamp(day(5)), None);
+        let later: TsTzSpan = "[2001-01-05, 2001-01-06]".parse().unwrap();
+        assert_eq!(tfloat.at_tstz_span(later), None);
+        let later: TsTzSpanSet = "{[2001-01-05, 2001-01-06]}".parse().unwrap();
+        assert_eq!(tfloat.at_tstz_span_set(later), None);
+        let open_start: TFloat = "(1@2001-01-01, 2@2001-01-02]".parse().unwrap();
+        assert_eq!(open_start.at_min(), None);
+        let open_end: TFloat = "[1@2001-01-01, 2@2001-01-02)".parse().unwrap();
+        assert_eq!(open_end.at_max(), None);
+    }
+
+    #[test]
+    fn restricting_a_continuous_sequence_can_give_a_sequence_set() {
+        meos_initialize();
+        meos_initialize_timezone("UTC");
+        let TFloat::Sequence(down_and_up) = "[1@2001-01-01, 2@2001-01-02, 1@2001-01-03]"
+            .parse()
+            .unwrap()
+        else {
+            unreachable!("the text is a sequence")
+        };
+        let minimum: TFloat = "{[1@2001-01-01], [1@2001-01-03]}".parse().unwrap();
+        assert_eq!(down_and_up.at_min(), Some(minimum));
+        let TFloat::Sequence(rising) = "[1@2001-01-01, 3@2001-01-03]".parse().unwrap() else {
+            unreachable!("the text is a sequence")
+        };
+        let two_spans: TsTzSpanSet = "{[2001-01-01, 2001-01-01 12:00], [2001-01-02, 2001-01-03]}"
+            .parse()
+            .unwrap();
+        let at: TFloat = "{[1@2001-01-01, 1.5@2001-01-01 12:00], [2@2001-01-02, 3@2001-01-03]}"
+            .parse()
+            .unwrap();
+        assert_eq!(rising.at_tstz_span_set(two_spans), Some(at));
+        let minus: TFloat =
+            "{[1@2001-01-01, 1.5@2001-01-01 12:00), (2.5@2001-01-02 12:00, 3@2001-01-03]}"
+                .parse()
+                .unwrap();
+        assert_eq!(
+            rising.minus_span("[1.5, 2.5]".parse::<FloatSpan>().unwrap()),
+            Some(minus)
+        );
+    }
+
+    #[test]
+    fn a_temporal_number_restricts_to_values_and_timestamps() {
+        meos_initialize();
+        meos_initialize_timezone("UTC");
+        let tfloat: TFloat = "[1@2001-01-01, 2@2001-01-02]".parse().unwrap();
+        let at_one: TFloat = "{[1@2001-01-01]}".parse().unwrap();
+        assert_eq!(tfloat.at_values(&[1.0]), Some(at_one));
+        let minus: TFloat =
+            "{[1@2001-01-01, 1.5@2001-01-01 12:00), (1.5@2001-01-01 12:00, 2@2001-01-02]}"
+                .parse()
+                .unwrap();
+        assert_eq!(tfloat.minus_values(&[1.5]), Some(minus));
+        let after_start: TFloat = "{(1@2001-01-01, 2@2001-01-02]}".parse().unwrap();
+        assert_eq!(tfloat.minus_timestamp_set(&[day(1)]), Some(after_start));
+        let tint: TInt = "[1@2001-01-01, 2@2001-01-02]".parse().unwrap();
+        let at_one: TInt = "{[1@2001-01-01, 1@2001-01-02)}".parse().unwrap();
+        assert_eq!(tint.at_values(&[1]), Some(at_one));
+        let at_two: TInt = "{[2@2001-01-02]}".parse().unwrap();
+        assert_eq!(tint.minus_values(&[1]), Some(at_two));
     }
 }

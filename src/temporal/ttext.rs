@@ -15,7 +15,7 @@ use crate::{
         datetime::{TsTzSpan, TsTzSpanSet},
     },
     errors::ParseError,
-    factory, impl_from_str,
+    factory, factory_or_none, impl_from_str,
     temporal::{
         tbool::{TBoolInstant, TBoolSequence, TBoolSequenceSet},
         temporal::{
@@ -217,14 +217,14 @@ macro_rules! impl_ttext_traits {
                     }
                 }
 
-                fn minus_value(&self, value: Self::Type) -> Self::Enum {
-                    factory::<Self::Enum>(unsafe {
+                fn minus_value(&self, value: Self::Type) -> Option<Self::Enum> {
+                    factory_or_none::<Self::Enum>(unsafe {
                         meos_call!(meos_sys::ttext_minus_value(self.inner(), to_ctext(&value).as_ptr()))
                     })
                 }
 
-                fn minus_values(&self, values: &[Self::Type]) -> Self::Enum {
-                    factory::<Self::Enum>(unsafe {
+                fn minus_values(&self, values: &[Self::Type]) -> Option<Self::Enum> {
+                    factory_or_none::<Self::Enum>(unsafe {
                         let set = make_textset(values);
                         meos_call!(meos_sys::temporal_minus_values(self.inner(), set.as_ptr()))
                     })
@@ -617,8 +617,8 @@ impl Temporal for TText {
         }
     }
 
-    fn minus_value(&self, value: Self::Type) -> Self::Enum {
-        factory::<Self::Enum>(unsafe {
+    fn minus_value(&self, value: Self::Type) -> Option<Self::Enum> {
+        factory_or_none::<Self::Enum>(unsafe {
             meos_call!(meos_sys::ttext_minus_value(
                 self.inner(),
                 to_ctext(&value).as_ptr()
@@ -626,8 +626,8 @@ impl Temporal for TText {
         })
     }
 
-    fn minus_values(&self, values: &[Self::Type]) -> Self::Enum {
-        factory::<Self::Enum>(unsafe {
+    fn minus_values(&self, values: &[Self::Type]) -> Option<Self::Enum> {
+        factory_or_none::<Self::Enum>(unsafe {
             let set = make_textset(values);
             meos_call!(meos_sys::temporal_minus_values(self.inner(), set.as_ptr()))
         })
@@ -743,9 +743,20 @@ mod tests {
         let at: TText = "{\"a\"@2001-01-01, \"a\"@2001-01-03}".parse().unwrap();
         let minus: TText = "{\"b\"@2001-01-02}".parse().unwrap();
         assert_eq!(ttext.at_value(&a()), Some(at.clone()));
-        assert_eq!(ttext.minus_value(a()), minus);
+        assert_eq!(ttext.minus_value(a()), Some(minus.clone()));
         assert_eq!(ttext.at_values(&[a()]), Some(at));
-        assert_eq!(ttext.minus_values(&[a()]), minus);
+        assert_eq!(ttext.minus_values(&[a()]), Some(minus));
+    }
+
+    #[test]
+    fn a_temporal_text_minus_its_only_value_is_none() {
+        meos_initialize();
+        meos_initialize_timezone("UTC");
+        let ttext: TText = "\"a\"@2001-01-01".parse().unwrap();
+        assert_eq!(ttext.minus_value("a".to_owned()), None);
+        assert_eq!(ttext.minus_values(&["a".to_owned()]), None);
+        let instant = TTextInstant::from_value_and_timestamp("a".to_owned(), day(1));
+        assert_eq!(instant.minus_value("a".to_owned()), None);
     }
 
     #[test]
