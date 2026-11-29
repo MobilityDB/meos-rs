@@ -1,6 +1,7 @@
 use crate::{
     boxes::TBox,
     collections::number::{NumberSpan, NumberSpanSet},
+    factory_or_none,
     temporal::temporal::Temporal,
 };
 
@@ -40,22 +41,24 @@ pub trait TNumber: Temporal<TBB = TBox> {
     }
 
     // ------------------------- Restrictions ----------------------------------
-    /// Returns a new temporal object with the values of `self` where it's not in `span`
+    /// Returns a new temporal object with the values of `self` where it's not in `span`, or
+    /// `None` if it always is
     ///
     /// ## Arguments
     /// * `span` - A `IntSpan` or `FloatSpan` to substract the values from
-    fn minus_span(&self, span: impl NumberSpan) -> Self {
-        Self::from_inner_as_temporal(unsafe {
+    fn minus_span(&self, span: impl NumberSpan) -> Option<Self::Enum> {
+        factory_or_none::<Self::Enum>(unsafe {
             meos_call!(meos_sys::tnumber_minus_span(self.inner(), span.inner()))
         })
     }
 
-    /// Returns a new temporal object with the values of `self` where it's not in `span_set`
+    /// Returns a new temporal object with the values of `self` where it's not in `span_set`, or
+    /// `None` if it always is
     ///
     /// ## Arguments
     /// * `span_set` - A `IntSpanSet` or `FloatSpanSet` to substract the values from
-    fn minus_span_set(&self, span_set: impl NumberSpanSet) -> Self {
-        Self::from_inner_as_temporal(unsafe {
+    fn minus_span_set(&self, span_set: impl NumberSpanSet) -> Option<Self::Enum> {
+        factory_or_none::<Self::Enum>(unsafe {
             meos_call!(meos_sys::tnumber_minus_spanset(self.inner(), span_set.inner()))
         })
     }
@@ -254,14 +257,14 @@ macro_rules! impl_temporal_for_tnumber {
                     }
                 }
 
-                fn minus_value(&self, value: Self::Type) -> Self::Enum {
-                    factory::<Self::Enum>(unsafe {
+                fn minus_value(&self, value: Self::Type) -> Option<Self::Enum> {
+                    factory_or_none::<Self::Enum>(unsafe {
                         meos_call!(meos_sys::[<t $basic_type:lower _minus_value>](self.inner(), value))
                     })
                 }
 
-                fn minus_values(&self, values: &[Self::Type]) -> Self::Enum {
-                    factory::<Self::Enum>(unsafe {
+                fn minus_values(&self, values: &[Self::Type]) -> Option<Self::Enum> {
+                    factory_or_none::<Self::Enum>(unsafe {
                         let set = meos_call!(meos_sys::[<$basic_type:lower set_make>](values.as_ptr(), values.len() as i32));
                         meos_call!(meos_sys::temporal_minus_values(self.inner(), set))
                     })
@@ -398,14 +401,14 @@ macro_rules! impl_meos_enum {
                 }
             }
 
-            fn minus_value(&self, value: Self::Type) -> Self::Enum {
-                factory::<Self::Enum>(unsafe {
+            fn minus_value(&self, value: Self::Type) -> Option<Self::Enum> {
+                factory_or_none::<Self::Enum>(unsafe {
                     meos_call!(meos_sys::[<t $basic_type:lower _minus_value>](self.inner(), value))
                 })
             }
 
-            fn minus_values(&self, values: &[Self::Type]) -> Self::Enum {
-                factory::<Self::Enum>(unsafe {
+            fn minus_values(&self, values: &[Self::Type]) -> Option<Self::Enum> {
+                factory_or_none::<Self::Enum>(unsafe {
                     let set = meos_call!(meos_sys::[<$basic_type:lower set_make>](values.as_ptr(), values.len() as i32));
                     meos_call!(meos_sys::temporal_minus_values(self.inner(), set))
                 })

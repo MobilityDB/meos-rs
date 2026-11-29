@@ -17,7 +17,7 @@ use crate::{
         number::IntSpanSet,
     },
     errors::ParseError,
-    factory, impl_from_str,
+    factory, factory_or_none, impl_from_str,
     temporal::{
         interpolation::TInterpolation,
         tbool::{TBool, TBoolInstant, TBoolSequence, TBoolSequenceSet},

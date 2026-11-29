@@ -149,6 +149,16 @@ fn factory<T: MeosEnum>(temporal: *mut meos_sys::Temporal) -> T {
     }
 }
 
+/// Wraps a temporal MEOS returned as a `T`, or `None` for the null MEOS returns when the result
+/// is empty.
+fn factory_or_none<T: Temporal>(temporal: *mut meos_sys::Temporal) -> Option<T> {
+    if temporal.is_null() {
+        None
+    } else {
+        Some(T::from_inner_as_temporal(temporal))
+    }
+}
+
 #[bitmask(u8)]
 pub enum WKBVariant {
     /// Little endian encoding

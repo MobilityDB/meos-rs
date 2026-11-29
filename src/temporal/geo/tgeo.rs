@@ -1487,13 +1487,13 @@ macro_rules! impl_tpoint_traits {
                         if !result.is_null() { Some(factory::<Self::Enum>(result)) } else { None }
                     }
                 }
-                fn minus_value(&self, value: Self::Type) -> Self::Enum {
-                    factory::<Self::Enum>(unsafe {
+                fn minus_value(&self, value: Self::Type) -> Option<Self::Enum> {
+                    crate::factory_or_none::<Self::Enum>(unsafe {
                         meos_call!(meos_sys::tgeo_minus_value(self.inner(), crate::utils::Owned::new(Self::geometry_to_gserialized_typed(&value)).as_ptr()))
                     })
                 }
-                fn minus_values(&self, values: &[Self::Type]) -> Self::Enum {
-                    factory::<Self::Enum>(unsafe {
+                fn minus_values(&self, values: &[Self::Type]) -> Option<Self::Enum> {
+                    crate::factory_or_none::<Self::Enum>(unsafe {
                         let set = if $geodetic { create_geogset(values) } else { create_geomset(values) };
                         meos_call!(meos_sys::temporal_minus_values(self.inner(), set.as_ptr()))
                     })
@@ -1689,11 +1689,11 @@ macro_rules! impl_tgeo_type {
                         if result.is_null() { None } else { Some(factory::<Self::Enum>(result)) }
                     }
                 }
-                fn minus_value(&self, value: Self::Type) -> Self::Enum {
-                    factory::<Self::Enum>(unsafe { meos_call!(meos_sys::tgeo_minus_value(self.inner(), crate::utils::Owned::new(Self::geometry_to_gserialized_typed(&value)).as_ptr())) })
+                fn minus_value(&self, value: Self::Type) -> Option<Self::Enum> {
+                    crate::factory_or_none::<Self::Enum>(unsafe { meos_call!(meos_sys::tgeo_minus_value(self.inner(), crate::utils::Owned::new(Self::geometry_to_gserialized_typed(&value)).as_ptr())) })
                 }
-                fn minus_values(&self, values: &[Self::Type]) -> Self::Enum {
-                    factory::<Self::Enum>(unsafe {
+                fn minus_values(&self, values: &[Self::Type]) -> Option<Self::Enum> {
+                    crate::factory_or_none::<Self::Enum>(unsafe {
                         let set = if $geodetic { create_geogset(values) } else { create_geomset(values) };
                         meos_call!(meos_sys::temporal_minus_values(self.inner(), set.as_ptr()))
                     })
@@ -1800,7 +1800,7 @@ mod tests {
             .unwrap();
         let minus: TGeomPoint = "{POINT(1 1)@2001-01-02}".parse().unwrap();
         assert_eq!(tpoint.at_values(&origin), Some(at));
-        assert_eq!(tpoint.minus_values(&origin), minus);
+        assert_eq!(tpoint.minus_values(&origin), Some(minus));
     }
 
     #[test]
@@ -1816,7 +1816,7 @@ mod tests {
             .unwrap();
         let minus: TGeogPoint = "{POINT(1 1)@2001-01-02}".parse().unwrap();
         assert_eq!(tpoint.at_values(&origin), Some(at));
-        assert_eq!(tpoint.minus_values(&origin), minus);
+        assert_eq!(tpoint.minus_values(&origin), Some(minus));
     }
 
     #[test]
@@ -1927,7 +1927,7 @@ mod tests {
         let at: TGeogPoint = "{POINT(0 0)@2001-01-01}".parse().unwrap();
         let minus: TGeogPoint = "{POINT(1 1)@2001-01-02}".parse().unwrap();
         assert_eq!(tpoint.at_value(&geometry("POINT(0 0)")), Some(at));
-        assert_eq!(tpoint.minus_value(geometry("POINT(0 0)")), minus);
+        assert_eq!(tpoint.minus_value(geometry("POINT(0 0)")), Some(minus));
     }
 
     #[test]
@@ -1963,5 +1963,18 @@ mod tests {
             tpoint.distance_to_geometry(&geometry("POINT(0 0)")),
             expected
         );
+    }
+
+    #[test]
+    fn a_temporal_point_minus_its_only_value_is_none() {
+        init();
+        let tpoint: TGeomPoint = "POINT(1 1)@2001-01-01".parse().unwrap();
+        assert_eq!(tpoint.minus_value(geometry("POINT(1 1)")), None);
+        assert_eq!(tpoint.minus_values(&[geometry("POINT(1 1)")]), None);
+        let instant = TGeomPointInstant::from_value_and_timestamp(
+            geometry("POINT(1 1)"),
+            Utc.with_ymd_and_hms(2001, 1, 1, 0, 0, 0).unwrap(),
+        );
+        assert_eq!(instant.minus_value(geometry("POINT(1 1)")), None);
     }
 }
