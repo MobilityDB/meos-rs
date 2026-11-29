@@ -30,6 +30,8 @@ meos = "0.4"
 
 This requires MEOS 1.4 to be installed on your system. Follow the [installation instructions](https://github.com/MobilityDB/MobilityDB/?tab=readme-ov-file#requirements) on the MEOS website.
 
+The cell types `H3Index`, `Quadbin` and `S2Cell` need a MEOS built with `-DH3=ON -DQUADBIN=ON -DS2CELL=ON`, which MEOS leaves off by default. A program that doesn't use them builds against a MEOS without them.
+
 Alternatively, enable the `bundled` feature to build MEOS and its dependencies from source:
 
 ```toml
