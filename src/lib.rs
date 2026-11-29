@@ -50,6 +50,7 @@ pub(crate) fn check_meos_error() {
 /// error MEOS raises for an input it can't read is the caller's to handle, so it returns as a
 /// `ParseError` with the MEOS message, where `meos_call!` panics.
 pub(crate) fn read_with<T>(read: impl FnOnce() -> T) -> Result<T, ParseError> {
+    meos_initialize();
     let value = read();
     match take_meos_error() {
         Some(message) => Err(ParseError::new(message)),
@@ -67,12 +68,13 @@ pub(crate) fn read_text<T>(
     read_with(|| read(text.as_ptr()))
 }
 
-/// Call a MEOS function and report the error it raised (`#check_meos_error`), the way
-/// every call of the crate into `meos_sys` is made. A crate-internal macro as
-/// `#impl_collection` of `collections/base/collection.rs` is, defined before the
-/// modules that use it.
+/// Call a MEOS function, once MEOS is initialized (`#meos_initialize`), and report the error
+/// it raised (`#check_meos_error`), the way every call of the crate into `meos_sys` is made. A
+/// crate-internal macro as `#impl_collection` of `collections/base/collection.rs` is, defined
+/// before the modules that use it.
 macro_rules! meos_call {
     ($call:expr) => {{
+        $crate::meos_initialize();
         let result = $call;
         $crate::check_meos_error();
         result
@@ -130,13 +132,11 @@ unsafe extern "C" fn error_handler(
     MEOS_ERROR.with(|e| *e.borrow_mut() = Some(text));
 }
 
-/// Initializes the underlying MEOS platform.
+/// Initializes MEOS: its error handler and, with the `bundled` feature, the spatial reference
+/// systems of the build. The crate calls it before its first call into MEOS, so a program
+/// doesn't have to; a later call does nothing.
 ///
-/// This function must be called before any other PyMEOS-related function is used.
-///
-/// # Arguments
-///
-/// * `tz` - A string slice (`&str`) indicating the desired timezone to be used.
+/// Without the error handler, MEOS ends the process on its first error.
 ///
 /// ## Example
 /// ```
@@ -145,14 +145,15 @@ unsafe extern "C" fn error_handler(
 /// meos_initialize();
 /// ```
 pub fn meos_initialize() {
+    // The calls don't go through `meos_call!`, which calls this function first.
     START.call_once(|| unsafe {
         #[cfg(feature = "bundled")]
         {
             let path = CString::new(env!("MEOS_SPATIAL_REF_SYS_CSV")).unwrap();
-            meos_call!(meos_sys::meos_set_spatial_ref_sys_csv(path.as_ptr()));
+            meos_sys::meos_set_spatial_ref_sys_csv(path.as_ptr());
         }
-        meos_call!(meos_sys::meos_initialize());
-        meos_call!(meos_sys::meos_initialize_error_handler(Some(error_handler)));
+        meos_sys::meos_initialize();
+        meos_sys::meos_initialize_error_handler(Some(error_handler));
     });
 }
 
