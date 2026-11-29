@@ -142,7 +142,7 @@ let geom = Geometry::new_from_wkt("Point (1 1 1)").expect("Invalid geometry");
 
 println!(
     "Does go through `geom`: {}",
-    trajectory.ever_equal_than_value(geom).unwrap()
+    trajectory.ever_eq_value(geom).unwrap()
 ); // `true`
 ```
 

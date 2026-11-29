@@ -35,7 +35,7 @@ pub trait TNumber: Temporal<TBB = TBox> {
     /// `None` if it always is
     ///
     /// ## Arguments
-    /// * `span` - A `IntSpan` or `FloatSpan` to substract the values from
+    /// * `span` - A `IntSpan` or `FloatSpan` to subtract the values from
     fn minus_span(&self, span: impl NumberSpan) -> Option<Self::Enum> {
         factory_or_none::<Self::Enum>(unsafe {
             meos_call!(meos_sys::tnumber_minus_span(self.inner(), span.inner()))
@@ -46,7 +46,7 @@ pub trait TNumber: Temporal<TBB = TBox> {
     /// `None` if it always is
     ///
     /// ## Arguments
-    /// * `span_set` - A `IntSpanSet` or `FloatSpanSet` to substract the values from
+    /// * `span_set` - A `IntSpanSet` or `FloatSpanSet` to subtract the values from
     fn minus_span_set(&self, span_set: impl NumberSpanSet) -> Option<Self::Enum> {
         factory_or_none::<Self::Enum>(unsafe {
             meos_call!(meos_sys::tnumber_minus_spanset(self.inner(), span_set.inner()))
@@ -64,33 +64,33 @@ pub trait TNumber: Temporal<TBB = TBox> {
         })
     }
 
-    /// Substract the value(s) of `other` to the value(s) of `self`, or `None` if they share no
+    /// Subtracts the value(s) of `other` from the value(s) of `self`, or `None` if they share no
     /// time.
     ///
     /// # Arguments
-    /// * `other` - A temporal number to substract to the value(s) of `self`.
-    fn substract(&self, other: &Self) -> Option<Self> {
+    /// * `other` - A temporal number to subtract from the value(s) of `self`.
+    fn sub(&self, other: &Self) -> Option<Self> {
         factory_or_none::<Self>(unsafe {
             meos_call!(meos_sys::sub_tnumber_tnumber(self.inner(), other.inner()))
         })
     }
 
-    /// Multiplicate the value(s) of `other` by the value(s) of `self`, or `None` if they share no
+    /// Multiplies the value(s) of `self` by the value(s) of `other`, or `None` if they share no
     /// time.
     ///
     /// # Arguments
-    /// * `other` - A temporal number to multiplicate by the value(s) of `self`.
-    fn multiplicate(&self, other: &Self) -> Option<Self> {
+    /// * `other` - A temporal number to multiply the value(s) of `self` by.
+    fn mul(&self, other: &Self) -> Option<Self> {
         factory_or_none::<Self>(unsafe {
             meos_call!(meos_sys::mul_tnumber_tnumber(self.inner(), other.inner()))
         })
     }
 
-    /// Divide the value(s) of `other` by the value(s) of `self`, or `None` if they share no time.
+    /// Divides the value(s) of `self` by the value(s) of `other`, or `None` if they share no time.
     ///
     /// # Arguments
-    /// * `other` - A temporal number to divide by the value(s) of `self`.
-    fn divide(&self, other: &Self) -> Option<Self> {
+    /// * `other` - A temporal number to divide the value(s) of `self` by.
+    fn div(&self, other: &Self) -> Option<Self> {
         factory_or_none::<Self>(unsafe {
             meos_call!(meos_sys::div_tnumber_tnumber(self.inner(), other.inner()))
         })
@@ -264,13 +264,13 @@ macro_rules! impl_temporal_for_tnumber {
                     })
                 }
 
-                fn temporal_equal_value(&self, value: &Self::Type) -> TBool {
+                fn temporal_eq_value(&self, value: &Self::Type) -> TBool {
                     factory::<TBool>(unsafe {
                         meos_call!(meos_sys::[<teq_t $basic_type:lower _ $basic_type:lower>](self.inner(), *value))
                     })
                 }
 
-                fn temporal_not_equal_value(&self, value: &Self::Type) -> TBool {
+                fn temporal_ne_value(&self, value: &Self::Type) -> TBool {
                     factory::<TBool>(unsafe {
                         meos_call!(meos_sys::[<tne_t $basic_type:lower _ $basic_type:lower>](self.inner(), *value))
                     })
@@ -409,13 +409,13 @@ macro_rules! impl_meos_enum {
                 })
             }
 
-            fn temporal_equal_value(&self, value: &Self::Type) -> TBool {
+            fn temporal_eq_value(&self, value: &Self::Type) -> TBool {
                 factory::<TBool>(unsafe {
                     meos_call!(meos_sys::[<teq_t $basic_type:lower _ $basic_type:lower>](self.inner(), *value))
                 })
             }
 
-            fn temporal_not_equal_value(&self, value: &Self::Type) -> TBool {
+            fn temporal_ne_value(&self, value: &Self::Type) -> TBool {
                 factory::<TBool>(unsafe {
                     meos_call!(meos_sys::[<tne_t $basic_type:lower _ $basic_type:lower>](self.inner(), *value))
                 })

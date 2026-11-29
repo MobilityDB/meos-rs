@@ -1038,25 +1038,25 @@ pub trait TGeoTrait: Temporal {
     // ------------------------- Ever/Always spatial relations -----------------
 
     /// Returns true if `self` is ever spatially equal to `geometry`. MEOS: `ever_eq_tgeo_geo`
-    fn ever_equal_geometry(&self, geometry: &Geometry) -> bool {
+    fn ever_eq_geometry(&self, geometry: &Geometry) -> bool {
         let geo = Owned::new(Self::geometry_to_gserialized_typed(geometry));
         unsafe { meos_call!(meos_sys::ever_eq_tgeo_geo(self.inner(), geo.as_ptr())) == 1 }
     }
 
     /// Returns true if `self` is ever spatially not equal to `geometry`. MEOS: `ever_ne_tgeo_geo`
-    fn ever_not_equal_geometry(&self, geometry: &Geometry) -> bool {
+    fn ever_ne_geometry(&self, geometry: &Geometry) -> bool {
         let geo = Owned::new(Self::geometry_to_gserialized_typed(geometry));
         unsafe { meos_call!(meos_sys::ever_ne_tgeo_geo(self.inner(), geo.as_ptr())) == 1 }
     }
 
     /// Returns true if `self` is always spatially equal to `geometry`. MEOS: `always_eq_tgeo_geo`
-    fn always_equal_geometry(&self, geometry: &Geometry) -> bool {
+    fn always_eq_geometry(&self, geometry: &Geometry) -> bool {
         let geo = Owned::new(Self::geometry_to_gserialized_typed(geometry));
         unsafe { meos_call!(meos_sys::always_eq_tgeo_geo(self.inner(), geo.as_ptr())) == 1 }
     }
 
     /// Returns true if `self` is always spatially not equal to `geometry`. MEOS: `always_ne_tgeo_geo`
-    fn always_not_equal_geometry(&self, geometry: &Geometry) -> bool {
+    fn always_ne_geometry(&self, geometry: &Geometry) -> bool {
         let geo = Owned::new(Self::geometry_to_gserialized_typed(geometry));
         unsafe { meos_call!(meos_sys::always_ne_tgeo_geo(self.inner(), geo.as_ptr())) == 1 }
     }
@@ -1595,13 +1595,13 @@ macro_rules! impl_tpoint_traits {
                     })
                 }
 
-                fn temporal_equal_value(&self, value: &Self::Type) -> TBool {
+                fn temporal_eq_value(&self, value: &Self::Type) -> TBool {
                     factory::<TBool>(unsafe {
                         meos_call!(meos_sys::teq_tgeo_geo(self.inner(), crate::utils::Owned::new(Self::geometry_to_gserialized_typed(value)).as_ptr()))
                     })
                 }
 
-                fn temporal_not_equal_value(&self, value: &Self::Type) -> TBool {
+                fn temporal_ne_value(&self, value: &Self::Type) -> TBool {
                     factory::<TBool>(unsafe {
                         meos_call!(meos_sys::tne_tgeo_geo(self.inner(), crate::utils::Owned::new(Self::geometry_to_gserialized_typed(value)).as_ptr()))
                     })
@@ -1790,10 +1790,10 @@ macro_rules! impl_tgeo_type {
                         meos_call!(meos_sys::temporal_minus_values(self.inner(), set.as_ptr()))
                     })
                 }
-                fn temporal_equal_value(&self, value: &Self::Type) -> TBool {
+                fn temporal_eq_value(&self, value: &Self::Type) -> TBool {
                     factory::<TBool>(unsafe { meos_call!(meos_sys::teq_tgeo_geo(self.inner(), crate::utils::Owned::new(Self::geometry_to_gserialized_typed(value)).as_ptr())) })
                 }
-                fn temporal_not_equal_value(&self, value: &Self::Type) -> TBool {
+                fn temporal_ne_value(&self, value: &Self::Type) -> TBool {
                     factory::<TBool>(unsafe { meos_call!(meos_sys::tne_tgeo_geo(self.inner(), crate::utils::Owned::new(Self::geometry_to_gserialized_typed(value)).as_ptr())) })
                 }
             }
@@ -2001,12 +2001,12 @@ mod tests {
             .parse()
             .unwrap();
         let one = || geometry("POINT(1 1)");
-        assert_eq!(tpoint.ever_equal_than_value(one()), Some(true));
-        assert_eq!(tpoint.always_equal_than_value(one()), Some(false));
-        assert_eq!(tpoint.ever_not_equal_than_value(one()), Some(true));
-        assert_eq!(tpoint.always_not_equal_than_value(one()), Some(false));
+        assert_eq!(tpoint.ever_eq_value(one()), Some(true));
+        assert_eq!(tpoint.always_eq_value(one()), Some(false));
+        assert_eq!(tpoint.ever_ne_value(one()), Some(true));
+        assert_eq!(tpoint.always_ne_value(one()), Some(false));
         let expected: TBool = "{f@2001-01-01, t@2001-01-02}".parse().unwrap();
-        assert_eq!(tpoint.temporal_equal_value(&one()), expected);
+        assert_eq!(tpoint.temporal_eq_value(&one()), expected);
         assert!(Collection::contains(&tpoint, &one()));
         assert!(!Collection::contains(&tpoint, &geometry("POINT(5 5)")));
     }
@@ -2089,16 +2089,16 @@ mod tests {
             .parse()
             .unwrap();
         let one = || geometry("POINT(1 1)");
-        assert_eq!(tpoint.ever_equal_than_value(one()), Some(true));
-        assert_eq!(tpoint.always_equal_than_value(one()), Some(false));
-        assert_eq!(tpoint.ever_not_equal_than_value(one()), Some(true));
-        assert_eq!(tpoint.always_not_equal_than_value(one()), Some(false));
-        assert!(tpoint.ever_equal_geometry(&one()));
-        assert!(!tpoint.always_equal_geometry(&one()));
+        assert_eq!(tpoint.ever_eq_value(one()), Some(true));
+        assert_eq!(tpoint.always_eq_value(one()), Some(false));
+        assert_eq!(tpoint.ever_ne_value(one()), Some(true));
+        assert_eq!(tpoint.always_ne_value(one()), Some(false));
+        assert!(tpoint.ever_eq_geometry(&one()));
+        assert!(!tpoint.always_eq_geometry(&one()));
         let equal: TBool = "{f@2001-01-01, t@2001-01-02}".parse().unwrap();
-        assert_eq!(tpoint.temporal_equal_value(&one()), equal);
+        assert_eq!(tpoint.temporal_eq_value(&one()), equal);
         let not_equal: TBool = "{t@2001-01-01, f@2001-01-02}".parse().unwrap();
-        assert_eq!(tpoint.temporal_not_equal_value(&one()), not_equal);
+        assert_eq!(tpoint.temporal_ne_value(&one()), not_equal);
         assert!(Collection::contains(&tpoint, &one()));
         assert!(!Collection::contains(&tpoint, &geometry("POINT(5 5)")));
     }
@@ -2262,7 +2262,7 @@ mod tests {
             "{intersects:?}"
         );
         assert_eq!(intersects, at_noon);
-        let equal = path.temporal_equal_value(&middle);
+        let equal = path.temporal_eq_value(&middle);
         assert!(matches!(equal, TBool::SequenceSet(_)), "{equal:?}");
         assert_eq!(equal, at_noon);
     }

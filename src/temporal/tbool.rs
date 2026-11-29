@@ -152,13 +152,13 @@ macro_rules! impl_tbool_traits {
                     }
                 }
 
-                fn temporal_equal_value(&self, value: &Self::Type) -> TBool {
+                fn temporal_eq_value(&self, value: &Self::Type) -> TBool {
                     factory::<TBool>(unsafe {
                         meos_call!(meos_sys::teq_tbool_bool(self.inner(), *value))
                     })
                 }
 
-                fn temporal_not_equal_value(&self, value: &Self::Type) -> TBool {
+                fn temporal_ne_value(&self, value: &Self::Type) -> TBool {
                     factory::<TBool>(unsafe {
                         meos_call!(meos_sys::tne_tbool_bool(self.inner(), *value))
                     })
@@ -524,11 +524,11 @@ impl Temporal for TBool {
         }
     }
 
-    fn temporal_equal_value(&self, value: &Self::Type) -> Self {
+    fn temporal_eq_value(&self, value: &Self::Type) -> Self {
         Self::from_inner_as_temporal(unsafe { meos_call!(meos_sys::teq_tbool_bool(self.inner(), *value)) })
     }
 
-    fn temporal_not_equal_value(&self, value: &Self::Type) -> Self {
+    fn temporal_ne_value(&self, value: &Self::Type) -> Self {
         Self::from_inner_as_temporal(unsafe { meos_call!(meos_sys::tne_tbool_bool(self.inner(), *value)) })
     }
 }
@@ -623,8 +623,8 @@ mod tests {
         let mut values = tbool.values();
         values.sort_unstable();
         assert_eq!(values, [false, true]);
-        assert_eq!(tbool.ever_equal_than_value(false), Some(true));
-        assert_eq!(tbool.always_equal_than_value(true), Some(false));
+        assert_eq!(tbool.ever_eq_value(false), Some(true));
+        assert_eq!(tbool.always_eq_value(true), Some(false));
     }
 
     #[test]

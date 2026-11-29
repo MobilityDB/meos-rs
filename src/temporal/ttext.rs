@@ -200,13 +200,13 @@ macro_rules! impl_ttext_traits {
                     })
                 }
 
-                fn temporal_equal_value(&self, value: &Self::Type) -> TBool {
+                fn temporal_eq_value(&self, value: &Self::Type) -> TBool {
                     factory::<TBool>(unsafe {
                         meos_call!(meos_sys::teq_ttext_text(self.inner(), to_ctext(value).as_ptr()))
                     })
                 }
 
-                fn temporal_not_equal_value(&self, value: &Self::Type) -> TBool {
+                fn temporal_ne_value(&self, value: &Self::Type) -> TBool {
                     factory::<TBool>(unsafe {
                         meos_call!(meos_sys::tne_ttext_text(self.inner(), to_ctext(value).as_ptr()))
                     })
@@ -574,7 +574,7 @@ impl Temporal for TText {
         })
     }
 
-    fn temporal_equal_value(&self, value: &Self::Type) -> TBool {
+    fn temporal_eq_value(&self, value: &Self::Type) -> TBool {
         factory::<TBool>(unsafe {
             meos_call!(meos_sys::teq_ttext_text(
                 self.inner(),
@@ -583,7 +583,7 @@ impl Temporal for TText {
         })
     }
 
-    fn temporal_not_equal_value(&self, value: &Self::Type) -> TBool {
+    fn temporal_ne_value(&self, value: &Self::Type) -> TBool {
         factory::<TBool>(unsafe {
             meos_call!(meos_sys::tne_ttext_text(
                 self.inner(),
@@ -663,14 +663,14 @@ mod tests {
         meos_initialize_timezone("UTC");
         let ttext: TText = "{\"a\"@2001-01-01, \"b\"@2001-01-02}".parse().unwrap();
         let b = || "b".to_owned();
-        assert_eq!(ttext.ever_equal_than_value(b()), Some(true));
-        assert_eq!(ttext.always_equal_than_value(b()), Some(false));
-        assert_eq!(ttext.ever_less_than_value(b()), Some(true));
-        assert_eq!(ttext.always_greater_than_value(b()), Some(false));
+        assert_eq!(ttext.ever_eq_value(b()), Some(true));
+        assert_eq!(ttext.always_eq_value(b()), Some(false));
+        assert_eq!(ttext.ever_lt_value(b()), Some(true));
+        assert_eq!(ttext.always_gt_value(b()), Some(false));
         assert!(Collection::contains(&ttext, &"a".to_owned()));
         let at_b: TBool = "{f@2001-01-01, t@2001-01-02}".parse().unwrap();
-        assert_eq!(ttext.temporal_equal_value(&b()), at_b);
-        assert_eq!(ttext.temporal_greater_than_value(&"a".to_owned()), at_b);
+        assert_eq!(ttext.temporal_eq_value(&b()), at_b);
+        assert_eq!(ttext.temporal_gt_value(&"a".to_owned()), at_b);
     }
 
     #[test]

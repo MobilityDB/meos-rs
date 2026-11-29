@@ -105,13 +105,13 @@ mod tests {
         let mut values = tfloat.values();
         values.sort_by(f64::total_cmp);
         assert_eq!(values, [1.5, 2.5]);
-        assert_eq!(tint.ever_less_than_value(2), Some(true));
-        assert_eq!(tint.always_greater_than_value(0), Some(true));
-        assert_eq!(tint.ever_equal_than_value(3), Some(true));
+        assert_eq!(tint.ever_lt_value(2), Some(true));
+        assert_eq!(tint.always_gt_value(0), Some(true));
+        assert_eq!(tint.ever_eq_value(3), Some(true));
         let above_two: TBool = "{f@2001-01-01, t@2001-01-02, f@2001-01-03}"
             .parse()
             .unwrap();
-        assert_eq!(tint.temporal_greater_than_value(&2), above_two);
+        assert_eq!(tint.temporal_gt_value(&2), above_two);
     }
 
     #[test]
@@ -249,17 +249,17 @@ mod tests {
         let early: TFloat = "[1@2001-01-01, 2@2001-01-02]".parse().unwrap();
         let late: TFloat = "[1@2001-01-05, 2@2001-01-06]".parse().unwrap();
         assert_eq!(early.add(&late), None);
-        assert_eq!(early.substract(&late), None);
-        assert_eq!(early.multiplicate(&late), None);
-        assert_eq!(early.divide(&late), None);
+        assert_eq!(early.sub(&late), None);
+        assert_eq!(early.mul(&late), None);
+        assert_eq!(early.div(&late), None);
         assert_eq!(early.distance(&late), None);
         assert_eq!(early.nearest_approach_distance(&late), None);
-        assert_eq!(early.temporal_equal(&late), None);
-        assert_eq!(early.temporal_not_equal(&late), None);
-        assert_eq!(early.temporal_greater_than(&late), None);
-        assert_eq!(early.temporal_greater_or_equal_than(&late), None);
-        assert_eq!(early.temporal_lower_than(&late), None);
-        assert_eq!(early.temporal_lower_or_equal_than(&late), None);
+        assert_eq!(early.temporal_eq(&late), None);
+        assert_eq!(early.temporal_ne(&late), None);
+        assert_eq!(early.temporal_gt(&late), None);
+        assert_eq!(early.temporal_ge(&late), None);
+        assert_eq!(early.temporal_lt(&late), None);
+        assert_eq!(early.temporal_le(&late), None);
         let early: TInt = "[1@2001-01-01, 2@2001-01-02]".parse().unwrap();
         let late: TInt = "[1@2001-01-05, 2@2001-01-06]".parse().unwrap();
         assert_eq!(early.nearest_approach_distance(&late), None);
@@ -281,7 +281,7 @@ mod tests {
         let lower: TBool = "[t@2001-01-02, f@2001-01-02 12:00, f@2001-01-03]"
             .parse()
             .unwrap();
-        assert_eq!(rising.temporal_lower_than(&falling), Some(lower));
+        assert_eq!(rising.temporal_lt(&falling), Some(lower));
         let tint: TInt = "[1@2001-01-01, 1@2001-01-02]".parse().unwrap();
         assert_eq!(tint.nearest_approach_distance(&tint), Some(0));
     }
@@ -299,16 +299,16 @@ mod tests {
         let at_two: TBool = "{[f@2001-01-01, t@2001-01-02], (f@2001-01-02, f@2001-01-03]}"
             .parse()
             .unwrap();
-        let equal = rising.temporal_equal_value(&2.0);
+        let equal = rising.temporal_eq_value(&2.0);
         assert!(matches!(equal, TBool::SequenceSet(_)), "{equal:?}");
         assert_eq!(equal, at_two);
-        let equal = rising.temporal_equal(&falling).unwrap();
+        let equal = rising.temporal_eq(&falling).unwrap();
         assert!(matches!(equal, TBool::SequenceSet(_)), "{equal:?}");
         assert_eq!(equal, at_two);
         let at_one: TBool = "{[t@2001-01-01], (f@2001-01-01, f@2001-01-03]}"
             .parse()
             .unwrap();
-        let lower = rising.temporal_lower_or_equal_than_value(&1.0);
+        let lower = rising.temporal_le_value(&1.0);
         assert!(matches!(lower, TBool::SequenceSet(_)), "{lower:?}");
         assert_eq!(lower, at_one);
     }
@@ -326,12 +326,12 @@ mod tests {
         let at_three: TBool = "[f@2001-01-01, t@2001-01-02, f@2001-01-03]"
             .parse()
             .unwrap();
-        let equal = steps.temporal_equal_value(&3);
+        let equal = steps.temporal_eq_value(&3);
         assert!(matches!(equal, TBool::Sequence(_)), "{equal:?}");
         assert_eq!(equal, at_three);
         let instant = TFloatInstant::from_value_and_timestamp(2.0, day(1));
         let at_two: TBool = "t@2001-01-01".parse().unwrap();
-        let equal = instant.temporal_equal_value(&2.0);
+        let equal = instant.temporal_eq_value(&2.0);
         assert!(matches!(equal, TBool::Instant(_)), "{equal:?}");
         assert_eq!(equal, at_two);
     }
