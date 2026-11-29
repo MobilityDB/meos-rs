@@ -69,6 +69,33 @@ mod tests {
         );
     }
 
+    /// An interpolation is taken as SQL writes it and answered as MEOS writes it, a
+    /// sequence read from its text as `#sequence_tfloat` reads one.
+    #[test]
+    fn interpolation_is_taken_and_answered_as_text() {
+        use crate::Temporal;
+        meos_initialize();
+        meos_initialize_timezone("UTC");
+        let tfloat::TFloat::Sequence(seq) = "Interp=Step;[1@2018-01-01 08:00:00+00, 2@2018-01-02 08:00:00+00]".parse().unwrap() else {
+            panic!("a sequence's text reads as a sequence");
+        };
+        assert_eq!(seq.interpolation(), "Step");
+        assert_eq!(seq.set_interpolation("linear").interpolation(), "Linear");
+    }
+
+    /// A text MEOS does not name raises the MEOS error, as `#check_meos_error` raises every one.
+    #[test]
+    #[should_panic(expected = "Unknown interpolation type: curved")]
+    fn unknown_interpolation_text_raises_the_meos_error() {
+        use crate::Temporal;
+        meos_initialize();
+        meos_initialize_timezone("UTC");
+        let tfloat::TFloat::Sequence(seq) = "[1@2018-01-01 08:00:00+00, 2@2018-01-02 08:00:00+00]".parse().unwrap() else {
+            panic!("a sequence's text reads as a sequence");
+        };
+        let _ = seq.set_interpolation("curved");
+    }
+
     #[test]
     fn sequence_set_tfloat() {
         meos_initialize();
@@ -83,7 +110,7 @@ mod tests {
 
     use crate::{
         FloatSpan, FloatSpanSet, OrderedTemporal, TBool, TFloat, TFloatInstant, TInstant, TInt,
-        TInterpolation, TNumber, Temporal, TsTzSpan, TsTzSpanSet,
+        TNumber, Temporal, TsTzSpan, TsTzSpanSet,
     };
     use chrono::{TimeDelta, TimeZone, Utc};
 
@@ -307,11 +334,11 @@ mod tests {
         meos_initialize_timezone("UTC");
         let within_a_day: TFloat = "[1@2001-01-01 10:00, 2@2001-01-01 11:00]".parse().unwrap();
         let sampled =
-            within_a_day.temporal_sample(TimeDelta::days(1), day(1), TInterpolation::Linear);
+            within_a_day.temporal_sample(TimeDelta::days(1), day(1), "linear");
         assert_eq!(sampled, None);
         let sequence_set: TFloat = "{[1@2001-01-01, 3@2001-01-03]}".parse().unwrap();
         let sampled =
-            sequence_set.temporal_sample(TimeDelta::days(1), day(1), TInterpolation::Discrete);
+            sequence_set.temporal_sample(TimeDelta::days(1), day(1), "discrete");
         assert_eq!(
             format!("{sampled:?}"),
             "Some(Sequence({1@2001-01-01 00:00:00+00, 2@2001-01-02 00:00:00+00, \

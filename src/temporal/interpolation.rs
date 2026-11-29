@@ -1,35 +1,10 @@
-use std::fmt;
-use std::str::FromStr;
+use std::ffi::CString;
 
-use crate::errors::ParseError;
-
-/// Enum representing the different types of interpolation.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum TInterpolation {
-    None = meos_sys::interpType_INTERP_NONE as isize,
-    Discrete = meos_sys::interpType_DISCRETE as isize,
-    Stepwise = meos_sys::interpType_STEP as isize,
-    Linear = meos_sys::interpType_LINEAR as isize,
-}
-
-// Implementing `FromStr` for easier parsing from strings.
-impl FromStr for TInterpolation {
-    type Err = ParseError;
-
-    fn from_str(s: &str) -> Result<Self, Self::Err> {
-        match s.to_lowercase().as_str() {
-            "none" => Ok(TInterpolation::None),
-            "discrete" => Ok(TInterpolation::Discrete),
-            "linear" => Ok(TInterpolation::Linear),
-            "stepwise" | "step" => Ok(TInterpolation::Stepwise),
-            _ => Err(ParseError),
-        }
-    }
-}
-
-// Implementing `fmt::Display` for easy printing.
-impl fmt::Display for TInterpolation {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{self:?}")
-    }
+/// The MEOS `interpType` of an interpolation written as SQL writes it ('linear'), read by
+/// MEOS `interptype_from_string`; a text MEOS does not name raises the MEOS error, as every
+/// call into MEOS does (`#check_meos_error`). An interpolation crosses the crate as its text,
+/// as the MEOS-API catalog states it for every binding (`enums[].text` of `interpType`).
+pub(crate) fn interp_of(text: impl AsRef<str>) -> meos_sys::interpType {
+    let c = CString::new(text.as_ref()).expect("an interpolation text holds no NUL byte");
+    unsafe { meos_call!(meos_sys::interptype_from_string(c.as_ptr())) }
 }

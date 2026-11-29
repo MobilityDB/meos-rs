@@ -1,4 +1,4 @@
-use super::{interpolation::TInterpolation, temporal::Temporal, tinstant::TInstant};
+use super::{temporal::Temporal, tinstant::TInstant};
 
 pub trait TSequence: Temporal {
     /// ## Arguments
@@ -11,23 +11,23 @@ pub trait TSequence: Temporal {
     /// ## Note
     /// We assume that the lower bound will be inclusive and
     /// the upper one exclusive (except for Discrete interpolations and instantaneous sequences, where it's inclusive), if you find yourself needing another variant, report it.
-    fn new<Inst: AsRef<Self::TI>>(values: &[Inst], interpolation: TInterpolation) -> Self {
+    fn new<Inst: AsRef<Self::TI>>(values: &[Inst], interpolation: impl AsRef<str>) -> Self {
         let mut t_list: Vec<_> = values
             .iter()
             .map(|i| i.as_ref().inner_as_tinstant().cast_mut())
             .collect();
+        let interp = crate::temporal::interpolation::interp_of(&interpolation);
         // The default for discrete instances or instantaneous sequences is an inclusive upper bound
-        let upper_inclusive = matches!(
-            interpolation,
-            TInterpolation::Discrete | TInterpolation::Stepwise
-        ) || values.len() == 1;
+        let upper_inclusive = interp == meos_sys::interpType_DISCRETE
+            || interp == meos_sys::interpType_STEP
+            || values.len() == 1;
         TSequence::from_inner(unsafe {
             meos_call!(meos_sys::tsequence_make(
                 t_list.as_mut_ptr(),
                 t_list.len() as i32,
                 true,
                 upper_inclusive,
-                interpolation as u32,
+                interp,
                 true,
             ))
         })

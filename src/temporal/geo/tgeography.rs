@@ -4,7 +4,6 @@ use crate::{
     errors::ParseError,
     factory,
     temporal::{
-        interpolation::TInterpolation,
         tbool::{TBool, TBoolInstant, TBoolSequence, TBoolSequenceSet},
         temporal::{
             impl_always_and_ever_value_equality_functions, impl_simple_traits_for_temporal,

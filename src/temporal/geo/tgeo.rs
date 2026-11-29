@@ -1660,13 +1660,13 @@ macro_rules! impl_tgeo_type {
             impl FromIterator<[<$prefix Instant>]> for [<$prefix Sequence>] {
                 fn from_iter<T: IntoIterator<Item = [<$prefix Instant>]>>(iter: T) -> Self {
                     let vec: Vec<_> = iter.into_iter().collect();
-                    Self::new(&vec, TInterpolation::Linear)
+                    Self::new(&vec, "linear")
                 }
             }
             impl<'a> FromIterator<&'a [<$prefix Instant>]> for [<$prefix Sequence>] {
                 fn from_iter<T: IntoIterator<Item = &'a [<$prefix Instant>]>>(iter: T) -> Self {
                     let vec: Vec<_> = iter.into_iter().collect();
-                    Self::new(&vec, TInterpolation::Linear)
+                    Self::new(&vec, "linear")
                 }
             }
             impl<Tz: TimeZone> FromIterator<(Geometry, DateTime<Tz>)> for [<$prefix Sequence>] {

@@ -12,7 +12,7 @@ use crate::{
 use chrono::{DateTime, TimeDelta, TimeZone, Utc};
 
 use super::{
-    interpolation::TInterpolation, tbool::TBoolTrait, tinstant::TInstant, tsequence::TSequence,
+    tbool::TBoolTrait, tinstant::TInstant, tsequence::TSequence,
     tsequence_set::TSequenceSet,
 };
 
@@ -37,10 +37,10 @@ pub trait Temporal: Collection + Hash {
     /// Returns the interpolation method of the temporal object.
     ///
     /// ## Returns
-    /// The interpolation method.
-    fn interpolation(&self) -> TInterpolation {
+    /// The interpolation method as MEOS `temporal_interp` writes it ("Linear").
+    fn interpolation(&self) -> String {
         let string = unsafe { CStr::from_ptr(meos_call!(meos_sys::temporal_interp(self.inner()))) };
-        string.to_str().unwrap().parse().unwrap()
+        string.to_str().unwrap().to_owned()
     }
 
     // /// Returns the set of unique values in the temporal object.
@@ -286,9 +286,9 @@ pub trait Temporal: Collection + Hash {
 
     /// Returns a new `Temporal` object with the given interpolation.
     #[doc(alias = "temporal_set_interp")]
-    fn set_interpolation(&self, interpolation: TInterpolation) -> Self {
+    fn set_interpolation(&self, interpolation: impl AsRef<str>) -> Self {
         Self::from_inner_as_temporal(unsafe {
-            meos_call!(meos_sys::temporal_set_interp(self.inner(), interpolation as u32))
+            meos_call!(meos_sys::temporal_set_interp(self.inner(), crate::temporal::interpolation::interp_of(&interpolation)))
         })
     }
 
@@ -349,7 +349,7 @@ pub trait Temporal: Collection + Hash {
         self,
         duration: TimeDelta,
         start: DateTime<Tz>,
-        interpolation: TInterpolation,
+        interpolation: impl AsRef<str>,
     ) -> Option<Self::Enum> {
         let interval = create_interval(duration);
         factory_or_none::<Self::Enum>(unsafe {
@@ -357,7 +357,7 @@ pub trait Temporal: Collection + Hash {
                 self.inner(),
                 ptr::addr_of!(interval),
                 to_meos_timestamp(&start),
-                interpolation as u32,
+                crate::temporal::interpolation::interp_of(&interpolation),
             ))
         })
     }
@@ -390,9 +390,9 @@ pub trait Temporal: Collection + Hash {
     /// ## Arguments
     /// * `interpolation` - The interpolation type for the sequence.
     #[doc(alias = "temporal_to_tsequence")]
-    fn to_sequence(&self, interpolation: TInterpolation) -> Self::TS {
+    fn to_sequence(&self, interpolation: impl AsRef<str>) -> Self::TS {
         TSequence::from_inner(unsafe {
-            meos_call!(meos_sys::temporal_tsequence(self.inner(), interpolation as u32))
+            meos_call!(meos_sys::temporal_tsequence(self.inner(), crate::temporal::interpolation::interp_of(&interpolation)))
         })
     }
 
@@ -401,9 +401,9 @@ pub trait Temporal: Collection + Hash {
     /// ## Arguments
     /// * `interpolation` - The interpolation type for the sequence set.
     #[doc(alias = "temporal_to_tsequenceset")]
-    fn to_sequence_set(&self, interpolation: TInterpolation) -> Self::TSS {
+    fn to_sequence_set(&self, interpolation: impl AsRef<str>) -> Self::TSS {
         TSequenceSet::from_inner(unsafe {
-            meos_call!(meos_sys::temporal_tsequenceset(self.inner(), interpolation as u32))
+            meos_call!(meos_sys::temporal_tsequenceset(self.inner(), crate::temporal::interpolation::interp_of(&interpolation)))
         })
     }
 
@@ -419,7 +419,7 @@ pub trait Temporal: Collection + Hash {
     fn append_instant(
         self,
         instant: Self::TI,
-        interpolation: TInterpolation,
+        interpolation: impl AsRef<str>,
         max_dist: Option<f64>,
         max_time: Option<TimeDelta>,
     ) -> Self::Enum {
@@ -433,7 +433,7 @@ pub trait Temporal: Collection + Hash {
             meos_call!(meos_sys::temporal_append_tinstant(
                 self.inner().cast_mut(),
                 instant.inner_as_tinstant(),
-                interpolation as u32,
+                crate::temporal::interpolation::interp_of(&interpolation),
                 max_dist.unwrap_or_default(),
                 max_time_ptr,
                 false,

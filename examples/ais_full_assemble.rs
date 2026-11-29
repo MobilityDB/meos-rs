@@ -141,11 +141,11 @@ fn main() {
     for trip in trips.iter_mut() {
         trip.trip = Some(TSequence::new(
             &trip.trip_instants.iter().collect::<Vec<_>>(),
-            meos::TInterpolation::Linear,
+            "linear",
         ));
         trip.sog = Some(TSequence::new(
             &trip.sog_instants.iter().collect::<Vec<_>>(),
-            meos::TInterpolation::Linear,
+            "linear",
         ));
 
         println!(
