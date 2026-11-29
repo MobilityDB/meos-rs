@@ -12,7 +12,10 @@ use crate::{
 use chrono::{DateTime, TimeDelta, TimeZone, Utc};
 
 use super::{
-    interpolation::TInterpolation, tbool::TBoolTrait, tinstant::TInstant, tsequence::TSequence,
+    interpolation::TInterpolation,
+    tbool::{TBool, TBoolTrait},
+    tinstant::TInstant,
+    tsequence::TSequence,
     tsequence_set::TSequenceSet,
 };
 
@@ -1030,8 +1033,8 @@ pub trait Temporal: Collection + Hash {
     ///
     /// A temporal boolean indicating if `self` is equal to `other`, or `None` if they share no
     /// time.
-    fn temporal_equal(&self, other: &Self) -> Option<Self::TBoolType> {
-        factory_or_none::<Self::TBoolType>(unsafe {
+    fn temporal_equal(&self, other: &Self) -> Option<TBool> {
+        factory_or_none::<TBool>(unsafe {
             meos_call!(meos_sys::teq_temporal_temporal(self.inner(), other.inner()))
         })
     }
@@ -1046,8 +1049,8 @@ pub trait Temporal: Collection + Hash {
     ///
     /// A temporal boolean indicating if `self` is not equal to `other`, or `None` if they share no
     /// time.
-    fn temporal_not_equal(&self, other: &Self) -> Option<Self::TBoolType> {
-        factory_or_none::<Self::TBoolType>(unsafe {
+    fn temporal_not_equal(&self, other: &Self) -> Option<TBool> {
+        factory_or_none::<TBool>(unsafe {
             meos_call!(meos_sys::tne_temporal_temporal(self.inner(), other.inner()))
         })
     }
@@ -1061,7 +1064,7 @@ pub trait Temporal: Collection + Hash {
     /// ## Returns
     ///
     /// A temporal boolean indicating if `self` is equal to the given value.
-    fn temporal_equal_value(&self, other: &Self::Type) -> Self::TBoolType;
+    fn temporal_equal_value(&self, other: &Self::Type) -> TBool;
 
     /// Returns a `TBool` representing whether `self` is not equal to the given value accross time.
     ///
@@ -1072,7 +1075,7 @@ pub trait Temporal: Collection + Hash {
     /// ## Returns
     ///
     /// A temporal boolean indicating if `self` is not equal to the given value.
-    fn temporal_not_equal_value(&self, other: &Self::Type) -> Self::TBoolType;
+    fn temporal_not_equal_value(&self, other: &Self::Type) -> TBool;
 }
 
 pub trait OrderedTemporal: Temporal {
@@ -1131,8 +1134,8 @@ pub trait OrderedTemporal: Temporal {
     ///
     /// A temporal boolean indicating if `self` is greater than `other`, or `None` if they share no
     /// time.
-    fn temporal_greater_than(&self, other: &Self) -> Option<Self::TBoolType> {
-        factory_or_none::<Self::TBoolType>(unsafe {
+    fn temporal_greater_than(&self, other: &Self) -> Option<TBool> {
+        factory_or_none::<TBool>(unsafe {
             meos_call!(meos_sys::tgt_temporal_temporal(self.inner(), other.inner()))
         })
     }
@@ -1147,8 +1150,8 @@ pub trait OrderedTemporal: Temporal {
     ///
     /// A temporal boolean indicating if `self` is greater than or equal to `other`, or `None` if
     /// they share no time.
-    fn temporal_greater_or_equal_than(&self, other: &Self) -> Option<Self::TBoolType> {
-        factory_or_none::<Self::TBoolType>(unsafe {
+    fn temporal_greater_or_equal_than(&self, other: &Self) -> Option<TBool> {
+        factory_or_none::<TBool>(unsafe {
             meos_call!(meos_sys::tge_temporal_temporal(self.inner(), other.inner()))
         })
     }
@@ -1163,8 +1166,8 @@ pub trait OrderedTemporal: Temporal {
     ///
     /// A temporal boolean indicating if `self` is less than `other`, or `None` if they share no
     /// time.
-    fn temporal_lower_than(&self, other: &Self) -> Option<Self::TBoolType> {
-        factory_or_none::<Self::TBoolType>(unsafe {
+    fn temporal_lower_than(&self, other: &Self) -> Option<TBool> {
+        factory_or_none::<TBool>(unsafe {
             meos_call!(meos_sys::tlt_temporal_temporal(self.inner(), other.inner()))
         })
     }
@@ -1179,8 +1182,8 @@ pub trait OrderedTemporal: Temporal {
     ///
     /// A temporal boolean indicating if `self` is less than or equal to `other`, or `None` if they
     /// share no time.
-    fn temporal_lower_or_equal_than(&self, other: &Self) -> Option<Self::TBoolType> {
-        factory_or_none::<Self::TBoolType>(unsafe {
+    fn temporal_lower_or_equal_than(&self, other: &Self) -> Option<TBool> {
+        factory_or_none::<TBool>(unsafe {
             meos_call!(meos_sys::tle_temporal_temporal(self.inner(), other.inner()))
         })
     }
@@ -1194,7 +1197,7 @@ pub trait OrderedTemporal: Temporal {
     /// ## Returns
     ///
     /// A temporal boolean indicating if `self` is greater than the given value.
-    fn temporal_greater_than_value(&self, other: &Self::Type) -> Self::TBoolType;
+    fn temporal_greater_than_value(&self, other: &Self::Type) -> TBool;
 
     /// Returns a `TBool` representing whether `self` is greater than or equal to the given value accross time.
     ///
@@ -1205,7 +1208,7 @@ pub trait OrderedTemporal: Temporal {
     /// ## Returns
     ///
     /// A temporal boolean indicating if `self` is greater than or equal to the given value.
-    fn temporal_greater_or_equal_than_value(&self, other: &Self::Type) -> Self::TBoolType;
+    fn temporal_greater_or_equal_than_value(&self, other: &Self::Type) -> TBool;
 
     /// Returns a `TBool` representing whether `self` is less than the given value accross time.
     ///
@@ -1216,7 +1219,7 @@ pub trait OrderedTemporal: Temporal {
     /// ## Returns
     ///
     /// A temporal boolean indicating if `self` is less than the given value.
-    fn temporal_lower_than_value(&self, other: &Self::Type) -> Self::TBoolType;
+    fn temporal_lower_than_value(&self, other: &Self::Type) -> TBool;
 
     /// Returns a `TBool` representing whether `self` is less than or equal to the given value accross time.
     ///
@@ -1227,7 +1230,7 @@ pub trait OrderedTemporal: Temporal {
     /// ## Returns
     ///
     /// A temporal boolean indicating if `self` is less than or equal to the given value.
-    fn temporal_lower_or_equal_than_value(&self, other: &Self::Type) -> Self::TBoolType;
+    fn temporal_lower_or_equal_than_value(&self, other: &Self::Type) -> TBool;
 
     /// Returns whether the values of `self` are always less than `other`.
     ///
@@ -1711,23 +1714,23 @@ macro_rules! impl_ordered_temporal_functions {
                 }
             }
 
-            fn temporal_greater_than_value(&self, other: &Self::Type) -> Self::TBoolType {
-                Self::TBoolType::from_inner_as_temporal(unsafe {
+            fn temporal_greater_than_value(&self, other: &Self::Type) -> TBool {
+                factory::<TBool>(unsafe {
                     meos_call!(meos_sys::[<tgt_t $type _ $type>](self.inner(), crate::utils::MeosArg::as_arg(&($transform_function)(other))))
                 })
             }
-            fn temporal_greater_or_equal_than_value(&self, other: &Self::Type) -> Self::TBoolType {
-                Self::TBoolType::from_inner_as_temporal(unsafe {
+            fn temporal_greater_or_equal_than_value(&self, other: &Self::Type) -> TBool {
+                factory::<TBool>(unsafe {
                     meos_call!(meos_sys::[<tge_t $type _ $type>](self.inner(), crate::utils::MeosArg::as_arg(&($transform_function)(other))))
                 })
             }
-            fn temporal_lower_than_value(&self, other: &Self::Type) -> Self::TBoolType {
-                Self::TBoolType::from_inner_as_temporal(unsafe {
+            fn temporal_lower_than_value(&self, other: &Self::Type) -> TBool {
+                factory::<TBool>(unsafe {
                     meos_call!(meos_sys::[<tlt_t $type _ $type>](self.inner(), crate::utils::MeosArg::as_arg(&($transform_function)(other))))
                 })
             }
-            fn temporal_lower_or_equal_than_value(&self, other: &Self::Type) -> Self::TBoolType {
-                Self::TBoolType::from_inner_as_temporal(unsafe {
+            fn temporal_lower_or_equal_than_value(&self, other: &Self::Type) -> TBool {
+                factory::<TBool>(unsafe {
                     meos_call!(meos_sys::[<tle_t $type _ $type>](self.inner(), crate::utils::MeosArg::as_arg(&($transform_function)(other))))
                 })
             }

@@ -287,6 +287,56 @@ mod tests {
     }
 
     #[test]
+    fn a_continuous_sequence_compared_at_a_crossing_gives_a_sequence_set() {
+        meos_initialize();
+        meos_initialize_timezone("UTC");
+        let TFloat::Sequence(rising) = "[1@2001-01-01, 3@2001-01-03]".parse().unwrap() else {
+            unreachable!("the text is a sequence")
+        };
+        let TFloat::Sequence(falling) = "[3@2001-01-01, 1@2001-01-03]".parse().unwrap() else {
+            unreachable!("the text is a sequence")
+        };
+        let at_two: TBool = "{[f@2001-01-01, t@2001-01-02], (f@2001-01-02, f@2001-01-03]}"
+            .parse()
+            .unwrap();
+        let equal = rising.temporal_equal_value(&2.0);
+        assert!(matches!(equal, TBool::SequenceSet(_)), "{equal:?}");
+        assert_eq!(equal, at_two);
+        let equal = rising.temporal_equal(&falling).unwrap();
+        assert!(matches!(equal, TBool::SequenceSet(_)), "{equal:?}");
+        assert_eq!(equal, at_two);
+        let at_one: TBool = "{[t@2001-01-01], (f@2001-01-01, f@2001-01-03]}"
+            .parse()
+            .unwrap();
+        let lower = rising.temporal_lower_or_equal_than_value(&1.0);
+        assert!(matches!(lower, TBool::SequenceSet(_)), "{lower:?}");
+        assert_eq!(lower, at_one);
+    }
+
+    #[test]
+    fn comparisons_keep_the_subtype_meos_keeps() {
+        meos_initialize();
+        meos_initialize_timezone("UTC");
+        let TInt::Sequence(steps) = "[1@2001-01-01, 3@2001-01-02, 1@2001-01-03]"
+            .parse()
+            .unwrap()
+        else {
+            unreachable!("the text is a sequence")
+        };
+        let at_three: TBool = "[f@2001-01-01, t@2001-01-02, f@2001-01-03]"
+            .parse()
+            .unwrap();
+        let equal = steps.temporal_equal_value(&3);
+        assert!(matches!(equal, TBool::Sequence(_)), "{equal:?}");
+        assert_eq!(equal, at_three);
+        let instant = TFloatInstant::from_value_and_timestamp(2.0, day(1));
+        let at_two: TBool = "t@2001-01-01".parse().unwrap();
+        let equal = instant.temporal_equal_value(&2.0);
+        assert!(matches!(equal, TBool::Instant(_)), "{equal:?}");
+        assert_eq!(equal, at_two);
+    }
+
+    #[test]
     fn the_deltas_of_a_temporal_number_instant_are_none() {
         meos_initialize();
         meos_initialize_timezone("UTC");

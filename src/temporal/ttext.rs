@@ -230,14 +230,14 @@ macro_rules! impl_ttext_traits {
                     })
                 }
 
-                fn temporal_equal_value(&self, value: &Self::Type) -> Self::TBoolType {
-                    Self::TBoolType::from_inner_as_temporal(unsafe {
+                fn temporal_equal_value(&self, value: &Self::Type) -> TBool {
+                    factory::<TBool>(unsafe {
                         meos_call!(meos_sys::teq_ttext_text(self.inner(), to_ctext(value).as_ptr()))
                     })
                 }
 
-                fn temporal_not_equal_value(&self, value: &Self::Type) -> Self::TBoolType {
-                    Self::TBoolType::from_inner_as_temporal(unsafe {
+                fn temporal_not_equal_value(&self, value: &Self::Type) -> TBool {
+                    factory::<TBool>(unsafe {
                         meos_call!(meos_sys::tne_ttext_text(self.inner(), to_ctext(value).as_ptr()))
                     })
                 }
@@ -633,8 +633,8 @@ impl Temporal for TText {
         })
     }
 
-    fn temporal_equal_value(&self, value: &Self::Type) -> Self::TBoolType {
-        Self::TBoolType::from_inner_as_temporal(unsafe {
+    fn temporal_equal_value(&self, value: &Self::Type) -> TBool {
+        factory::<TBool>(unsafe {
             meos_call!(meos_sys::teq_ttext_text(
                 self.inner(),
                 to_ctext(value).as_ptr()
@@ -642,8 +642,8 @@ impl Temporal for TText {
         })
     }
 
-    fn temporal_not_equal_value(&self, value: &Self::Type) -> Self::TBoolType {
-        Self::TBoolType::from_inner_as_temporal(unsafe {
+    fn temporal_not_equal_value(&self, value: &Self::Type) -> TBool {
+        factory::<TBool>(unsafe {
             meos_call!(meos_sys::tne_ttext_text(
                 self.inner(),
                 to_ctext(value).as_ptr()

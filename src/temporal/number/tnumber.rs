@@ -275,14 +275,14 @@ macro_rules! impl_temporal_for_tnumber {
                     })
                 }
 
-                fn temporal_equal_value(&self, value: &Self::Type) -> Self::TBoolType {
-                    Self::TBoolType::from_inner_as_temporal(unsafe {
+                fn temporal_equal_value(&self, value: &Self::Type) -> TBool {
+                    factory::<TBool>(unsafe {
                         meos_call!(meos_sys::[<teq_t $basic_type:lower _ $basic_type:lower>](self.inner(), *value))
                     })
                 }
 
-                fn temporal_not_equal_value(&self, value: &Self::Type) -> Self::TBoolType {
-                    Self::TBoolType::from_inner_as_temporal(unsafe {
+                fn temporal_not_equal_value(&self, value: &Self::Type) -> TBool {
+                    factory::<TBool>(unsafe {
                         meos_call!(meos_sys::[<tne_t $basic_type:lower _ $basic_type:lower>](self.inner(), *value))
                     })
                 }
@@ -421,14 +421,14 @@ macro_rules! impl_meos_enum {
                 })
             }
 
-            fn temporal_equal_value(&self, value: &Self::Type) -> Self::TBoolType {
-                Self::TBoolType::from_inner_as_temporal(unsafe {
+            fn temporal_equal_value(&self, value: &Self::Type) -> TBool {
+                factory::<TBool>(unsafe {
                     meos_call!(meos_sys::[<teq_t $basic_type:lower _ $basic_type:lower>](self.inner(), *value))
                 })
             }
 
-            fn temporal_not_equal_value(&self, value: &Self::Type) -> Self::TBoolType {
-                Self::TBoolType::from_inner_as_temporal(unsafe {
+            fn temporal_not_equal_value(&self, value: &Self::Type) -> TBool {
+                factory::<TBool>(unsafe {
                     meos_call!(meos_sys::[<tne_t $basic_type:lower _ $basic_type:lower>](self.inner(), *value))
                 })
             }

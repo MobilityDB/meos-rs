@@ -138,14 +138,14 @@ macro_rules! impl_tbool_traits {
                 /// Not implemented for `tbool` types
                 fn minus_values(&self, _: &[<Self as Collection>::Type]) -> Option<Self::Enum> { unimplemented!("Not implemented for `tbool` types") }
 
-                fn temporal_equal_value(&self, value: &Self::Type) -> Self {
-                    Self::from_inner_as_temporal(unsafe {
+                fn temporal_equal_value(&self, value: &Self::Type) -> TBool {
+                    factory::<TBool>(unsafe {
                         meos_call!(meos_sys::teq_tbool_bool(self.inner(), *value))
                     })
                 }
 
-                fn temporal_not_equal_value(&self, value: &Self::Type) -> Self {
-                    Self::from_inner_as_temporal(unsafe {
+                fn temporal_not_equal_value(&self, value: &Self::Type) -> TBool {
+                    factory::<TBool>(unsafe {
                         meos_call!(meos_sys::tne_tbool_bool(self.inner(), *value))
                     })
                 }
