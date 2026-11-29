@@ -1,18 +1,19 @@
+use crate::utils::take_meos_string;
 use std::{
     cmp,
-    ffi::{c_void, CStr, CString},
+    ffi::{c_void, CString},
     fmt::Debug,
     hash::Hash,
     ops::{BitAnd, Range, RangeInclusive},
     ptr,
 };
 
-use chrono::{Datelike, NaiveDate, TimeDelta};
+use chrono::{NaiveDate, TimeDelta};
 
 use crate::{
-    collections::{base::{Collection, Span, impl_collection}, datetime::DAYS_UNTIL_2000},
+    collections::base::{Collection, Span, impl_collection},
     errors::ParseError,
-    utils::from_interval,
+    utils::{from_interval, from_meos_date, to_meos_date},
 };
 
 pub struct DateSpan {
@@ -31,7 +32,7 @@ impl Collection for DateSpan {
     impl_collection!(span, NaiveDate);
 
     fn contains(&self, content: &NaiveDate) -> bool {
-        unsafe { meos_sys::contains_span_date(self.inner(), content.num_days_from_ce()) }
+        unsafe { meos_call!(meos_sys::contains_span_date(self.inner(), to_meos_date(*content))) }
     }
 }
 
@@ -61,6 +62,8 @@ impl Span for DateSpan {
     ///
     /// ## Example
     /// ```
+    /// # use meos::meos_initialize;
+    /// # meos_initialize();
     /// # use meos::DateSpan;
     /// # use meos::Span;
     /// # use chrono::naive::NaiveDate;
@@ -72,11 +75,8 @@ impl Span for DateSpan {
     /// assert_eq!(lower, from_ymd_opt(2023, 1, 1));
     /// ```
     fn lower(&self) -> Self::Type {
-        let num_of_days = unsafe { meos_sys::datespan_lower(self.inner()) };
-        NaiveDate::from_num_days_from_ce_opt(num_of_days)
-            .expect("Wrong date returned from meos")
-            .checked_add_days(DAYS_UNTIL_2000)
-            .unwrap()
+        let num_of_days = unsafe { meos_call!(meos_sys::datespan_lower(self.inner())) };
+        from_meos_date(num_of_days)
     }
 
     /// Returns the upper bound of the span.
@@ -86,6 +86,8 @@ impl Span for DateSpan {
     ///
     /// ## Example
     /// ```
+    /// # use meos::meos_initialize;
+    /// # meos_initialize();
     /// # use meos::DateSpan;
     /// # use meos::Span;
     /// # use chrono::naive::NaiveDate;
@@ -97,11 +99,8 @@ impl Span for DateSpan {
     /// assert_eq!(upper, from_ymd_opt(2023, 1, 15));
     /// ```
     fn upper(&self) -> Self::Type {
-        let num_of_days = unsafe { meos_sys::datespan_upper(self.inner()) };
-        NaiveDate::from_num_days_from_ce_opt(num_of_days)
-            .expect("Wrong date returned from meos")
-            .checked_add_days(DAYS_UNTIL_2000)
-            .unwrap()
+        let num_of_days = unsafe { meos_call!(meos_sys::datespan_upper(self.inner())) };
+        from_meos_date(num_of_days)
     }
 
     /// Return a new `DateSpan` with the lower and upper bounds shifted by `delta`.
@@ -114,6 +113,8 @@ impl Span for DateSpan {
     ///
     /// # Example
     /// ```
+    /// # use meos::meos_initialize;
+    /// # meos_initialize();
     /// # use meos::DateSpan;
     /// # use meos::Span;
     /// use chrono::naive::NaiveDate;
@@ -140,6 +141,8 @@ impl Span for DateSpan {
     ///
     /// # Example
     /// ```
+    /// # use meos::meos_initialize;
+    /// # meos_initialize();
     /// # use meos::DateSpan;
     /// # use meos::Span;
     /// use chrono::naive::NaiveDate;
@@ -167,6 +170,8 @@ impl Span for DateSpan {
     ///
     /// # Example
     /// ```
+    /// # use meos::meos_initialize;
+    /// # meos_initialize();
     /// # use meos::DateSpan;
     /// # use meos::Span;
     /// use chrono::naive::NaiveDate;
@@ -191,13 +196,11 @@ impl Span for DateSpan {
             .try_into()
             .expect("Number too big");
         let modified = unsafe {
-            meos_sys::datespan_shift_scale(
-                self._inner.as_ptr(),
-                d,
-                w,
-                delta.is_some(),
-                width.is_some(),
-            )
+            match (delta, width) {
+                (Some(_), None) => meos_call!(meos_sys::datespan_shift(self._inner.as_ptr(), d)),
+                (None, Some(_)) => meos_call!(meos_sys::datespan_scale(self._inner.as_ptr(), w)),
+                _ => meos_call!(meos_sys::datespan_shift_scale(self._inner.as_ptr(), d, w)),
+            }
         };
         DateSpan::from_inner(modified)
     }
@@ -226,13 +229,10 @@ impl Span for DateSpan {
     fn distance_to_value(&self, other: &Self::Type) -> TimeDelta {
         unsafe {
             TimeDelta::days(
-                meos_sys::distance_span_date(
+                meos_call!(meos_sys::distance_span_date(
                     self.inner(),
-                    other
-                        .checked_sub_days(DAYS_UNTIL_2000)
-                        .unwrap()
-                        .num_days_from_ce(),
-                )
+                    to_meos_date(*other),
+                ))
                 .into(),
             )
         }
@@ -262,7 +262,7 @@ impl Span for DateSpan {
     fn distance_to_span(&self, other: &Self) -> TimeDelta {
         unsafe {
             TimeDelta::days(
-                meos_sys::distance_datespan_datespan(self.inner(), other.inner()).into(),
+                meos_call!(meos_sys::distance_datespan_datespan(self.inner(), other.inner())).into(),
             )
         }
     }
@@ -270,19 +270,19 @@ impl Span for DateSpan {
 
 impl DateSpan {
     pub fn duration(&self) -> TimeDelta {
-        from_interval(unsafe { meos_sys::datespan_duration(self._inner.as_ptr()).read() })
+        from_interval(unsafe { meos_call!(meos_sys::datespan_duration(self._inner.as_ptr())).read() })
     }
 }
 
 impl Clone for DateSpan {
     fn clone(&self) -> Self {
-        unsafe { Self::from_inner(meos_sys::span_copy(self._inner.as_ptr())) }
+        unsafe { Self::from_inner(meos_call!(meos_sys::span_copy(self._inner.as_ptr()))) }
     }
 }
 
 impl Hash for DateSpan {
     fn hash<H: std::hash::Hasher>(&self, state: &mut H) {
-        let hash = unsafe { meos_sys::span_hash(self._inner.as_ptr()) };
+        let hash = unsafe { meos_call!(meos_sys::span_hash(self._inner.as_ptr())) };
         state.write_u32(hash);
 
         let _ = state.finish();
@@ -318,7 +318,7 @@ impl std::str::FromStr for DateSpan {
     /// ```
     fn from_str(string: &str) -> Result<Self, Self::Err> {
         CString::new(string).map_err(|_| ParseError).map(|string| {
-            let inner = unsafe { meos_sys::datespan_in(string.as_ptr()) };
+            let inner = unsafe { meos_call!(meos_sys::datespan_in(string.as_ptr())) };
             Self::from_inner(inner)
         })
     }
@@ -335,6 +335,8 @@ impl cmp::PartialEq for DateSpan {
     ///
     /// ## Example
     /// ```
+    /// # use meos::meos_initialize;
+    /// # meos_initialize();
     /// # use meos::DateSpan;
     /// # use meos::Span;
     /// use chrono::naive::NaiveDate;
@@ -346,7 +348,7 @@ impl cmp::PartialEq for DateSpan {
     /// assert_eq!(span1, span2);
     /// ```
     fn eq(&self, other: &Self) -> bool {
-        unsafe { meos_sys::span_eq(self._inner.as_ptr(), other._inner.as_ptr()) }
+        unsafe { meos_call!(meos_sys::span_eq(self._inner.as_ptr(), other._inner.as_ptr())) }
     }
 }
 
@@ -355,17 +357,12 @@ impl cmp::Eq for DateSpan {}
 impl From<Range<NaiveDate>> for DateSpan {
     fn from(Range { start, end }: Range<NaiveDate>) -> Self {
         let inner = unsafe {
-            meos_sys::datespan_make(
-                start
-                    .checked_sub_days(DAYS_UNTIL_2000)
-                    .unwrap()
-                    .num_days_from_ce(),
-                end.checked_sub_days(DAYS_UNTIL_2000)
-                    .unwrap()
-                    .num_days_from_ce(),
+            meos_call!(meos_sys::datespan_make(
+                to_meos_date(start),
+                to_meos_date(end),
                 true,
                 false,
-            )
+            ))
         };
         Self::from_inner(inner)
     }
@@ -374,20 +371,12 @@ impl From<Range<NaiveDate>> for DateSpan {
 impl From<RangeInclusive<NaiveDate>> for DateSpan {
     fn from(range: RangeInclusive<NaiveDate>) -> Self {
         let inner = unsafe {
-            meos_sys::datespan_make(
-                range
-                    .start()
-                    .checked_sub_days(DAYS_UNTIL_2000)
-                    .unwrap()
-                    .num_days_from_ce(),
-                range
-                    .end()
-                    .checked_sub_days(DAYS_UNTIL_2000)
-                    .unwrap()
-                    .num_days_from_ce(),
+            meos_call!(meos_sys::datespan_make(
+                to_meos_date(*range.start()),
+                to_meos_date(*range.end()),
                 true,
                 true,
-            )
+            ))
         };
         Self::from_inner(inner)
     }
@@ -395,12 +384,10 @@ impl From<RangeInclusive<NaiveDate>> for DateSpan {
 
 impl Debug for DateSpan {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        let out_str = unsafe { meos_sys::datespan_out(self._inner.as_ptr()) };
-        let c_str = unsafe { CStr::from_ptr(out_str) };
-        let str = c_str.to_str().map_err(|_| std::fmt::Error)?;
-        let result = f.write_str(str);
-        unsafe { libc::free(out_str.cast::<c_void>()) };
-        result
+        let mut size = 0;
+        let out_str = unsafe { meos_call!(meos_sys::span_out(self._inner.as_ptr(), 0, &raw mut size)) };
+        let string = unsafe { take_meos_string(out_str, size) }.ok_or(std::fmt::Error)?;
+        f.write_str(&string)
     }
 }
 
@@ -417,6 +404,8 @@ impl BitAnd for DateSpan {
     ///
     /// ## Example
     /// ```
+    /// # use meos::meos_initialize;
+    /// # meos_initialize();
     /// # use meos::DateSpan;
     /// # use meos::Span;
     /// # use std::str::FromStr;
@@ -433,7 +422,7 @@ impl BitAnd for DateSpan {
     fn bitand(self, other: Self) -> Self::Output {
         // Replace with actual function call or logic
         let result = unsafe {
-            meos_sys::intersection_span_span(self._inner.as_ptr(), other._inner.as_ptr())
+            meos_call!(meos_sys::intersection_span_span(self._inner.as_ptr(), other._inner.as_ptr()))
         };
         if result.is_null() {
             None
@@ -445,7 +434,7 @@ impl BitAnd for DateSpan {
 
 impl PartialOrd for DateSpan {
     fn partial_cmp(&self, other: &Self) -> Option<cmp::Ordering> {
-        let cmp = unsafe { meos_sys::span_cmp(self._inner.as_ptr(), other._inner.as_ptr()) };
+        let cmp = unsafe { meos_call!(meos_sys::span_cmp(self._inner.as_ptr(), other._inner.as_ptr())) };
         match cmp {
             -1 => Some(cmp::Ordering::Less),
             0 => Some(cmp::Ordering::Equal),

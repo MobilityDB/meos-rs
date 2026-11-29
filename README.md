@@ -5,7 +5,7 @@
 
 **meos-rs** is a Rust library providing bindings for the [MEOS](https://libmeos.org/) C library, designed for spatiotemporal data management and analysis. It enables handling of temporal and spatial data, making it ideal for applications that need to work with moving objects, trajectories, and time-varying geographical data.
 
-It supports MEOS version >= 1.2
+It supports MEOS 1.4
 
 ## Overview
 
@@ -25,22 +25,23 @@ Add the following dependency to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-meos = "0.3"
+meos = "0.4"
 ```
 
-This requires MEOS 1.3 to be installed on your system. Follow the [installation instructions](https://github.com/MobilityDB/MobilityDB/?tab=readme-ov-file#requirements) on the MEOS website.
+This requires MEOS 1.4 to be installed on your system. Follow the [installation instructions](https://github.com/MobilityDB/MobilityDB/?tab=readme-ov-file#requirements) on the MEOS website.
 
 Alternatively, enable the `bundled` feature to build MEOS and its dependencies from source:
 
 ```toml
-meos = { version = "0.3", features = ["bundled"] }
+meos = { version = "0.4", features = ["bundled"] }
 ```
 
-This requires the following build tools:
+This requires the following build tools and libraries, and a GDAL built without GEOS
+(see [sys/README.md](./sys/README.md)):
 
 ```bash
 # Debian/Ubuntu
-apt-get install cmake clang libclang-dev pkg-config sqlite3 libsqlite3-dev
+apt-get install cmake clang libclang-dev pkg-config sqlite3 libsqlite3-dev libproj-dev libxml2-dev zlib1g-dev
 ```
 
 And the git submodules must be initialized:
@@ -60,6 +61,8 @@ The library offers a range of temporal data types, including:
 - **Temporal Boolean (`TBool`):** Represents true/false values that vary over time, useful for tracking binary states such as whether an object is within a specific area at given times.
 
 The type hierarchy is the following, the main types (`TGeomPoint`, `TFloat`, etc.) are enums that encapsulate the different kinds of temporal subtypes, **Instant**, **Sequence**, and **SequenceSet**, to learn more about these, refer to the [`meos` documentation](https://libmeos.org/documentation/datamodel/). Users can almost seamlessly use either the enums or the concrete structs (e.g. `TGeomPointSequence`). Some users may benefit from using the concrete structs since more concrete types can be inferred in some functions.
+
+The grid cells `H3Index`, `Quadbin` and `S2Cell` are values of their own, each held by value as the `u64` of its index: each reads its text through `FromStr` and writes it through `Display`, and reads and writes its WKB (`from_wkb`, `as_wkb`) and hex-encoded WKB (`from_hexwkb`, `as_hexwkb`).
 
 ## Usage example
 

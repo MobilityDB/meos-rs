@@ -1,4 +1,5 @@
-use std::ffi::{c_void, CStr, CString};
+use crate::utils::take_meos_string;
+use std::ffi::{c_void, CString};
 
 use std::fmt::Debug;
 use std::hash::Hash;
@@ -29,7 +30,7 @@ impl Collection for FloatSpanSet {
     impl_collection!(spanset, f64);
 
     fn contains(&self, content: &f64) -> bool {
-        unsafe { meos_sys::contains_spanset_float(self.inner(), *content) }
+        unsafe { meos_call!(meos_sys::contains_spanset_float(self.inner(), *content)) }
     }
 }
 
@@ -47,7 +48,7 @@ impl SpanSet for FloatSpanSet {
     }
 
     fn width(&self, ignore_gaps: bool) -> Self::Type {
-        unsafe { meos_sys::floatspanset_width(self.inner(), ignore_gaps) }
+        unsafe { meos_call!(meos_sys::floatspanset_width(self.inner(), ignore_gaps)) }
     }
 
     /// Return a new `FloatSpanSet` with the lower and upper bounds shifted by `delta`.
@@ -60,6 +61,8 @@ impl SpanSet for FloatSpanSet {
     ///
     /// ## Example
     /// ```
+    /// # use meos::meos_initialize;
+    /// # meos_initialize();
     /// # use meos::FloatSpanSet;
     /// # use std::str::FromStr;
     /// # use meos::SpanSet;
@@ -85,6 +88,8 @@ impl SpanSet for FloatSpanSet {
     ///
     /// ## Example
     /// ```
+    /// # use meos::meos_initialize;
+    /// # meos_initialize();
     /// # use meos::FloatSpanSet;
     /// # use std::str::FromStr;
     /// # use meos::SpanSet;
@@ -111,6 +116,8 @@ impl SpanSet for FloatSpanSet {
     ///
     /// ## Example
     /// ```
+    /// # use meos::meos_initialize;
+    /// # meos_initialize();
     /// # use meos::FloatSpanSet;
     /// # use std::str::FromStr;
     /// # use meos::SpanSet;
@@ -126,7 +133,11 @@ impl SpanSet for FloatSpanSet {
         let d = delta.unwrap_or(0.0);
         let w = width.unwrap_or(0.0);
         let modified = unsafe {
-            meos_sys::floatspanset_shift_scale(self.inner(), d, w, delta.is_some(), width.is_some())
+            match (delta, width) {
+                (Some(_), None) => meos_call!(meos_sys::floatspanset_shift(self.inner(), d)),
+                (None, Some(_)) => meos_call!(meos_sys::floatspanset_scale(self.inner(), w)),
+                _ => meos_call!(meos_sys::floatspanset_shift_scale(self.inner(), d, w)),
+            }
         };
         FloatSpanSet::from_inner(modified)
     }
@@ -141,6 +152,8 @@ impl SpanSet for FloatSpanSet {
     ///
     /// ## Example
     /// ```
+    /// # use meos::meos_initialize;
+    /// # meos_initialize();
     /// # use meos::FloatSpanSet;
     /// # use meos::SpanSet;
     /// let span_set: FloatSpanSet = [(2019.0..2023.5).into(), (2029.0..2030.5).into()].iter().collect();
@@ -148,7 +161,7 @@ impl SpanSet for FloatSpanSet {
     /// assert_eq!(distance, 2.0);
     /// ```
     fn distance_to_value(&self, other: &Self::Type) -> f64 {
-        unsafe { meos_sys::distance_spanset_float(self.inner(), *other) }
+        unsafe { meos_call!(meos_sys::distance_spanset_float(self.inner(), *other)) }
     }
 
     /// Calculates the distance between this `FloatSpanSet` and another `FloatSpanSet`.
@@ -161,6 +174,8 @@ impl SpanSet for FloatSpanSet {
     ///
     /// ## Example
     /// ```
+    /// # use meos::meos_initialize;
+    /// # meos_initialize();
     /// # use meos::FloatSpanSet;
     /// # use meos::SpanSet;
     /// # use meos::Span;
@@ -170,8 +185,9 @@ impl SpanSet for FloatSpanSet {
     /// let distance = span_set1.distance_to_span_set(&span_set2);
     ///
     /// assert_eq!(distance, 18.5);
+    /// ```
     fn distance_to_span_set(&self, other: &Self) -> f64 {
-        unsafe { meos_sys::distance_floatspanset_floatspanset(self.inner(), other.inner()) }
+        unsafe { meos_call!(meos_sys::distance_floatspanset_floatspanset(self.inner(), other.inner())) }
     }
 
     /// Calculates the distance between this `FloatSpanSet` and a `FloatSpan`.
@@ -180,10 +196,12 @@ impl SpanSet for FloatSpanSet {
     /// * `other` - A `FloatSpan` to calculate the distance to.
     ///
     /// ## Returns
-    /// A `TimeDelta` representing the distance in seconds between the span set and the span.
+    /// An `f64` representing the distance between the span set and the span.
     ///
     /// ## Example
     /// ```
+    /// # use meos::meos_initialize;
+    /// # meos_initialize();
     /// # use meos::FloatSpanSet;
     /// # use meos::SpanSet;
     /// # use meos::DateSpan;
@@ -196,7 +214,7 @@ impl SpanSet for FloatSpanSet {
     /// assert_eq!(distance, 5.5);
     /// ```
     fn distance_to_span(&self, span: &Self::SpanType) -> Self::SubsetType {
-        unsafe { meos_sys::distance_floatspanset_floatspan(self.inner(), span.inner()) }
+        unsafe { meos_call!(meos_sys::distance_floatspanset_floatspan(self.inner(), span.inner())) }
     }
 }
 
@@ -212,7 +230,7 @@ impl_iterator!(FloatSpanSet);
 
 impl Hash for FloatSpanSet {
     fn hash<H: std::hash::Hasher>(&self, state: &mut H) {
-        let hash = unsafe { meos_sys::spanset_hash(self.inner()) };
+        let hash = unsafe { meos_call!(meos_sys::spanset_hash(self.inner())) };
         state.write_u32(hash);
 
         let _ = state.finish();
@@ -223,7 +241,7 @@ impl std::str::FromStr for FloatSpanSet {
     type Err = ParseError;
     fn from_str(string: &str) -> Result<Self, Self::Err> {
         CString::new(string).map_err(|_| ParseError).map(|string| {
-            let inner = unsafe { meos_sys::floatspanset_in(string.as_ptr()) };
+            let inner = unsafe { meos_call!(meos_sys::floatspanset_in(string.as_ptr())) };
             Self::from_inner(inner)
         })
     }
@@ -231,18 +249,16 @@ impl std::str::FromStr for FloatSpanSet {
 
 impl std::cmp::PartialEq for FloatSpanSet {
     fn eq(&self, other: &Self) -> bool {
-        unsafe { meos_sys::spanset_eq(self.inner(), other.inner()) }
+        unsafe { meos_call!(meos_sys::spanset_eq(self.inner(), other.inner())) }
     }
 }
 
 impl Debug for FloatSpanSet {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        let out_str = unsafe { meos_sys::floatspanset_out(self.inner(), 3) };
-        let c_str = unsafe { CStr::from_ptr(out_str) };
-        let str = c_str.to_str().map_err(|_| std::fmt::Error)?;
-        let result = f.write_str(str);
-        unsafe { libc::free(out_str.cast::<c_void>()) };
-        result
+        let mut size = 0;
+        let out_str = unsafe { meos_call!(meos_sys::spanset_out(self.inner(), 3, &raw mut size)) };
+        let string = unsafe { take_meos_string(out_str, size) }.ok_or(std::fmt::Error)?;
+        f.write_str(&string)
     }
 }
 
@@ -262,6 +278,8 @@ impl BitAnd<FloatSpanSet> for FloatSpanSet {
     /// ## Example
     ///
     /// ```
+    /// # use meos::meos_initialize;
+    /// # meos_initialize();
     /// # use meos::FloatSpanSet;
     /// # use std::str::FromStr;
     /// # use meos::SpanSet;
@@ -293,6 +311,8 @@ impl BitOr for FloatSpanSet {
     /// ## Example
     ///
     /// ```
+    /// # use meos::meos_initialize;
+    /// # meos_initialize();
     /// # use meos::FloatSpanSet;
     /// # use std::str::FromStr;
     /// # use meos::SpanSet;

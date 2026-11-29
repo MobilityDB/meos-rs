@@ -5,6 +5,9 @@ on:
     branches: [ "main" ]
   pull_request:
     branches: [ "main", "stable-1.3" ]
+  workflow_dispatch:
+  schedule:
+    - cron: '0 5 * * *'
 
 env:
   CARGO_TERM_COLOR: always
@@ -17,19 +20,33 @@ jobs:
     steps:
     - uses: actions/checkout@v4
 
+    # A push or a pull request builds against the MobilityDB commit the source submodule pins,
+    # so an upstream API change cannot turn main red; the scheduled run builds against master,
+    # where such a change surfaces.
+    - name: Choose the MobilityDB commit
+      id: mdb
+      run: |
+        if [ "${{ github.event_name }}" = schedule ]; then
+          echo "ref=master" >> "$GITHUB_OUTPUT"
+        else
+          echo "ref=$(git ls-tree HEAD sys/meos-src/source | awk '{print $3}')" >> "$GITHUB_OUTPUT"
+        fi
+
+    # libmeos and its catalog from that commit with every family, as MobilityDB's own CI builds
+    # MEOS, through the shared provision-meos action pinned to a MEOS-API commit. The action
+    # installs libmeos and a GDAL built without GEOS under /usr/local.
+    - name: Provision MEOS (every family)
+      id: provision
+      uses: MobilityDB/MEOS-API/.github/actions/provision-meos@de3253b3c233dce7a6deda34e0089c2e16c8a536
+      with:
+        mobilitydb-ref: ${{ steps.mdb.outputs.ref }}
+        build-libmeos: "true"
+
+    # The geos crate is the object layer's geometry type, so its library stays.
     - name: Install dependencies
       run: |
         sudo apt-get update
-        sudo apt-get install -y --fix-missing libgeos-dev proj-bin libproj-dev proj-data libjson-c-dev libgsl-dev
-
-    - name: Install MEOS
-      run: |
-        git clone --branch stable-1.3 https://github.com/MobilityDB/MobilityDB.git
-        mkdir MobilityDB/build
-        cd MobilityDB/build
-        cmake .. -DMEOS=on
-        make -j
-        sudo make install
+        sudo apt-get install -y --fix-missing libgeos-dev
 
     - name: Add library to LDPATH
       run: echo "LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/usr/local/lib" >> $GITHUB_ENV
@@ -54,6 +71,47 @@ jobs:
         cargo run --example 02_ais_read --no-default-features --features geos
         cargo run --example 03_ais_assemble --no-default-features --features geos
 
+  ffi-drift:
+    name: FFI matches bindgen over the headers and the catalog
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+
+    # A push or a pull request builds against the MobilityDB commit the source submodule pins,
+    # so an upstream API change cannot turn main red; the scheduled run builds against master,
+    # where such a change surfaces.
+    - name: Choose the MobilityDB commit
+      id: mdb
+      run: |
+        if [ "${{ github.event_name }}" = schedule ]; then
+          echo "ref=master" >> "$GITHUB_OUTPUT"
+        else
+          echo "ref=$(git ls-tree HEAD sys/meos-src/source | awk '{print $3}')" >> "$GITHUB_OUTPUT"
+        fi
+
+    - name: Provision MEOS (every family)
+      id: provision
+      uses: MobilityDB/MEOS-API/.github/actions/provision-meos@de3253b3c233dce7a6deda34e0089c2e16c8a536
+      with:
+        mobilitydb-ref: ${{ steps.mdb.outputs.ref }}
+        build-libmeos: "true"
+
+    - name: Install bindgen's libclang
+      run: sudo apt-get install -y libclang-dev
+
+    # The pinned bindgen over the installed headers, keeping the catalog's names, must write
+    # the committed FFI: a MEOS change the FFI has not taken surfaces here.
+    - name: Regenerate the FFI with bindgen
+      run: bash sys/regenerate.sh "${{ steps.provision.outputs.libmeos-prefix }}" "${{ steps.provision.outputs.catalog-path }}"
+
+    - name: Assert the committed FFI is bindgen's output
+      run: git diff --exit-code sys/prebuilt-bindings/meos.rs sys/wrapper.h sys/allowlist.txt
+
+    # Every bound function is a catalog function of the same arity.
+    - name: Check the FFI against the catalog
+      run: python3 sys/check_drift.py "${{ steps.provision.outputs.catalog-path }}" sys/prebuilt-bindings/meos.rs
+
   test-bundled:
     name: Test (bundled MEOS)
     runs-on: ubuntu-latest
@@ -63,8 +121,28 @@ jobs:
       with:
         submodules: recursive
 
+    # The libraries a MEOS build with every family finds on the system beside the ones
+    # meos-src builds: libxml2 and zlib, PROJ and SQLite for the GDAL below, and GEOS, which
+    # the geos crate links as the geometry type of the object layer.
     - name: Install build tools
-      run: sudo apt-get install -y cmake clang libclang-dev pkg-config sqlite3 libsqlite3-dev
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y cmake clang libclang-dev pkg-config sqlite3 libsqlite3-dev libproj-dev libxml2-dev zlib1g-dev libnetcdf-dev libgeos-dev
+
+    # The RASTER family links GDAL, built without GEOS by the script MEOS-API's
+    # provision-meos action builds it with, at the commit the system job pins.
+    - name: Fetch MEOS-API
+      uses: actions/checkout@v4
+      with:
+        repository: MobilityDB/MEOS-API
+        ref: de3253b3c233dce7a6deda34e0089c2e16c8a536
+        path: _meos_api
+
+    - name: Build GDAL without GEOS
+      run: |
+        bash _meos_api/.github/actions/provision-meos/build-gdal.sh "$RUNNER_TEMP/gdal-prefix"
+        sudo cp -a "$RUNNER_TEMP/gdal-prefix/." /usr/local/
+        sudo ldconfig
 
     - name: Build
       run: cargo build --verbose --features bundled
