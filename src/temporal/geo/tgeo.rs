@@ -1176,13 +1176,15 @@ pub trait TGeoTrait: Temporal {
 
     /// Returns the portions of `self` that intersect any of `geometries`. MEOS: `tgeo_at_geom`
     fn at_geometries(&self, geometries: &[Geometry]) -> Option<Self::Enum> {
-        let union = geometries.iter().try_fold(None::<Geometry>, |acc, g| {
+        let mut union = geometries.iter().try_fold(None::<Geometry>, |acc, g| {
             let next = match acc {
                 None => Geometry::new_from_wkt(&g.to_wkt().unwrap()).unwrap(),
                 Some(a) => a.union(g).ok()?,
             };
             Some(Some(next))
         })??;
+        // WKT carries no SRID, so the copy above loses it.
+        union.set_srid(geometries[0].get_srid().unwrap_or_default());
         self.at_geom(&union)
     }
 
@@ -2084,5 +2086,19 @@ mod tests {
         assert!((minus.start_timestamp() - noon).num_milliseconds().abs() < 1);
         assert_eq!(tpoint.at_geometries(&[square()]), Some(at));
         assert_eq!(tpoint.minus_geometries(&[square()]), Some(minus));
+    }
+
+    #[test]
+    fn a_temporal_point_restricts_to_geometries_in_its_srid() {
+        init();
+        let tpoint: TGeomPoint = "SRID=3857;[POINT(0 0)@2001-01-01, POINT(2 2)@2001-01-02]"
+            .parse()
+            .unwrap();
+        let mut square = geometry("POLYGON((0 0, 1 0, 1 1, 0 1, 0 0))");
+        square.set_srid(3857);
+        let at: TGeomPoint = "SRID=3857;{[POINT(0 0)@2001-01-01, POINT(1 1)@2001-01-01 12:00]}"
+            .parse()
+            .unwrap();
+        assert_eq!(tpoint.at_geometries(&[square]), Some(at));
     }
 }
