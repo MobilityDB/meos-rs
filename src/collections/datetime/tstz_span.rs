@@ -13,7 +13,7 @@ use chrono::{DateTime, TimeDelta, TimeZone, Utc};
 use crate::{
     collections::{base::{Collection, Span, impl_collection}},
     errors::ParseError,
-    utils::{create_interval, from_interval, from_meos_timestamp, from_owned_interval, to_meos_timestamp},
+    utils::{create_interval, from_meos_timestamp, from_owned_interval, to_meos_timestamp},
     BoundingBox,
 };
 
@@ -283,7 +283,7 @@ impl Span for TsTzSpan {
 
 impl TsTzSpan {
     pub fn duration(&self) -> TimeDelta {
-        from_interval(unsafe { meos_call!(meos_sys::tstzspan_duration(self.inner())).read() })
+        from_owned_interval(unsafe { meos_call!(meos_sys::tstzspan_duration(self.inner())) })
     }
 }
 

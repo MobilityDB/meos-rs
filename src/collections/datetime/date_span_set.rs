@@ -11,7 +11,7 @@ use std::ops::{BitAnd, BitOr};
 use crate::collections::base::SpanSet;
 use crate::collections::base::{Collection, Span, impl_collection, impl_iterator};
 use crate::errors::ParseError;
-use crate::utils::{from_interval, to_meos_date};
+use crate::utils::{from_owned_interval, to_meos_date};
 
 use super::date_span::DateSpan;
 
@@ -246,8 +246,8 @@ impl SpanSet for DateSpanSet {
 
 impl DateSpanSet {
     pub fn duration(&self, ignore_gaps: bool) -> TimeDelta {
-        from_interval(unsafe {
-            meos_call!(meos_sys::datespanset_duration(self._inner.as_ptr(), ignore_gaps)).read()
+        from_owned_interval(unsafe {
+            meos_call!(meos_sys::datespanset_duration(self._inner.as_ptr(), ignore_gaps))
         })
     }
 }
