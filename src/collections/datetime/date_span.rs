@@ -13,7 +13,7 @@ use chrono::{NaiveDate, TimeDelta};
 use crate::{
     collections::base::{Collection, Span, impl_collection},
     errors::ParseError,
-    utils::{from_interval, from_meos_date, to_meos_date},
+    utils::{from_meos_date, from_owned_interval, to_meos_date},
 };
 
 pub struct DateSpan {
@@ -270,7 +270,7 @@ impl Span for DateSpan {
 
 impl DateSpan {
     pub fn duration(&self) -> TimeDelta {
-        from_interval(unsafe { meos_call!(meos_sys::datespan_duration(self._inner.as_ptr())).read() })
+        from_owned_interval(unsafe { meos_call!(meos_sys::datespan_duration(self._inner.as_ptr())) })
     }
 }
 
