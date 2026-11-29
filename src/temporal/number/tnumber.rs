@@ -64,42 +64,44 @@ pub trait TNumber: Temporal<TBB = TBox> {
     }
 
     // ------------------------- Operations ------------------------------------
-    /// Adds the value(s) of `other` to the value(s) of `self`.
+    /// Adds the value(s) of `other` to the value(s) of `self`, or `None` if they share no time.
     ///
     /// # Arguments
     /// * `other` - A temporal number to add to the value(s) of `self`.
-    fn add(&self, other: &Self) -> Self {
-        Self::from_inner_as_temporal(unsafe {
+    fn add(&self, other: &Self) -> Option<Self> {
+        factory_or_none::<Self>(unsafe {
             meos_call!(meos_sys::add_tnumber_tnumber(self.inner(), other.inner()))
         })
     }
 
-    /// Substract the value(s) of `other` to the value(s) of `self`.
+    /// Substract the value(s) of `other` to the value(s) of `self`, or `None` if they share no
+    /// time.
     ///
     /// # Arguments
     /// * `other` - A temporal number to substract to the value(s) of `self`.
-    fn substract(&self, other: &Self) -> Self {
-        Self::from_inner_as_temporal(unsafe {
+    fn substract(&self, other: &Self) -> Option<Self> {
+        factory_or_none::<Self>(unsafe {
             meos_call!(meos_sys::sub_tnumber_tnumber(self.inner(), other.inner()))
         })
     }
 
-    /// Multiplicate the value(s) of `other` by the value(s) of `self`.
+    /// Multiplicate the value(s) of `other` by the value(s) of `self`, or `None` if they share no
+    /// time.
     ///
     /// # Arguments
     /// * `other` - A temporal number to multiplicate by the value(s) of `self`.
-    fn multiplicate(&self, other: &Self) -> Self {
-        Self::from_inner_as_temporal(unsafe {
+    fn multiplicate(&self, other: &Self) -> Option<Self> {
+        factory_or_none::<Self>(unsafe {
             meos_call!(meos_sys::mul_tnumber_tnumber(self.inner(), other.inner()))
         })
     }
 
-    /// Divide the value(s) of `other` by the value(s) of `self`.
+    /// Divide the value(s) of `other` by the value(s) of `self`, or `None` if they share no time.
     ///
     /// # Arguments
     /// * `other` - A temporal number to divide by the value(s) of `self`.
-    fn divide(&self, other: &Self) -> Self {
-        Self::from_inner_as_temporal(unsafe {
+    fn divide(&self, other: &Self) -> Option<Self> {
+        factory_or_none::<Self>(unsafe {
             meos_call!(meos_sys::div_tnumber_tnumber(self.inner(), other.inner()))
         })
     }
@@ -116,26 +118,27 @@ pub trait TNumber: Temporal<TBB = TBox> {
     /// Returns the change in value between successive pairs of `self`.
     ///
     /// # Returns
-    /// The change in value between successive pairs of `self`.
-    fn delta_value(&self) -> Self {
-        Self::from_inner_as_temporal(unsafe { meos_call!(meos_sys::tnumber_delta_value(self.inner())) })
+    /// The change in value between successive pairs of `self`, or `None` for an instant.
+    fn delta_value(&self) -> Option<Self> {
+        factory_or_none::<Self>(unsafe { meos_call!(meos_sys::tnumber_delta_value(self.inner())) })
     }
 
-    /// Returns the distance between `self` and `other`.
+    /// Returns the distance between `self` and `other`, or `None` if they share no time.
     ///
     /// # Arguments
     /// * `other` - A temporal number to compute the distance to.
-    fn distance(&self, other: &Self) -> Self {
-        Self::from_inner_as_temporal(unsafe {
+    fn distance(&self, other: &Self) -> Option<Self> {
+        factory_or_none::<Self>(unsafe {
             meos_call!(meos_sys::tdistance_tnumber_tnumber(self.inner(), other.inner()))
         })
     }
 
-    /// Returns the nearest approach distance between `self` and `other`.
+    /// Returns the nearest approach distance between `self` and `other`, or `None` if they share no
+    /// time.
     ///
     /// # Arguments
     /// * `other` - A temporal number to compute the nearest approach distance to.
-    fn nearest_approach_distance(&self, other: &Self) -> Self::Type;
+    fn nearest_approach_distance(&self, other: &Self) -> Option<Self::Type>;
 }
 
 /// Generates the neccessary code to implement the temporal trait for the appropriate type
@@ -160,8 +163,10 @@ macro_rules! impl_temporal_for_tnumber {
 
 
             impl TNumber for $type {
-                fn nearest_approach_distance(&self, other: &Self) -> Self::Type {
-                    unsafe { meos_call!(meos_sys::[<nad_ t $basic_type:lower _ t $basic_type:lower>](self.inner(), other.inner())) }
+                fn nearest_approach_distance(&self, other: &Self) -> Option<Self::Type> {
+                    // MEOS answers the largest value of the type when they share no time
+                    let distance = unsafe { meos_call!(meos_sys::[<nad_ t $basic_type:lower _ t $basic_type:lower>](self.inner(), other.inner())) };
+                    (distance < <$base_type>::MAX).then_some(distance)
                 }
             }
 
@@ -303,8 +308,10 @@ macro_rules! impl_meos_enum {
 
 
         impl TNumber for $type {
-            fn nearest_approach_distance(&self, other: &Self) -> Self::Type {
-                unsafe { meos_call!(meos_sys::[<nad_ t $basic_type:lower _ t $basic_type:lower>](self.inner(), other.inner())) }
+            fn nearest_approach_distance(&self, other: &Self) -> Option<Self::Type> {
+                // MEOS answers the largest value of the type when they share no time
+                let distance = unsafe { meos_call!(meos_sys::[<nad_ t $basic_type:lower _ t $basic_type:lower>](self.inner(), other.inner())) };
+                (distance < <$base_type>::MAX).then_some(distance)
             }
         }
 
