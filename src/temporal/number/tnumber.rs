@@ -7,16 +7,6 @@ use crate::{
 
 pub trait TNumber: Temporal<TBB = TBox> {
     // ------------------------- Accessors -------------------------------------
-    /// Returns the bounding box of `self`.
-    ///
-    /// # Returns
-    /// The bounding box of `self`.
-    ///
-    /// # Safety
-    /// This function uses unsafe code to call the `meos_sys::tbox_tnumber` function.
-    fn bounding_box(&self) -> TBox {
-        unsafe { TBox::from_inner(meos_call!(meos_sys::tnumber_to_tbox(self.inner()))) }
-    }
 
     /// Returns the integral of `self`.
     ///
@@ -200,7 +190,7 @@ macro_rules! impl_temporal_for_tnumber {
                 }
 
                 fn bounding_box(&self) -> Self::TBB {
-                    TNumber::bounding_box(self)
+                    unsafe { TBox::from_inner(meos_call!(meos_sys::tnumber_to_tbox(self.inner()))) }
                 }
 
                 fn values(&self) -> Vec<Self::Type> {
@@ -345,7 +335,7 @@ macro_rules! impl_meos_enum {
             }
 
             fn bounding_box(&self) -> Self::TBB {
-                TNumber::bounding_box(self)
+                unsafe { TBox::from_inner(meos_call!(meos_sys::tnumber_to_tbox(self.inner()))) }
             }
 
             fn values(&self) -> Vec<Self::Type> {

@@ -686,27 +686,27 @@ pub trait TGeoTrait: Temporal {
     /// # MEOS Functions
     ///
     /// * `tcontains_geo_tgeo`
-    fn is_spatially_contained_in_geometry(&self, container: &Geometry) -> TBool {
+    fn temporal_contained_in_geometry(&self, container: &Geometry) -> TBool {
         let geo = Owned::new(Self::geometry_to_gserialized_typed(container));
         factory::<TBool>(unsafe {
             meos_call!(meos_sys::tcontains_geo_tgeo(geo.as_ptr(), self.inner()))
         })
     }
 
-    /// Returns a new temporal boolean indicating whether the temporal point intersects `geometry`.
+    /// Returns a new temporal boolean indicating whether the temporal point is disjoint from `geometry`.
     ///
     /// # Arguments
     ///
-    /// * `geometry` - An object to check for intersection with.
+    /// * `geometry` - An object to check for disjointness from.
     ///
     /// # Returns
     ///
-    /// A new `TBool` indicating whether the temporal point intersects `geometry`.
+    /// A new `TBool` indicating whether the temporal point is disjoint from `geometry`.
     ///
     /// # MEOS Functions
     ///
-    /// * `tintersects_tgeo_geo`
-    fn is_disjoint_to_geometry(&self, geometry: &Geometry) -> TBool {
+    /// * `tdisjoint_tgeo_geo`
+    fn temporal_disjoint_geometry(&self, geometry: &Geometry) -> TBool {
         let geo = Owned::new(Self::geometry_to_gserialized_typed(geometry));
         factory::<TBool>(unsafe {
             meos_call!(meos_sys::tdisjoint_tgeo_geo(self.inner(), geo.as_ptr()))
@@ -728,7 +728,7 @@ pub trait TGeoTrait: Temporal {
     /// # MEOS Functions
     ///
     /// * `tdwithin_tgeo_geo`, `tdwithin_tgeo_tgeo`
-    fn is_within_distance(&self, other: &Self::Enum, distance: f64) -> Option<TBool> {
+    fn temporal_within_distance(&self, other: &Self::Enum, distance: f64) -> Option<TBool> {
         factory_or_none::<TBool>(unsafe {
             meos_call!(meos_sys::tdwithin_tgeo_tgeo(self.inner(), other.inner(), distance, true))
         })
@@ -748,7 +748,7 @@ pub trait TGeoTrait: Temporal {
     /// # MEOS Functions
     ///
     /// * `tdwithin_tgeo_geo`, `tdwithin_tgeo_tgeo`
-    fn within_distance_of_geometry(&self, geometry: &Geometry, distance: f64) -> TBool {
+    fn temporal_within_distance_of_geometry(&self, geometry: &Geometry, distance: f64) -> TBool {
         let geo = Owned::new(Self::geometry_to_gserialized_typed(geometry));
         factory::<TBool>(unsafe {
             meos_call!(meos_sys::tdwithin_tgeo_geo(self.inner(), geo.as_ptr(), distance, true))
@@ -768,7 +768,7 @@ pub trait TGeoTrait: Temporal {
     /// # MEOS Functions
     ///
     /// * `tintersects_tgeo_geo`
-    fn intersects_geometry(&self, geometry: &Geometry) -> TBool {
+    fn temporal_intersects_geometry(&self, geometry: &Geometry) -> TBool {
         let geo = Owned::new(Self::geometry_to_gserialized_typed(geometry));
         factory::<TBool>(unsafe {
             meos_call!(meos_sys::tintersects_tgeo_geo(self.inner(), geo.as_ptr()))
@@ -788,7 +788,7 @@ pub trait TGeoTrait: Temporal {
     /// # MEOS Functions
     ///
     /// * `ttouches_tgeo_geo`
-    fn touches_geometry(&self, geometry: &Geometry) -> TBool {
+    fn temporal_touches_geometry(&self, geometry: &Geometry) -> TBool {
         let geo = Owned::new(Self::geometry_to_gserialized_typed(geometry));
         factory::<TBool>(unsafe {
             meos_call!(meos_sys::ttouches_tgeo_geo(self.inner(), geo.as_ptr()))
@@ -1360,7 +1360,7 @@ pub trait TGeoTrait: Temporal {
     }
 
     /// Returns a `TBool` indicating whether `self` temporally contains `geometry`. MEOS: `tcontains_tgeo_geo`
-    fn contains_geometry(&self, geometry: &Geometry) -> TBool {
+    fn temporal_contains_geometry(&self, geometry: &Geometry) -> TBool {
         let geo = Owned::new(Self::geometry_to_gserialized_typed(geometry));
         factory::<TBool>(unsafe {
             meos_call!(meos_sys::tcontains_tgeo_geo(self.inner(), geo.as_ptr()))
@@ -1369,14 +1369,14 @@ pub trait TGeoTrait: Temporal {
 
     /// Returns a `TBool` indicating whether `self` temporally contains `other`, or `None` if they
     /// share no time. MEOS: `tcontains_tgeo_tgeo`
-    fn contains(&self, other: &Self::Enum) -> Option<TBool> {
+    fn temporal_contains(&self, other: &Self::Enum) -> Option<TBool> {
         factory_or_none::<TBool>(unsafe {
             meos_call!(meos_sys::tcontains_tgeo_tgeo(self.inner(), other.inner()))
         })
     }
 
     /// Returns a `TBool` indicating whether `self` temporally covers `geometry`. MEOS: `tcovers_tgeo_geo`
-    fn covers_geometry(&self, geometry: &Geometry) -> TBool {
+    fn temporal_covers_geometry(&self, geometry: &Geometry) -> TBool {
         let geo = Owned::new(Self::geometry_to_gserialized_typed(geometry));
         factory::<TBool>(unsafe {
             meos_call!(meos_sys::tcovers_tgeo_geo(self.inner(), geo.as_ptr()))
@@ -1385,7 +1385,7 @@ pub trait TGeoTrait: Temporal {
 
     /// Returns a `TBool` indicating whether `self` temporally covers `other`, or `None` if they
     /// share no time. MEOS: `tcovers_tgeo_tgeo`
-    fn covers(&self, other: &Self::Enum) -> Option<TBool> {
+    fn temporal_covers(&self, other: &Self::Enum) -> Option<TBool> {
         factory_or_none::<TBool>(unsafe {
             meos_call!(meos_sys::tcovers_tgeo_tgeo(self.inner(), other.inner()))
         })
@@ -1393,7 +1393,7 @@ pub trait TGeoTrait: Temporal {
 
     /// Returns a `TBool` indicating whether `self` is temporally disjoint from `other`, or `None`
     /// if they share no time. MEOS: `tdisjoint_tgeo_tgeo`
-    fn disjoint(&self, other: &Self::Enum) -> Option<TBool> {
+    fn temporal_disjoint(&self, other: &Self::Enum) -> Option<TBool> {
         factory_or_none::<TBool>(unsafe {
             meos_call!(meos_sys::tdisjoint_tgeo_tgeo(self.inner(), other.inner()))
         })
@@ -1401,7 +1401,7 @@ pub trait TGeoTrait: Temporal {
 
     /// Returns a `TBool` indicating whether `self` temporally touches `other`, or `None` if they
     /// share no time. MEOS: `ttouches_tgeo_tgeo`
-    fn touches(&self, other: &Self::Enum) -> Option<TBool> {
+    fn temporal_touches(&self, other: &Self::Enum) -> Option<TBool> {
         factory_or_none::<TBool>(unsafe {
             meos_call!(meos_sys::ttouches_tgeo_tgeo(self.inner(), other.inner()))
         })
@@ -2119,14 +2119,17 @@ mod tests {
         let at_start: TBool = "{[t@2001-01-01], (f@2001-01-01, f@2001-01-02]}"
             .parse()
             .unwrap();
-        assert_eq!(tpoint.intersects_geometry(&start), at_start);
+        assert_eq!(tpoint.temporal_intersects_geometry(&start), at_start);
         assert!(tpoint.ever_intersects_geometry(&geometry("POINT(1 0)")));
         assert!(!tpoint.always_intersects_geometry(&start));
         let always: TBool = "{[t@2001-01-01, t@2001-01-02]}".parse().unwrap();
-        assert_eq!(tpoint.is_disjoint_to_geometry(&far), always);
+        assert_eq!(tpoint.temporal_disjoint_geometry(&far), always);
         assert!(tpoint.ever_disjoint_geometry(&far));
         let never: TBool = "{[f@2001-01-01, f@2001-01-02]}".parse().unwrap();
-        assert_eq!(tpoint.within_distance_of_geometry(&far, 10.0), never);
+        assert_eq!(
+            tpoint.temporal_within_distance_of_geometry(&far, 10.0),
+            never
+        );
         assert!(!tpoint.ever_within_distance_of_geometry(&far, 10.0));
         assert!(!tpoint.always_within_distance_of_geometry(&far, 10.0));
     }
@@ -2192,11 +2195,11 @@ mod tests {
         assert_eq!(early.nearest_approach_instant(&late), None);
         assert!(early.shortest_line(&late).unwrap().is_none());
         assert_eq!(early.bearing(&late), None);
-        assert_eq!(early.is_within_distance(&late, 1.0), None);
-        assert_eq!(TGeoTrait::contains(&early, &late), None);
-        assert_eq!(early.covers(&late), None);
-        assert_eq!(early.disjoint(&late), None);
-        assert_eq!(early.touches(&late), None);
+        assert_eq!(early.temporal_within_distance(&late, 1.0), None);
+        assert_eq!(early.temporal_contains(&late), None);
+        assert_eq!(early.temporal_covers(&late), None);
+        assert_eq!(early.temporal_disjoint(&late), None);
+        assert_eq!(early.temporal_touches(&late), None);
         assert_eq!(early.ever_intersects(&late), None);
         assert_eq!(early.always_intersects(&late), None);
         assert_eq!(early.ever_within_distance(&late, 1.0), None);
@@ -2236,8 +2239,8 @@ mod tests {
         assert_eq!(east.always_intersects(&west), Some(false));
         assert_eq!(east.ever_within_distance(&west, 0.5), Some(true));
         assert_eq!(east.always_within_distance(&west, 0.5), Some(false));
-        assert!(east.is_within_distance(&west, 0.5).is_some());
-        assert!(east.disjoint(&west).is_some());
+        assert!(east.temporal_within_distance(&west, 0.5).is_some());
+        assert!(east.temporal_disjoint(&west).is_some());
     }
 
     #[test]
@@ -2253,7 +2256,7 @@ mod tests {
         let at_noon: TBool = "{[f@2001-01-01, t@2001-01-02], (f@2001-01-02, f@2001-01-03]}"
             .parse()
             .unwrap();
-        let intersects = path.intersects_geometry(&middle);
+        let intersects = path.temporal_intersects_geometry(&middle);
         assert!(
             matches!(intersects, TBool::SequenceSet(_)),
             "{intersects:?}"

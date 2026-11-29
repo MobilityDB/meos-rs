@@ -641,90 +641,69 @@ pub trait Temporal: Collection + Hash {
 
     // ------------------------- Topological Operations ------------------------
 
-    /// Returns a `TBool` representing whether the bounding box of `self` is adjacent to the bounding box of `other` accross time.
+    /// Returns whether the time span of `self` is adjacent to the time span of `other`.
     ///
     /// ## Arguments
-    /// * `other` - A time or temporal object to compare.
+    /// * `other` - A temporal object to compare.
     ///
     /// See also:
-    ///     `Collection.is_adjacent`
+    ///     `Collection.is_adjacent`, which compares the bounding boxes
     #[doc(alias = "adjacent_temporal_temporal")]
-    fn is_adjacent(&self, other: Self::Enum) -> bool {
-        unsafe { meos_call!(meos_sys::adjacent_temporal_temporal(self.inner(), other.inner())) }
-    }
-
-    /// Returns a `TBool` representing whether the bounding timespan of `self` is temporally adjacent to the bounding timespan of `other` accross time.
-    ///
-    /// ## Arguments
-    /// * `other` - A time or temporal object to compare.
-    ///
-    /// See also:
-    ///     `Collection.is_adjacent`
     fn is_temporally_adjacent(&self, other: Self) -> bool {
-        self.timespan().is_adjacent(&other.timespan())
+        unsafe {
+            meos_call!(meos_sys::adjacent_temporal_temporal(
+                self.inner(),
+                other.inner()
+            ))
+        }
     }
 
-    /// Returns a `TBool` representing whether the bounding-box of `self` is contained in the bounding-box of `container` accross time.
+    /// Returns whether the time span of `self` is contained in the time span of `other`.
     ///
     /// ## Arguments
-    /// * `container` - A time or temporal object to compare.
+    /// * `other` - A temporal object to compare.
     ///
     /// See also:
-    ///     `Collection.is_contained_in`
+    ///     `Collection.is_contained_in`, which compares the bounding boxes
     #[doc(alias = "contained_temporal_temporal")]
-    fn is_contained_in(&self, other: Self::Enum) -> bool {
-        unsafe { meos_call!(meos_sys::contained_temporal_temporal(self.inner(), other.inner())) }
-    }
-
-    /// Returns a `TBool` representing whether the bounding timespan of `self` is contained in the bounding timespan of `container` accross time.
-    ///
-    /// ## Arguments
-    /// * `container` - A time or temporal object to compare.
-    ///
-    /// See also:
-    ///     `Collection.is_contained_in`
     fn is_temporally_contained_in(&self, other: Self) -> bool {
-        self.timespan().is_contained_in(&other.timespan())
+        unsafe {
+            meos_call!(meos_sys::contained_temporal_temporal(
+                self.inner(),
+                other.inner()
+            ))
+        }
     }
 
-    /// Returns a `TBool` representing whether the bounding timespan of `self` contains the bounding timespan of `other` accross time.
+    /// Returns whether the time span of `self` contains the time span of `other`.
     ///
     /// ## Arguments
-    /// * `other` - A time or temporal object to compare.
+    /// * `other` - A temporal object to compare.
     #[doc(alias = "contains_temporal_temporal")]
-    fn contains(&self, other: Self::Enum) -> bool {
-        unsafe { meos_call!(meos_sys::contains_temporal_temporal(self.inner(), other.inner())) }
-    }
-
-    /// Returns a `TBool` representing whether the bounding timespan of `self` temporally contains the bounding timespan of `other` accross time.
-    ///
-    /// ## Arguments
-    /// * `other` - A time or temporal object to compare.
     fn temporally_contains(&self, other: Self) -> bool {
-        other.timespan().is_contained_in(&self.timespan())
+        unsafe {
+            meos_call!(meos_sys::contains_temporal_temporal(
+                self.inner(),
+                other.inner()
+            ))
+        }
     }
 
-    /// Returns a `TBool` representing whether the bounding timespan of `self` overlaps with the bounding timespan of `other` accross time.
+    /// Returns whether the time span of `self` overlaps the time span of `other`.
     ///
     /// ## Arguments
-    /// * `other` - A time or temporal object to compare.
+    /// * `other` - A temporal object to compare.
     ///
     /// See also:
-    ///     `Collection.overlaps`
+    ///     `Collection.overlaps`, which compares the bounding boxes
     #[doc(alias = "overlaps_temporal_temporal")]
-    fn overlaps(&self, other: Self) -> bool {
-        unsafe { meos_call!(meos_sys::overlaps_temporal_temporal(self.inner(), other.inner())) }
-    }
-
-    /// Returns a `TBool` representing whether the bounding timespan of `self` temporally overlaps with the bounding timespan of `other` accross time.
-    ///
-    /// ## Arguments
-    /// * `other` - A time or temporal object to compare.
-    ///
-    /// See also:
-    ///     `TsTzSpan.overlaps`
     fn temporally_overlaps(&self, other: Self) -> bool {
-        self.timespan().overlaps(&other.timespan())
+        unsafe {
+            meos_call!(meos_sys::overlaps_temporal_temporal(
+                self.inner(),
+                other.inner()
+            ))
+        }
     }
 
     // ------------------------- Position Operations ---------------------------
