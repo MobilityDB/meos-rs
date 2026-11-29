@@ -22,8 +22,8 @@ use geos::Geometry;
 use std::{hash::Hash, mem, ptr, str::FromStr};
 
 use super::tgeo::{
-    create_geogset, create_geomset, geometry_to_gserialized, geometry_to_gserialized_geog,
-    impl_tgeo_type, impl_tpoint_traits, take_geometry, TGeoTrait,
+    create_geogset, create_geomset, impl_tgeo_type, impl_tpoint_traits, take_geometry,
+    to_gserialized, TGeoTrait,
 };
 use super::tgeompoint::TGeomPoint;
 

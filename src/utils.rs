@@ -91,13 +91,6 @@ impl<T> Owned<T> {
     pub(crate) fn as_ptr(&self) -> *mut T {
         self.0.as_ptr()
     }
-
-    /// Gives up ownership without freeing, for a caller that frees the value itself.
-    pub(crate) fn into_raw(self) -> *mut T {
-        let ptr = self.0.as_ptr();
-        std::mem::forget(self);
-        ptr
-    }
 }
 
 impl<T> Drop for Owned<T> {
