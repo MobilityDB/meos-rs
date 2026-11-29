@@ -71,6 +71,57 @@ jobs:
         cargo run --example 02_ais_read --no-default-features --features geos
         cargo run --example 03_ais_assemble --no-default-features --features geos
 
+  memory:
+    name: Memory (valgrind)
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+
+    # The MobilityDB commit the system job builds against: the submodule's on a push or a pull
+    # request, master on the scheduled run.
+    - name: Choose the MobilityDB commit
+      id: mdb
+      run: |
+        if [ "${{ github.event_name }}" = schedule ]; then
+          echo "ref=master" >> "$GITHUB_OUTPUT"
+        else
+          echo "ref=$(git ls-tree HEAD sys/meos-src/source | awk '{print $3}')" >> "$GITHUB_OUTPUT"
+        fi
+
+    - name: Provision MEOS (every family)
+      id: provision
+      uses: MobilityDB/MEOS-API/.github/actions/provision-meos@de3253b3c233dce7a6deda34e0089c2e16c8a536
+      with:
+        mobilitydb-ref: ${{ steps.mdb.outputs.ref }}
+        build-libmeos: "true"
+
+    - name: Install dependencies
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y --fix-missing libgeos-dev valgrind
+
+    - name: Add library to LDPATH
+      run: echo "LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/usr/local/lib" >> $GITHUB_ENV
+
+    - name: Download example data
+      run: |
+        mkdir -p data
+        curl -o data/ais_instants.csv https://raw.githubusercontent.com/MobilityDB/MobilityDB/master/meos/examples/data/ais_instants.csv
+
+    # Cargo runs the test binary and each example through valgrind, which fails the step on a
+    # definite leak or an invalid access. .github/valgrind.supp names what MEOS keeps per thread.
+    - name: Run the unit tests and examples under valgrind
+      env:
+        CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER: >-
+          valgrind --error-exitcode=1 --leak-check=full --errors-for-leak-kinds=definite
+          --suppressions=.github/valgrind.supp
+      run: |
+        cargo test --lib --no-default-features --features geos -- --test-threads=1
+        cargo run --example 01_hello_world --no-default-features --features geos
+        cargo run --example 02_ais_read --no-default-features --features geos
+        cargo run --example 03_ais_assemble --no-default-features --features geos
+
   ffi-drift:
     name: FFI matches bindgen over the headers and the catalog
     runs-on: ubuntu-latest

@@ -157,8 +157,8 @@ This crate links dynamically to your system-installed `meos`, or can build it fr
 
 Only a subset of `meos` has been implemented, feel free to add wrappers for missing features.
 
-All added features needs to be tested and this being a C wrapper, valgrind runs on all examples/tests to check that
-no bugs / memory leaks are lurking.
+All added features needs to be tested and this being a C wrapper, CI runs the unit tests and examples under valgrind
+to check that no bugs / memory leaks are lurking.
 
 ## Acknowledgments
 This wrapper has been deeply influenced by the Rust wrapper of [`geos`](https://github.com/georust/geos)

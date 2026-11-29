@@ -57,6 +57,37 @@ pub(crate) unsafe fn take_meos_string(string: *mut std::ffi::c_char, size: usize
     owned
 }
 
+/// A value MEOS allocated, freed when dropped: the argument the crate builds for a MEOS
+/// call, or a result it reads before letting go of it.
+pub(crate) struct Owned<T>(std::ptr::NonNull<T>);
+
+impl<T> Owned<T> {
+    /// Takes ownership of `ptr`, which MEOS allocated and nothing else frees.
+    ///
+    /// Panics on a null pointer: `meos_call!` has already reported the error that makes MEOS
+    /// return one.
+    pub(crate) fn new(ptr: *mut T) -> Self {
+        Self(std::ptr::NonNull::new(ptr).expect("MEOS returned a null pointer"))
+    }
+
+    pub(crate) fn as_ptr(&self) -> *mut T {
+        self.0.as_ptr()
+    }
+
+    /// Gives up ownership without freeing, for a caller that frees the value itself.
+    pub(crate) fn into_raw(self) -> *mut T {
+        let ptr = self.0.as_ptr();
+        std::mem::forget(self);
+        ptr
+    }
+}
+
+impl<T> Drop for Owned<T> {
+    fn drop(&mut self) {
+        unsafe { libc::free(self.0.as_ptr().cast()) };
+    }
+}
+
 /// Casts an instant through `unix_us_to_timestamptz`, as `GoMEOS`'s `DatetimeToTimestamptz` does.
 pub(crate) fn to_meos_timestamp<Tz: TimeZone>(dt: &DateTime<Tz>) -> i64 {
     unsafe { meos_call!(meos_sys::unix_us_to_timestamptz(dt.timestamp_micros())) }

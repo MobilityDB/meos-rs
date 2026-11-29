@@ -353,6 +353,12 @@ impl Clone for STBox {
     }
 }
 
+impl Drop for STBox {
+    fn drop(&mut self) {
+        unsafe { libc::free(self._inner.as_ptr().cast()) };
+    }
+}
+
 impl std::str::FromStr for STBox {
     type Err = ParseError;
     /// Parses a `STBox` from a string representation.
