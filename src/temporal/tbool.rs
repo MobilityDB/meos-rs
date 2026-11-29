@@ -55,7 +55,6 @@ use crate::{
     MeosEnum,
 };
 
-use super::interpolation::TInterpolation;
 
 macro_rules! impl_debug {
     ($type:ty) => {
@@ -336,14 +335,14 @@ impl TBoolTrait for TBoolSequence {}
 impl FromIterator<TBoolInstant> for TBoolSequence {
     fn from_iter<T: IntoIterator<Item = TBoolInstant>>(iter: T) -> Self {
         let vec: Vec<TBoolInstant> = iter.into_iter().collect();
-        Self::new(&vec, TInterpolation::Discrete)
+        Self::new(&vec, "discrete")
     }
 }
 
 impl<'a> FromIterator<&'a TBoolInstant> for TBoolSequence {
     fn from_iter<T: IntoIterator<Item = &'a TBoolInstant>>(iter: T) -> Self {
         let vec: Vec<&TBoolInstant> = iter.into_iter().collect();
-        Self::new(&vec, TInterpolation::Discrete)
+        Self::new(&vec, "discrete")
     }
 }
 

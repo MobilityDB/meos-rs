@@ -55,7 +55,7 @@ use crate::{
     MeosEnum,
 };
 
-use super::{interpolation::TInterpolation, tbool::TBool};
+use super::tbool::TBool;
 
 /// Reads a text MEOS allocated as a `String`, then frees it, as `take_meos_string` reads a string.
 fn take_text(ctext: *mut meos_sys::text) -> String {
@@ -396,14 +396,14 @@ impl_ttext_traits!(TTextSequence, Sequence);
 impl FromIterator<TTextInstant> for TTextSequence {
     fn from_iter<T: IntoIterator<Item = TTextInstant>>(iter: T) -> Self {
         let vec: Vec<TTextInstant> = iter.into_iter().collect();
-        Self::new(&vec, TInterpolation::Discrete)
+        Self::new(&vec, "discrete")
     }
 }
 
 impl<'a> FromIterator<&'a TTextInstant> for TTextSequence {
     fn from_iter<T: IntoIterator<Item = &'a TTextInstant>>(iter: T) -> Self {
         let vec: Vec<&TTextInstant> = iter.into_iter().collect();
-        Self::new(&vec, TInterpolation::Discrete)
+        Self::new(&vec, "discrete")
     }
 }
 

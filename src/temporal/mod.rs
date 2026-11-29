@@ -24,7 +24,6 @@
  *****************************************************************************/
 
 mod interpolation;
-pub use interpolation::TInterpolation;
 
 mod number;
 pub use number::tfloat::*;
