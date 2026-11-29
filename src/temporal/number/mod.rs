@@ -105,9 +105,9 @@ mod tests {
         let mut values = tfloat.values();
         values.sort_by(f64::total_cmp);
         assert_eq!(values, [1.5, 2.5]);
-        assert_eq!(tint.ever_lt_value(2), Some(true));
-        assert_eq!(tint.always_gt_value(0), Some(true));
-        assert_eq!(tint.ever_eq_value(3), Some(true));
+        assert_eq!(tint.ever_lt_value(&2), Some(true));
+        assert_eq!(tint.always_gt_value(&0), Some(true));
+        assert_eq!(tint.ever_eq_value(&3), Some(true));
         let above_two: TBool = "{f@2001-01-01, t@2001-01-02, f@2001-01-03}"
             .parse()
             .unwrap();
@@ -148,7 +148,7 @@ mod tests {
         let tfloat: TFloat = "1@2001-01-01".parse().unwrap();
         let span = || "[2001-01-01, 2001-01-02]".parse::<TsTzSpan>().unwrap();
         let span_set = || "{[2001-01-01, 2001-01-02]}".parse::<TsTzSpanSet>().unwrap();
-        assert_eq!(tfloat.minus_value(1.0), None);
+        assert_eq!(tfloat.minus_value(&1.0), None);
         assert_eq!(tfloat.minus_values(&[1.0]), None);
         assert_eq!(tfloat.minus_timestamp(day(1)), None);
         assert_eq!(tfloat.minus_timestamp_set(&[day(1)]), None);
@@ -168,9 +168,9 @@ mod tests {
         assert_eq!(tfloat.delete_at_tstz_span(span(), true), None);
         assert_eq!(tfloat.delete_at_tstz_span_set(span_set(), true), None);
         let instant = TFloatInstant::from_value_and_timestamp(1.0, day(1));
-        assert_eq!(instant.minus_value(1.0), None);
+        assert_eq!(instant.minus_value(&1.0), None);
         let tint: TInt = "1@2001-01-01".parse().unwrap();
-        assert_eq!(tint.minus_value(1), None);
+        assert_eq!(tint.minus_value(&1), None);
     }
 
     #[test]

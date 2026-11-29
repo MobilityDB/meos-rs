@@ -187,9 +187,9 @@ macro_rules! impl_ttext_traits {
                     }
                 }
 
-                fn minus_value(&self, value: Self::Type) -> Option<Self::Enum> {
+                fn minus_value(&self, value: &Self::Type) -> Option<Self::Enum> {
                     factory_or_none::<Self::Enum>(unsafe {
-                        meos_call!(meos_sys::ttext_minus_value(self.inner(), to_ctext(&value).as_ptr()))
+                        meos_call!(meos_sys::ttext_minus_value(self.inner(), to_ctext(value).as_ptr()))
                     })
                 }
 
@@ -558,11 +558,11 @@ impl Temporal for TText {
         }
     }
 
-    fn minus_value(&self, value: Self::Type) -> Option<Self::Enum> {
+    fn minus_value(&self, value: &Self::Type) -> Option<Self::Enum> {
         factory_or_none::<Self::Enum>(unsafe {
             meos_call!(meos_sys::ttext_minus_value(
                 self.inner(),
-                to_ctext(&value).as_ptr()
+                to_ctext(value).as_ptr()
             ))
         })
     }
@@ -663,10 +663,10 @@ mod tests {
         meos_initialize_timezone("UTC");
         let ttext: TText = "{\"a\"@2001-01-01, \"b\"@2001-01-02}".parse().unwrap();
         let b = || "b".to_owned();
-        assert_eq!(ttext.ever_eq_value(b()), Some(true));
-        assert_eq!(ttext.always_eq_value(b()), Some(false));
-        assert_eq!(ttext.ever_lt_value(b()), Some(true));
-        assert_eq!(ttext.always_gt_value(b()), Some(false));
+        assert_eq!(ttext.ever_eq_value(&b()), Some(true));
+        assert_eq!(ttext.always_eq_value(&b()), Some(false));
+        assert_eq!(ttext.ever_lt_value(&b()), Some(true));
+        assert_eq!(ttext.always_gt_value(&b()), Some(false));
         assert!(Collection::contains(&ttext, &"a".to_owned()));
         let at_b: TBool = "{f@2001-01-01, t@2001-01-02}".parse().unwrap();
         assert_eq!(ttext.temporal_eq_value(&b()), at_b);
@@ -684,7 +684,7 @@ mod tests {
         let at: TText = "{\"a\"@2001-01-01, \"a\"@2001-01-03}".parse().unwrap();
         let minus: TText = "{\"b\"@2001-01-02}".parse().unwrap();
         assert_eq!(ttext.at_value(&a()), Some(at.clone()));
-        assert_eq!(ttext.minus_value(a()), Some(minus.clone()));
+        assert_eq!(ttext.minus_value(&a()), Some(minus.clone()));
         assert_eq!(ttext.at_values(&[a()]), Some(at));
         assert_eq!(ttext.minus_values(&[a()]), Some(minus));
     }
@@ -694,10 +694,10 @@ mod tests {
         meos_initialize();
         meos_initialize_timezone("UTC");
         let ttext: TText = "\"a\"@2001-01-01".parse().unwrap();
-        assert_eq!(ttext.minus_value("a".to_owned()), None);
+        assert_eq!(ttext.minus_value(&"a".to_owned()), None);
         assert_eq!(ttext.minus_values(&["a".to_owned()]), None);
         let instant = TTextInstant::from_value_and_timestamp("a".to_owned(), day(1));
-        assert_eq!(instant.minus_value("a".to_owned()), None);
+        assert_eq!(instant.minus_value(&"a".to_owned()), None);
     }
 
     #[test]

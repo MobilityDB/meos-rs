@@ -136,9 +136,9 @@ macro_rules! impl_tbool_traits {
                     }
                 }
 
-                fn minus_value(&self, value: Self::Type) -> Option<Self::Enum> {
+                fn minus_value(&self, value: &Self::Type) -> Option<Self::Enum> {
                     factory_or_none::<Self::Enum>(unsafe {
-                        meos_call!(meos_sys::tbool_minus_value(self.inner(), value))
+                        meos_call!(meos_sys::tbool_minus_value(self.inner(), *value))
                     })
                 }
                 fn minus_values(&self, values: &[<Self as Collection>::Type]) -> Option<Self::Enum> {
@@ -146,8 +146,8 @@ macro_rules! impl_tbool_traits {
                     // `values`, or to none when it holds both
                     match (values.contains(&true), values.contains(&false)) {
                         (true, true) => None,
-                        (true, false) => self.minus_value(true),
-                        (false, true) => self.minus_value(false),
+                        (true, false) => self.minus_value(&true),
+                        (false, true) => self.minus_value(&false),
                         (false, false) => Some(factory::<Self::Enum>(unsafe { meos_call!(meos_sys::temporal_copy(self.inner())) })),
                     }
                 }
@@ -508,9 +508,9 @@ impl Temporal for TBool {
         }
     }
 
-    fn minus_value(&self, value: Self::Type) -> Option<Self::Enum> {
+    fn minus_value(&self, value: &Self::Type) -> Option<Self::Enum> {
         factory_or_none::<Self::Enum>(unsafe {
-            meos_call!(meos_sys::tbool_minus_value(self.inner(), value))
+            meos_call!(meos_sys::tbool_minus_value(self.inner(), *value))
         })
     }
     fn minus_values(&self, values: &[Self::Type]) -> Option<Self::Enum> {
@@ -518,8 +518,8 @@ impl Temporal for TBool {
         // or to none when it holds both
         match (values.contains(&true), values.contains(&false)) {
             (true, true) => None,
-            (true, false) => self.minus_value(true),
-            (false, true) => self.minus_value(false),
+            (true, false) => self.minus_value(&true),
+            (false, true) => self.minus_value(&false),
             (false, false) => Some(self.clone()),
         }
     }
@@ -623,8 +623,8 @@ mod tests {
         let mut values = tbool.values();
         values.sort_unstable();
         assert_eq!(values, [false, true]);
-        assert_eq!(tbool.ever_eq_value(false), Some(true));
-        assert_eq!(tbool.always_eq_value(true), Some(false));
+        assert_eq!(tbool.ever_eq_value(&false), Some(true));
+        assert_eq!(tbool.always_eq_value(&true), Some(false));
     }
 
     #[test]
@@ -660,11 +660,11 @@ mod tests {
         meos_initialize();
         meos_initialize_timezone("UTC");
         let tbool: TBool = "t@2001-01-01".parse().unwrap();
-        assert_eq!(tbool.minus_value(true), None);
+        assert_eq!(tbool.minus_value(&true), None);
         let TBool::Instant(instant) = tbool else {
             unreachable!("the text is an instant")
         };
-        assert_eq!(instant.minus_value(true), None);
+        assert_eq!(instant.minus_value(&true), None);
     }
 
     #[test]
@@ -691,7 +691,7 @@ mod tests {
         assert_eq!(tbool.at_values(&[true]), tbool.at_value(&true));
         assert_eq!(tbool.at_values(&[false, true]), Some(tbool.clone()));
         assert_eq!(tbool.at_values(&[]), None);
-        assert_eq!(tbool.minus_values(&[true]), tbool.minus_value(true));
+        assert_eq!(tbool.minus_values(&[true]), tbool.minus_value(&true));
         assert_eq!(tbool.minus_values(&[true, false]), None);
         assert_eq!(tbool.minus_values(&[]), Some(tbool.clone()));
         let TBool::Sequence(sequence) = tbool.clone() else {

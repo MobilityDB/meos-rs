@@ -128,7 +128,10 @@ pub trait TNumber: Temporal<TBB = TBox> {
     ///
     /// # Arguments
     /// * `other` - A temporal number to compute the nearest approach distance to.
-    fn nearest_approach_distance(&self, other: &Self) -> Option<Self::Type>;
+    fn nearest_approach_distance(
+        &self,
+        other: &impl Temporal<Enum = Self::Enum>,
+    ) -> Option<Self::Type>;
 }
 
 /// Generates the neccessary code to implement the temporal trait for the appropriate type
@@ -153,7 +156,7 @@ macro_rules! impl_temporal_for_tnumber {
 
 
             impl TNumber for $type {
-                fn nearest_approach_distance(&self, other: &Self) -> Option<Self::Type> {
+                fn nearest_approach_distance(&self, other: &impl Temporal<Enum = Self::Enum>) -> Option<Self::Type> {
                     // MEOS answers the largest value of the type when they share no time
                     let distance = unsafe { meos_call!(meos_sys::[<nad_ t $basic_type:lower _ t $basic_type:lower>](self.inner(), other.inner())) };
                     (distance < <$base_type>::MAX).then_some(distance)
@@ -251,9 +254,9 @@ macro_rules! impl_temporal_for_tnumber {
                     }
                 }
 
-                fn minus_value(&self, value: Self::Type) -> Option<Self::Enum> {
+                fn minus_value(&self, value: &Self::Type) -> Option<Self::Enum> {
                     factory_or_none::<Self::Enum>(unsafe {
-                        meos_call!(meos_sys::[<t $basic_type:lower _minus_value>](self.inner(), value))
+                        meos_call!(meos_sys::[<t $basic_type:lower _minus_value>](self.inner(), *value))
                     })
                 }
 
@@ -297,7 +300,7 @@ macro_rules! impl_meos_enum {
 
 
         impl TNumber for $type {
-            fn nearest_approach_distance(&self, other: &Self) -> Option<Self::Type> {
+            fn nearest_approach_distance(&self, other: &impl Temporal<Enum = Self::Enum>) -> Option<Self::Type> {
                 // MEOS answers the largest value of the type when they share no time
                 let distance = unsafe { meos_call!(meos_sys::[<nad_ t $basic_type:lower _ t $basic_type:lower>](self.inner(), other.inner())) };
                 (distance < <$base_type>::MAX).then_some(distance)
@@ -396,9 +399,9 @@ macro_rules! impl_meos_enum {
                 }
             }
 
-            fn minus_value(&self, value: Self::Type) -> Option<Self::Enum> {
+            fn minus_value(&self, value: &Self::Type) -> Option<Self::Enum> {
                 factory_or_none::<Self::Enum>(unsafe {
-                    meos_call!(meos_sys::[<t $basic_type:lower _minus_value>](self.inner(), value))
+                    meos_call!(meos_sys::[<t $basic_type:lower _minus_value>](self.inner(), *value))
                 })
             }
 

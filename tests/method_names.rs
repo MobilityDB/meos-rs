@@ -10,7 +10,7 @@ fn the_box_operations_of_a_temporal_number_resolve_with_every_trait_in_scope() {
     let b: TFloat = "[5@2001-01-01, 6@2001-01-02]".parse().unwrap();
     // Their bounding boxes don't overlap, since their values don't; their time spans do.
     assert!(!a.overlaps(&b));
-    assert!(a.temporally_overlaps(b.clone()));
+    assert!(a.temporally_overlaps(&b));
     assert!(!a.is_adjacent(&b));
     assert!(!a.is_contained_in(&b));
     let expected: TBox = "TBOXFLOAT XT([1, 2],[2001-01-01, 2001-01-02])"
@@ -30,5 +30,5 @@ fn the_relationships_of_a_temporal_point_resolve_with_every_trait_in_scope() {
     let origin = Geometry::new_from_wkt("Point(0 0)").unwrap();
     assert!(p.contains(&origin));
     assert!(p.temporal_contains(&q).is_some());
-    assert!(p.temporally_contains(q));
+    assert!(p.temporally_contains(&q));
 }
