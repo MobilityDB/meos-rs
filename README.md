@@ -123,7 +123,7 @@ let tpoint2: TGeomPoint =
         .parse()
         .unwrap();
 
-let distance = tpoint1.nearest_approach_distance(&tpoint2);
+let distance = tpoint1.nearest_approach_distance(&tpoint2).unwrap();
 println!("{distance}"); // Prints 0.5
 ```
 

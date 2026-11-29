@@ -241,4 +241,48 @@ mod tests {
         let at_two: TInt = "{[2@2001-01-02]}".parse().unwrap();
         assert_eq!(tint.minus_values(&[1]), Some(at_two));
     }
+
+    #[test]
+    fn temporal_numbers_without_a_common_time_combine_into_none() {
+        meos_initialize();
+        meos_initialize_timezone("UTC");
+        let early: TFloat = "[1@2001-01-01, 2@2001-01-02]".parse().unwrap();
+        let late: TFloat = "[1@2001-01-05, 2@2001-01-06]".parse().unwrap();
+        assert_eq!(early.add(&late), None);
+        assert_eq!(early.substract(&late), None);
+        assert_eq!(early.multiplicate(&late), None);
+        assert_eq!(early.divide(&late), None);
+        assert_eq!(early.distance(&late), None);
+        assert_eq!(early.nearest_approach_distance(&late), None);
+        assert_eq!(early.temporal_equal(&late), None);
+        assert_eq!(early.temporal_not_equal(&late), None);
+        assert_eq!(early.temporal_greater_than(&late), None);
+        assert_eq!(early.temporal_greater_or_equal_than(&late), None);
+        assert_eq!(early.temporal_lower_than(&late), None);
+        assert_eq!(early.temporal_lower_or_equal_than(&late), None);
+        let early: TInt = "[1@2001-01-01, 2@2001-01-02]".parse().unwrap();
+        let late: TInt = "[1@2001-01-05, 2@2001-01-06]".parse().unwrap();
+        assert_eq!(early.nearest_approach_distance(&late), None);
+    }
+
+    #[test]
+    fn temporal_numbers_combine_over_their_common_time() {
+        meos_initialize();
+        meos_initialize_timezone("UTC");
+        let rising: TFloat = "[1@2001-01-01, 3@2001-01-03]".parse().unwrap();
+        let falling: TFloat = "[3@2001-01-02, 1@2001-01-04]".parse().unwrap();
+        let sum: TFloat = "[5@2001-01-02, 5@2001-01-03]".parse().unwrap();
+        assert_eq!(rising.add(&falling), Some(sum));
+        let distance: TFloat = "[1@2001-01-02, 0@2001-01-02 12:00, 1@2001-01-03]"
+            .parse()
+            .unwrap();
+        assert_eq!(rising.distance(&falling), Some(distance));
+        assert_eq!(rising.nearest_approach_distance(&falling), Some(0.0));
+        let lower: TBool = "[t@2001-01-02, f@2001-01-02 12:00, f@2001-01-03]"
+            .parse()
+            .unwrap();
+        assert_eq!(rising.temporal_lower_than(&falling), Some(lower));
+        let tint: TInt = "[1@2001-01-01, 1@2001-01-02]".parse().unwrap();
+        assert_eq!(tint.nearest_approach_distance(&tint), Some(0));
+    }
 }

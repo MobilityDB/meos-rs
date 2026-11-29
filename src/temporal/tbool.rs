@@ -150,11 +150,12 @@ macro_rules! impl_tbool_traits {
                     })
                 }
             }
+            /// Panics if `self` and `rhs` share no time, for which `temporal_and` returns `None`.
             impl BitAnd for $type {
                 type Output = Self;
 
                 fn bitand(self, rhs: Self) -> Self::Output {
-                    self.temporal_and(&rhs)
+                    self.temporal_and(&rhs).expect("the temporal booleans share no time")
                 }
             }
 
@@ -166,11 +167,12 @@ macro_rules! impl_tbool_traits {
                 }
             }
 
+            /// Panics if `self` and `rhs` share no time, for which `temporal_or` returns `None`.
             impl BitOr for $type {
                 type Output = Self;
 
                 fn bitor(self, rhs: Self) -> Self::Output {
-                    self.temporal_or(&rhs)
+                    self.temporal_or(&rhs).expect("the temporal booleans share no time")
                 }
             }
 
@@ -226,13 +228,13 @@ pub trait TBoolTrait:
     + BitOr
     + BitOr<bool>
 {
-    fn temporal_or(&self, other: &Self) -> Self {
-        Self::from_inner_as_temporal(unsafe {
+    fn temporal_or(&self, other: &Self) -> Option<Self> {
+        factory_or_none::<Self>(unsafe {
             meos_call!(meos_sys::tor_tbool_tbool(self.inner(), other.inner()))
         })
     }
-    fn temporal_and(&self, other: &Self) -> Self {
-        Self::from_inner_as_temporal(unsafe {
+    fn temporal_and(&self, other: &Self) -> Option<Self> {
+        factory_or_none::<Self>(unsafe {
             meos_call!(meos_sys::tand_tbool_tbool(self.inner(), other.inner()))
         })
     }
@@ -505,11 +507,13 @@ impl Temporal for TBool {
         Self::from_inner_as_temporal(unsafe { meos_call!(meos_sys::tne_tbool_bool(self.inner(), *value)) })
     }
 }
+/// Panics if `self` and `rhs` share no time, for which `temporal_and` returns `None`.
 impl BitAnd for TBool {
     type Output = Self;
 
     fn bitand(self, rhs: Self) -> Self::Output {
         self.temporal_and(&rhs)
+            .expect("the temporal booleans share no time")
     }
 }
 
@@ -521,11 +525,13 @@ impl BitAnd<bool> for TBool {
     }
 }
 
+/// Panics if `self` and `rhs` share no time, for which `temporal_or` returns `None`.
 impl BitOr for TBool {
     type Output = Self;
 
     fn bitor(self, rhs: Self) -> Self::Output {
         self.temporal_or(&rhs)
+            .expect("the temporal booleans share no time")
     }
 }
 
@@ -594,6 +600,34 @@ mod tests {
         assert_eq!(values, [false, true]);
         assert_eq!(tbool.ever_equal_than_value(false), Some(true));
         assert_eq!(tbool.always_equal_than_value(true), Some(false));
+    }
+
+    #[test]
+    fn temporal_booleans_combine_over_their_common_time() {
+        meos_initialize();
+        meos_initialize_timezone("UTC");
+        let early: TBool = "[t@2001-01-01, t@2001-01-03]".parse().unwrap();
+        let late: TBool = "[f@2001-01-02, f@2001-01-04]".parse().unwrap();
+        let both: TBool = "[f@2001-01-02, f@2001-01-03]".parse().unwrap();
+        let either: TBool = "[t@2001-01-02, t@2001-01-03]".parse().unwrap();
+        assert_eq!(early.temporal_and(&late), Some(both.clone()));
+        assert_eq!(early.temporal_or(&late), Some(either.clone()));
+        assert_eq!(early.clone() & late.clone(), both);
+        assert_eq!(early | late, either);
+        let earlier: TBool = "[t@2001-01-01, t@2001-01-02]".parse().unwrap();
+        let later: TBool = "[t@2001-01-05, t@2001-01-06]".parse().unwrap();
+        assert_eq!(earlier.temporal_and(&later), None);
+        assert_eq!(earlier.temporal_or(&later), None);
+    }
+
+    #[test]
+    #[should_panic(expected = "the temporal booleans share no time")]
+    fn and_of_temporal_booleans_without_a_common_time_panics() {
+        meos_initialize();
+        meos_initialize_timezone("UTC");
+        let earlier: TBool = "[t@2001-01-01, t@2001-01-02]".parse().unwrap();
+        let later: TBool = "[t@2001-01-05, t@2001-01-06]".parse().unwrap();
+        let _ = earlier & later;
     }
 
     #[test]

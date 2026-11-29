@@ -1026,9 +1026,10 @@ pub trait Temporal: Collection + Hash {
     ///
     /// ## Returns
     ///
-    /// A temporal boolean indicating if `self` is equal to `other`.
-    fn temporal_equal(&self, other: &Self) -> Self::TBoolType {
-        Self::TBoolType::from_inner_as_temporal(unsafe {
+    /// A temporal boolean indicating if `self` is equal to `other`, or `None` if they share no
+    /// time.
+    fn temporal_equal(&self, other: &Self) -> Option<Self::TBoolType> {
+        factory_or_none::<Self::TBoolType>(unsafe {
             meos_call!(meos_sys::teq_temporal_temporal(self.inner(), other.inner()))
         })
     }
@@ -1041,9 +1042,10 @@ pub trait Temporal: Collection + Hash {
     ///
     /// ## Returns
     ///
-    /// A temporal boolean indicating if `self` is not equal to `other`.
-    fn temporal_not_equal(&self, other: &Self) -> Self::TBoolType {
-        Self::TBoolType::from_inner_as_temporal(unsafe {
+    /// A temporal boolean indicating if `self` is not equal to `other`, or `None` if they share no
+    /// time.
+    fn temporal_not_equal(&self, other: &Self) -> Option<Self::TBoolType> {
+        factory_or_none::<Self::TBoolType>(unsafe {
             meos_call!(meos_sys::tne_temporal_temporal(self.inner(), other.inner()))
         })
     }
@@ -1125,9 +1127,10 @@ pub trait OrderedTemporal: Temporal {
     ///
     /// ## Returns
     ///
-    /// A temporal boolean indicating if `self` is greater than `other`.
-    fn temporal_greater_than(&self, other: &Self) -> Self::TBoolType {
-        Self::TBoolType::from_inner_as_temporal(unsafe {
+    /// A temporal boolean indicating if `self` is greater than `other`, or `None` if they share no
+    /// time.
+    fn temporal_greater_than(&self, other: &Self) -> Option<Self::TBoolType> {
+        factory_or_none::<Self::TBoolType>(unsafe {
             meos_call!(meos_sys::tgt_temporal_temporal(self.inner(), other.inner()))
         })
     }
@@ -1140,9 +1143,10 @@ pub trait OrderedTemporal: Temporal {
     ///
     /// ## Returns
     ///
-    /// A temporal boolean indicating if `self` is greater than or equal to `other`.
-    fn temporal_greater_or_equal_than(&self, other: &Self) -> Self::TBoolType {
-        Self::TBoolType::from_inner_as_temporal(unsafe {
+    /// A temporal boolean indicating if `self` is greater than or equal to `other`, or `None` if
+    /// they share no time.
+    fn temporal_greater_or_equal_than(&self, other: &Self) -> Option<Self::TBoolType> {
+        factory_or_none::<Self::TBoolType>(unsafe {
             meos_call!(meos_sys::tge_temporal_temporal(self.inner(), other.inner()))
         })
     }
@@ -1155,9 +1159,10 @@ pub trait OrderedTemporal: Temporal {
     ///
     /// ## Returns
     ///
-    /// A temporal boolean indicating if `self` is less than `other`.
-    fn temporal_lower_than(&self, other: &Self) -> Self::TBoolType {
-        Self::TBoolType::from_inner_as_temporal(unsafe {
+    /// A temporal boolean indicating if `self` is less than `other`, or `None` if they share no
+    /// time.
+    fn temporal_lower_than(&self, other: &Self) -> Option<Self::TBoolType> {
+        factory_or_none::<Self::TBoolType>(unsafe {
             meos_call!(meos_sys::tlt_temporal_temporal(self.inner(), other.inner()))
         })
     }
@@ -1170,9 +1175,10 @@ pub trait OrderedTemporal: Temporal {
     ///
     /// ## Returns
     ///
-    /// A temporal boolean indicating if `self` is less than or equal to `other`.
-    fn temporal_lower_or_equal_than(&self, other: &Self) -> Self::TBoolType {
-        Self::TBoolType::from_inner_as_temporal(unsafe {
+    /// A temporal boolean indicating if `self` is less than or equal to `other`, or `None` if they
+    /// share no time.
+    fn temporal_lower_or_equal_than(&self, other: &Self) -> Option<Self::TBoolType> {
+        factory_or_none::<Self::TBoolType>(unsafe {
             meos_call!(meos_sys::tle_temporal_temporal(self.inner(), other.inner()))
         })
     }

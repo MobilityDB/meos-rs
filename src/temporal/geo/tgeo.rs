@@ -3,7 +3,7 @@ use crate::temporal::tinstant::TInstant;
 use crate::temporal::JSONCVariant;
 use crate::{
     boxes::STBox,
-    factory,
+    factory, factory_or_none,
     temporal::{number::tfloat::TFloat, temporal::Temporal},
     MeosEnum,
 };
@@ -306,13 +306,16 @@ pub trait TGeoTrait: Temporal {
     ///
     /// ## Returns
     ///
-    /// A `TFloat` indicating the temporal bearing between the temporal point and `other`.
+    /// A `TFloat` indicating the temporal bearing between the temporal point and `other`, or `None`
+    /// if they share no time.
     ///
     /// ## MEOS Functions
     ///
     /// `bearing_tpoint_point`, `bearing_tpoint_tpoint`
-    fn bearing(&self, other: &Self::Enum) -> TFloat {
-        factory::<TFloat>(unsafe { meos_call!(meos_sys::bearing_tpoint_tpoint(self.inner(), other.inner())) })
+    fn bearing(&self, other: &Self::Enum) -> Option<TFloat> {
+        factory_or_none::<TFloat>(unsafe {
+            meos_call!(meos_sys::bearing_tpoint_tpoint(self.inner(), other.inner()))
+        })
     }
 
     /// Returns the temporal bearing between the temporal point and another point.
@@ -719,13 +722,14 @@ pub trait TGeoTrait: Temporal {
     ///
     /// # Returns
     ///
-    /// A new `TBool` indicating whether the temporal point is within `distance` of `other`.
+    /// A new `TBool` indicating whether the temporal point is within `distance` of `other`, or
+    /// `None` if they share no time.
     ///
     /// # MEOS Functions
     ///
     /// * `tdwithin_tgeo_geo`, `tdwithin_tgeo_tgeo`
-    fn is_within_distance(&self, other: &Self::Enum, distance: f64) -> Self::TBoolType {
-        Self::TBoolType::from_inner_as_temporal(unsafe {
+    fn is_within_distance(&self, other: &Self::Enum, distance: f64) -> Option<Self::TBoolType> {
+        factory_or_none::<Self::TBoolType>(unsafe {
             meos_call!(meos_sys::tdwithin_tgeo_tgeo(self.inner(), other.inner(), distance, true))
         })
     }
@@ -799,13 +803,14 @@ pub trait TGeoTrait: Temporal {
     ///
     /// # Returns
     ///
-    /// A new `TFloat` indicating the temporal distance between the temporal point and `other`.
+    /// A new `TFloat` indicating the temporal distance between the temporal point and `other`, or
+    /// `None` if they share no time.
     ///
     /// # MEOS Functions
     ///
     /// * `distance_tgeo_point`, `distance_tgeo_tgeo`
-    fn distance(&self, other: &Self::Enum) -> TFloat {
-        factory::<TFloat>(unsafe {
+    fn distance(&self, other: &Self::Enum) -> Option<TFloat> {
+        factory_or_none::<TFloat>(unsafe {
             meos_call!(meos_sys::tdistance_tgeo_tgeo(self.inner(), other.inner(), true))
         })
     }
@@ -842,13 +847,17 @@ pub trait TGeoTrait: Temporal {
     ///
     /// # Returns
     ///
-    /// A `f64` indicating the nearest approach distance between the temporal point and `other`.
+    /// A `f64` indicating the nearest approach distance between the temporal point and `other`, or
+    /// `None` if they share no time.
     ///
     /// # MEOS Functions
     ///
     /// * `nad_tgeo_geo`, `nad_tgeo_stbox`, `nad_tgeo_tgeo`
-    fn nearest_approach_distance(&self, other: &Self::Enum) -> f64 {
-        unsafe { meos_call!(meos_sys::nad_tgeo_tgeo(self.inner(), other.inner(), true)) }
+    fn nearest_approach_distance(&self, other: &Self::Enum) -> Option<f64> {
+        // MEOS answers DBL_MAX when they share no time
+        let distance =
+            unsafe { meos_call!(meos_sys::nad_tgeo_tgeo(self.inner(), other.inner(), true)) };
+        (distance < f64::MAX).then_some(distance)
     }
 
     /// Returns the nearest approach distance between the temporal point and `other`.
@@ -877,13 +886,16 @@ pub trait TGeoTrait: Temporal {
     ///
     /// # Returns
     ///
-    /// A new temporal instant indicating the nearest approach instant between the temporal point and `other`.
+    /// A new temporal instant indicating the nearest approach instant between the temporal point
+    /// and `other`, or `None` if they share no time.
     ///
     /// # MEOS Functions
     ///
     /// * `nai_tgeo_geo`, `nai_tgeo_tgeo`
-    fn nearest_approach_instant(&self, other: &Self::Enum) -> Self::TI {
-        Self::TI::from_inner(unsafe { meos_call!(meos_sys::nai_tgeo_tgeo(self.inner(), other.inner(), true)) })
+    fn nearest_approach_instant(&self, other: &Self::Enum) -> Option<Self::TI> {
+        let instant =
+            unsafe { meos_call!(meos_sys::nai_tgeo_tgeo(self.inner(), other.inner(), true)) };
+        factory_or_none::<Self::TI>(instant.cast())
     }
 
     /// Returns the nearest approach instant between the temporal point and `other`.
@@ -912,14 +924,18 @@ pub trait TGeoTrait: Temporal {
     ///
     /// # Returns
     ///
-    /// A new `BaseGeometry` indicating the shortest line between the temporal point and `other`.
+    /// A new `BaseGeometry` indicating the shortest line between the temporal point and `other`, or
+    /// `None` if they share no time.
     ///
     /// # MEOS Functions
     ///
     /// * `shortestline_tgeo_geo`, `shortestline_tgeo_tgeo`
-    fn shortest_line(&self, other: &Self::Enum) -> Result<Geometry, geos::Error> {
+    fn shortest_line(&self, other: &Self::Enum) -> Result<Option<Geometry>, geos::Error> {
         let gs = unsafe { meos_call!(meos_sys::shortestline_tgeo_tgeo(self.inner(), other.inner(), true)) };
-        take_geometry(gs)
+        if gs.is_null() {
+            return Ok(None);
+        }
+        take_geometry(gs).map(Some)
     }
 
     /// Returns the shortest line between the temporal point and `other`.
@@ -1051,9 +1067,16 @@ pub trait TGeoTrait: Temporal {
         unsafe { meos_call!(meos_sys::econtains_tgeo_geo(self.inner(), geo.as_ptr())) == 1 }
     }
 
-    /// Returns true if `self` ever contains `other`. MEOS: `econtains_tgeo_tgeo`
-    fn ever_contains(&self, other: &Self::Enum) -> bool {
-        unsafe { meos_call!(meos_sys::econtains_tgeo_tgeo(self.inner(), other.inner())) == 1 }
+    /// Returns whether `self` ever contains `other`, or `None` if they share no time. MEOS:
+    /// `econtains_tgeo_tgeo`
+    fn ever_contains(&self, other: &Self::Enum) -> Option<bool> {
+        let result =
+            unsafe { meos_call!(meos_sys::econtains_tgeo_tgeo(self.inner(), other.inner())) };
+        if result == -1 {
+            None
+        } else {
+            Some(result == 1)
+        }
     }
 
     /// Returns true if `self` ever covers `geometry`. MEOS: `ecovers_tgeo_geo`
@@ -1062,9 +1085,16 @@ pub trait TGeoTrait: Temporal {
         unsafe { meos_call!(meos_sys::ecovers_tgeo_geo(self.inner(), geo.as_ptr())) == 1 }
     }
 
-    /// Returns true if `self` ever covers `other`. MEOS: `ecovers_tgeo_tgeo`
-    fn ever_covers(&self, other: &Self::Enum) -> bool {
-        unsafe { meos_call!(meos_sys::ecovers_tgeo_tgeo(self.inner(), other.inner())) == 1 }
+    /// Returns whether `self` ever covers `other`, or `None` if they share no time. MEOS:
+    /// `ecovers_tgeo_tgeo`
+    fn ever_covers(&self, other: &Self::Enum) -> Option<bool> {
+        let result =
+            unsafe { meos_call!(meos_sys::ecovers_tgeo_tgeo(self.inner(), other.inner())) };
+        if result == -1 {
+            None
+        } else {
+            Some(result == 1)
+        }
     }
 
     /// Returns true if `self` is ever disjoint from `geometry`. MEOS: `edisjoint_tgeo_geo`
@@ -1079,9 +1109,16 @@ pub trait TGeoTrait: Temporal {
         unsafe { meos_call!(meos_sys::eintersects_tgeo_geo(self.inner(), geo.as_ptr())) == 1 }
     }
 
-    /// Returns true if `self` ever intersects `other`. MEOS: `eintersects_tgeo_tgeo`
-    fn ever_intersects(&self, other: &Self::Enum) -> bool {
-        unsafe { meos_call!(meos_sys::eintersects_tgeo_tgeo(self.inner(), other.inner())) == 1 }
+    /// Returns whether `self` ever intersects `other`, or `None` if they share no time. MEOS:
+    /// `eintersects_tgeo_tgeo`
+    fn ever_intersects(&self, other: &Self::Enum) -> Option<bool> {
+        let result =
+            unsafe { meos_call!(meos_sys::eintersects_tgeo_tgeo(self.inner(), other.inner())) };
+        if result == -1 {
+            None
+        } else {
+            Some(result == 1)
+        }
     }
 
     /// Returns true if `self` ever touches `geometry`. MEOS: `etouches_tgeo_geo`
@@ -1090,9 +1127,16 @@ pub trait TGeoTrait: Temporal {
         unsafe { meos_call!(meos_sys::etouches_tgeo_geo(self.inner(), geo.as_ptr())) == 1 }
     }
 
-    /// Returns true if `self` ever touches `other`. MEOS: `etouches_tgeo_tgeo`
-    fn ever_touches(&self, other: &Self::Enum) -> bool {
-        unsafe { meos_call!(meos_sys::etouches_tgeo_tgeo(self.inner(), other.inner())) == 1 }
+    /// Returns whether `self` ever touches `other`, or `None` if they share no time. MEOS:
+    /// `etouches_tgeo_tgeo`
+    fn ever_touches(&self, other: &Self::Enum) -> Option<bool> {
+        let result =
+            unsafe { meos_call!(meos_sys::etouches_tgeo_tgeo(self.inner(), other.inner())) };
+        if result == -1 {
+            None
+        } else {
+            Some(result == 1)
+        }
     }
 
     /// Returns true if `self` is ever within `dist` of `geometry`. MEOS: `edwithin_tgeo_geo`
@@ -1101,9 +1145,22 @@ pub trait TGeoTrait: Temporal {
         unsafe { meos_call!(meos_sys::edwithin_tgeo_geo(self.inner(), geo.as_ptr(), dist, true)) == 1 }
     }
 
-    /// Returns true if `self` is ever within `dist` of `other`. MEOS: `edwithin_tgeo_tgeo`
-    fn ever_within_distance(&self, other: &Self::Enum, dist: f64) -> bool {
-        unsafe { meos_call!(meos_sys::edwithin_tgeo_tgeo(self.inner(), other.inner(), dist, true)) == 1 }
+    /// Returns whether `self` is ever within `dist` of `other`, or `None` if they share no time.
+    /// MEOS: `edwithin_tgeo_tgeo`
+    fn ever_within_distance(&self, other: &Self::Enum, dist: f64) -> Option<bool> {
+        let result = unsafe {
+            meos_call!(meos_sys::edwithin_tgeo_tgeo(
+                self.inner(),
+                other.inner(),
+                dist,
+                true
+            ))
+        };
+        if result == -1 {
+            None
+        } else {
+            Some(result == 1)
+        }
     }
 
     /// Returns true if `self` always contains `geometry`. MEOS: `acontains_tgeo_geo`
@@ -1112,9 +1169,16 @@ pub trait TGeoTrait: Temporal {
         unsafe { meos_call!(meos_sys::acontains_tgeo_geo(self.inner(), geo.as_ptr())) == 1 }
     }
 
-    /// Returns true if `self` always contains `other`. MEOS: `acontains_tgeo_tgeo`
-    fn always_contains(&self, other: &Self::Enum) -> bool {
-        unsafe { meos_call!(meos_sys::acontains_tgeo_tgeo(self.inner(), other.inner())) == 1 }
+    /// Returns whether `self` always contains `other`, or `None` if they share no time. MEOS:
+    /// `acontains_tgeo_tgeo`
+    fn always_contains(&self, other: &Self::Enum) -> Option<bool> {
+        let result =
+            unsafe { meos_call!(meos_sys::acontains_tgeo_tgeo(self.inner(), other.inner())) };
+        if result == -1 {
+            None
+        } else {
+            Some(result == 1)
+        }
     }
 
     /// Returns true if `self` always intersects `geometry`. MEOS: `aintersects_tgeo_geo`
@@ -1123,9 +1187,16 @@ pub trait TGeoTrait: Temporal {
         unsafe { meos_call!(meos_sys::aintersects_tgeo_geo(self.inner(), geo.as_ptr())) == 1 }
     }
 
-    /// Returns true if `self` always intersects `other`. MEOS: `aintersects_tgeo_tgeo`
-    fn always_intersects(&self, other: &Self::Enum) -> bool {
-        unsafe { meos_call!(meos_sys::aintersects_tgeo_tgeo(self.inner(), other.inner())) == 1 }
+    /// Returns whether `self` always intersects `other`, or `None` if they share no time. MEOS:
+    /// `aintersects_tgeo_tgeo`
+    fn always_intersects(&self, other: &Self::Enum) -> Option<bool> {
+        let result =
+            unsafe { meos_call!(meos_sys::aintersects_tgeo_tgeo(self.inner(), other.inner())) };
+        if result == -1 {
+            None
+        } else {
+            Some(result == 1)
+        }
     }
 
     /// Returns true if `self` always touches `geometry`. MEOS: `atouches_tgeo_geo`
@@ -1134,9 +1205,16 @@ pub trait TGeoTrait: Temporal {
         unsafe { meos_call!(meos_sys::atouches_tgeo_geo(self.inner(), geo.as_ptr())) == 1 }
     }
 
-    /// Returns true if `self` always touches `other`. MEOS: `atouches_tgeo_tgeo`
-    fn always_touches(&self, other: &Self::Enum) -> bool {
-        unsafe { meos_call!(meos_sys::atouches_tgeo_tgeo(self.inner(), other.inner())) == 1 }
+    /// Returns whether `self` always touches `other`, or `None` if they share no time. MEOS:
+    /// `atouches_tgeo_tgeo`
+    fn always_touches(&self, other: &Self::Enum) -> Option<bool> {
+        let result =
+            unsafe { meos_call!(meos_sys::atouches_tgeo_tgeo(self.inner(), other.inner())) };
+        if result == -1 {
+            None
+        } else {
+            Some(result == 1)
+        }
     }
 
     /// Returns true if `self` is always within `dist` of `geometry`. MEOS: `adwithin_tgeo_geo`
@@ -1145,9 +1223,22 @@ pub trait TGeoTrait: Temporal {
         unsafe { meos_call!(meos_sys::adwithin_tgeo_geo(self.inner(), geo.as_ptr(), dist, true)) == 1 }
     }
 
-    /// Returns true if `self` is always within `dist` of `other`. MEOS: `adwithin_tgeo_tgeo`
-    fn always_within_distance(&self, other: &Self::Enum, dist: f64) -> bool {
-        unsafe { meos_call!(meos_sys::adwithin_tgeo_tgeo(self.inner(), other.inner(), dist, true)) == 1 }
+    /// Returns whether `self` is always within `dist` of `other`, or `None` if they share no time.
+    /// MEOS: `adwithin_tgeo_tgeo`
+    fn always_within_distance(&self, other: &Self::Enum, dist: f64) -> Option<bool> {
+        let result = unsafe {
+            meos_call!(meos_sys::adwithin_tgeo_tgeo(
+                self.inner(),
+                other.inner(),
+                dist,
+                true
+            ))
+        };
+        if result == -1 {
+            None
+        } else {
+            Some(result == 1)
+        }
     }
 
     // ------------------------- Geometry restrictions -------------------------
@@ -1276,9 +1367,10 @@ pub trait TGeoTrait: Temporal {
         })
     }
 
-    /// Returns a `TBool` indicating whether `self` temporally contains `other`. MEOS: `tcontains_tgeo_tgeo`
-    fn contains(&self, other: &Self::Enum) -> Self::TBoolType {
-        Self::TBoolType::from_inner_as_temporal(unsafe {
+    /// Returns a `TBool` indicating whether `self` temporally contains `other`, or `None` if they
+    /// share no time. MEOS: `tcontains_tgeo_tgeo`
+    fn contains(&self, other: &Self::Enum) -> Option<Self::TBoolType> {
+        factory_or_none::<Self::TBoolType>(unsafe {
             meos_call!(meos_sys::tcontains_tgeo_tgeo(self.inner(), other.inner()))
         })
     }
@@ -1291,23 +1383,26 @@ pub trait TGeoTrait: Temporal {
         })
     }
 
-    /// Returns a `TBool` indicating whether `self` temporally covers `other`. MEOS: `tcovers_tgeo_tgeo`
-    fn covers(&self, other: &Self::Enum) -> Self::TBoolType {
-        Self::TBoolType::from_inner_as_temporal(unsafe {
+    /// Returns a `TBool` indicating whether `self` temporally covers `other`, or `None` if they
+    /// share no time. MEOS: `tcovers_tgeo_tgeo`
+    fn covers(&self, other: &Self::Enum) -> Option<Self::TBoolType> {
+        factory_or_none::<Self::TBoolType>(unsafe {
             meos_call!(meos_sys::tcovers_tgeo_tgeo(self.inner(), other.inner()))
         })
     }
 
-    /// Returns a `TBool` indicating whether `self` is temporally disjoint from `other`. MEOS: `tdisjoint_tgeo_tgeo`
-    fn disjoint(&self, other: &Self::Enum) -> Self::TBoolType {
-        Self::TBoolType::from_inner_as_temporal(unsafe {
+    /// Returns a `TBool` indicating whether `self` is temporally disjoint from `other`, or `None`
+    /// if they share no time. MEOS: `tdisjoint_tgeo_tgeo`
+    fn disjoint(&self, other: &Self::Enum) -> Option<Self::TBoolType> {
+        factory_or_none::<Self::TBoolType>(unsafe {
             meos_call!(meos_sys::tdisjoint_tgeo_tgeo(self.inner(), other.inner()))
         })
     }
 
-    /// Returns a `TBool` indicating whether `self` temporally touches `other`. MEOS: `ttouches_tgeo_tgeo`
-    fn touches(&self, other: &Self::Enum) -> Self::TBoolType {
-        Self::TBoolType::from_inner_as_temporal(unsafe {
+    /// Returns a `TBool` indicating whether `self` temporally touches `other`, or `None` if they
+    /// share no time. MEOS: `ttouches_tgeo_tgeo`
+    fn touches(&self, other: &Self::Enum) -> Option<Self::TBoolType> {
+        factory_or_none::<Self::TBoolType>(unsafe {
             meos_call!(meos_sys::ttouches_tgeo_tgeo(self.inner(), other.inner()))
         })
     }
@@ -2086,6 +2181,68 @@ mod tests {
         assert!((minus.start_timestamp() - noon).num_milliseconds().abs() < 1);
         assert_eq!(tpoint.at_geometries(&[square()]), Some(at));
         assert_eq!(tpoint.minus_geometries(&[square()]), Some(minus));
+    }
+
+    #[test]
+    fn temporal_points_without_a_common_time_combine_into_none() {
+        init();
+        let early: TGeomPoint = "[POINT(0 0)@2001-01-01, POINT(1 1)@2001-01-02]"
+            .parse()
+            .unwrap();
+        let late: TGeomPoint = "[POINT(0 0)@2001-01-05, POINT(1 1)@2001-01-06]"
+            .parse()
+            .unwrap();
+        assert_eq!(early.distance(&late), None);
+        assert_eq!(early.nearest_approach_distance(&late), None);
+        assert_eq!(early.nearest_approach_instant(&late), None);
+        assert!(early.shortest_line(&late).unwrap().is_none());
+        assert_eq!(early.bearing(&late), None);
+        assert_eq!(early.is_within_distance(&late, 1.0), None);
+        assert_eq!(TGeoTrait::contains(&early, &late), None);
+        assert_eq!(early.covers(&late), None);
+        assert_eq!(early.disjoint(&late), None);
+        assert_eq!(early.touches(&late), None);
+        assert_eq!(early.ever_intersects(&late), None);
+        assert_eq!(early.always_intersects(&late), None);
+        assert_eq!(early.ever_within_distance(&late, 1.0), None);
+        assert_eq!(early.always_within_distance(&late, 1.0), None);
+        assert_eq!(early.ever_contains(&late), None);
+        assert_eq!(early.ever_covers(&late), None);
+        assert_eq!(early.ever_touches(&late), None);
+        assert_eq!(early.always_contains(&late), None);
+        assert_eq!(early.always_touches(&late), None);
+    }
+
+    #[test]
+    fn temporal_points_combine_over_their_common_time() {
+        init();
+        // Over 2001-01-02 one goes from (1 0) to (2 0) and the other back: they meet at noon
+        let east: TGeomPoint = "[POINT(0 0)@2001-01-01, POINT(2 0)@2001-01-03]"
+            .parse()
+            .unwrap();
+        let west: TGeomPoint = "[POINT(2 0)@2001-01-02, POINT(0 0)@2001-01-04]"
+            .parse()
+            .unwrap();
+        let distance: TFloat = "[1@2001-01-02, 0@2001-01-02 12:00, 1@2001-01-03]"
+            .parse()
+            .unwrap();
+        assert_eq!(east.distance(&west), Some(distance));
+        assert_eq!(east.nearest_approach_distance(&west), Some(0.0));
+        let meeting: TGeomPoint = "POINT(1.5 0)@2001-01-02 12:00".parse().unwrap();
+        let instant = east.nearest_approach_instant(&west).unwrap();
+        assert_eq!(TGeomPoint::from(instant), meeting);
+        let line = east.shortest_line(&west).unwrap().unwrap();
+        assert!(line
+            .equals_exact(&geometry("LINESTRING(1.5 0, 1.5 0)"), 1e-9)
+            .unwrap());
+        let bearing = east.bearing(&west).unwrap();
+        assert!((bearing.start_value() - std::f64::consts::FRAC_PI_2).abs() < 1e-9);
+        assert_eq!(east.ever_intersects(&west), Some(true));
+        assert_eq!(east.always_intersects(&west), Some(false));
+        assert_eq!(east.ever_within_distance(&west, 0.5), Some(true));
+        assert_eq!(east.always_within_distance(&west, 0.5), Some(false));
+        assert!(east.is_within_distance(&west, 0.5).is_some());
+        assert!(east.disjoint(&west).is_some());
     }
 
     #[test]
