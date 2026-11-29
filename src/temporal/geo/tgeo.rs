@@ -1816,7 +1816,7 @@ mod tests {
         TGeogPointInstant, TGeography, TGeomPoint, TGeomPointInstant, TGeometry, TInstant,
         Temporal,
     };
-    use chrono::{TimeZone, Utc};
+    use chrono::{TimeDelta, TimeZone, Utc};
     use geos::{Geom, Geometry};
 
     fn init() {
@@ -2243,6 +2243,24 @@ mod tests {
         assert_eq!(east.always_within_distance(&west, 0.5), Some(false));
         assert!(east.is_within_distance(&west, 0.5).is_some());
         assert!(east.disjoint(&west).is_some());
+    }
+
+    #[test]
+    fn a_temporal_point_that_never_stops_has_no_stops() {
+        init();
+        let moving: TGeomPoint = "[POINT(0 0)@2001-01-01, POINT(10 10)@2001-01-02]"
+            .parse()
+            .unwrap();
+        assert!(moving.stops(1.0, TimeDelta::minutes(10)).is_none());
+        let resting: TGeomPoint = "[POINT(0 0)@2001-01-01, POINT(0 0)@2001-01-02, \
+                                   POINT(10 10)@2001-01-03]"
+            .parse()
+            .unwrap();
+        let stops = resting.stops(1.0, TimeDelta::hours(1)).unwrap();
+        assert_eq!(
+            stops.start_timestamp(),
+            Utc.with_ymd_and_hms(2001, 1, 1, 0, 0, 0).unwrap()
+        );
     }
 
     #[test]

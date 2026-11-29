@@ -337,7 +337,8 @@ pub trait Temporal: Collection + Hash {
         Self::from_inner_as_temporal(modified)
     }
 
-    /// Returns a new `Temporal` downsampled with respect to `duration`.
+    /// Returns a new `Temporal` downsampled with respect to `duration`, or `None` if no sampling
+    /// time falls within it. A sequence set sampled with discrete interpolation is a sequence.
     ///
     /// ## Arguments
     /// * `duration` - `TimeDelta` of the temporal tiles.
@@ -349,9 +350,9 @@ pub trait Temporal: Collection + Hash {
         duration: TimeDelta,
         start: DateTime<Tz>,
         interpolation: TInterpolation,
-    ) -> Self {
+    ) -> Option<Self::Enum> {
         let interval = create_interval(duration);
-        Self::from_inner_as_temporal(unsafe {
+        factory_or_none::<Self::Enum>(unsafe {
             meos_call!(meos_sys::temporal_tsample(
                 self.inner(),
                 ptr::addr_of!(interval),
@@ -885,17 +886,18 @@ pub trait Temporal: Collection + Hash {
     /// * `min_duration` - Minimum duration of a stop.
     ///
     /// ## Returns
-    /// A sequence set of stops.
+    /// A sequence set of stops, or `None` if there are none.
     #[doc(alias = "temporal_stops")]
-    fn stops(&self, max_distance: f64, min_duration: TimeDelta) -> Self::TSS {
+    fn stops(&self, max_distance: f64, min_duration: TimeDelta) -> Option<Self::TSS> {
         let interval = create_interval(min_duration);
-        unsafe {
-            <Self::TSS as TSequenceSet>::from_inner(meos_call!(meos_sys::temporal_stops(
+        let stops = unsafe {
+            meos_call!(meos_sys::temporal_stops(
                 self.inner(),
                 max_distance,
                 ptr::addr_of!(interval),
-            )))
-        }
+            ))
+        };
+        factory_or_none::<Self::TSS>(stops.cast())
     }
 
     /// Returns whether the values of `self` are always equal to `other`.

@@ -83,7 +83,7 @@ mod tests {
 
     use crate::{
         FloatSpan, FloatSpanSet, OrderedTemporal, TBool, TFloat, TFloatInstant, TInstant, TInt,
-        TNumber, Temporal, TsTzSpan, TsTzSpanSet,
+        TInterpolation, TNumber, Temporal, TsTzSpan, TsTzSpanSet,
     };
     use chrono::{TimeDelta, TimeZone, Utc};
 
@@ -284,5 +284,38 @@ mod tests {
         assert_eq!(rising.temporal_lower_than(&falling), Some(lower));
         let tint: TInt = "[1@2001-01-01, 1@2001-01-02]".parse().unwrap();
         assert_eq!(tint.nearest_approach_distance(&tint), Some(0));
+    }
+
+    #[test]
+    fn the_deltas_of_a_temporal_number_instant_are_none() {
+        meos_initialize();
+        meos_initialize_timezone("UTC");
+        let instant: TFloat = "1@2001-01-01".parse().unwrap();
+        assert_eq!(instant.delta_value(), None);
+        let tfloat: TFloat = "[1@2001-01-01, 3@2001-01-02, 2@2001-01-03]"
+            .parse()
+            .unwrap();
+        let deltas: TFloat = "Interp=Step;[2@2001-01-01, -1@2001-01-02, -1@2001-01-03)"
+            .parse()
+            .unwrap();
+        assert_eq!(tfloat.delta_value(), Some(deltas));
+    }
+
+    #[test]
+    fn sampling_a_temporal_number_between_two_sampling_times_gives_none() {
+        meos_initialize();
+        meos_initialize_timezone("UTC");
+        let within_a_day: TFloat = "[1@2001-01-01 10:00, 2@2001-01-01 11:00]".parse().unwrap();
+        let sampled =
+            within_a_day.temporal_sample(TimeDelta::days(1), day(1), TInterpolation::Linear);
+        assert_eq!(sampled, None);
+        let sequence_set: TFloat = "{[1@2001-01-01, 3@2001-01-03]}".parse().unwrap();
+        let sampled =
+            sequence_set.temporal_sample(TimeDelta::days(1), day(1), TInterpolation::Discrete);
+        assert_eq!(
+            format!("{sampled:?}"),
+            "Some(Sequence({1@2001-01-01 00:00:00+00, 2@2001-01-02 00:00:00+00, \
+             3@2001-01-03 00:00:00+00}))"
+        );
     }
 }

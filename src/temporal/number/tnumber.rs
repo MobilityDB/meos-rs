@@ -118,9 +118,9 @@ pub trait TNumber: Temporal<TBB = TBox> {
     /// Returns the change in value between successive pairs of `self`.
     ///
     /// # Returns
-    /// The change in value between successive pairs of `self`.
-    fn delta_value(&self) -> Self {
-        Self::from_inner_as_temporal(unsafe { meos_call!(meos_sys::tnumber_delta_value(self.inner())) })
+    /// The change in value between successive pairs of `self`, or `None` for an instant.
+    fn delta_value(&self) -> Option<Self> {
+        factory_or_none::<Self>(unsafe { meos_call!(meos_sys::tnumber_delta_value(self.inner())) })
     }
 
     /// Returns the distance between `self` and `other`, or `None` if they share no time.
