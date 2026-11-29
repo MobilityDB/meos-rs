@@ -6,6 +6,8 @@ on:
   pull_request:
     branches: [ "main", "stable-1.3" ]
   workflow_dispatch:
+  schedule:
+    - cron: '0 5 * * *'
 
 env:
   CARGO_TERM_COLOR: always
@@ -18,14 +20,26 @@ jobs:
     steps:
     - uses: actions/checkout@v4
 
-    # libmeos and its catalog from MobilityDB master with every family, as MobilityDB's own
-    # CI builds MEOS, through the shared provision-meos action pinned to a MEOS-API commit.
-    # The action installs libmeos and a GDAL built without GEOS under /usr/local.
-    - name: Provision MEOS (master, every family)
+    # A push or a pull request builds against the MobilityDB commit the source submodule pins,
+    # so an upstream API change cannot turn main red; the scheduled run builds against master,
+    # where such a change surfaces.
+    - name: Choose the MobilityDB commit
+      id: mdb
+      run: |
+        if [ "${{ github.event_name }}" = schedule ]; then
+          echo "ref=master" >> "$GITHUB_OUTPUT"
+        else
+          echo "ref=$(git ls-tree HEAD sys/meos-src/source | awk '{print $3}')" >> "$GITHUB_OUTPUT"
+        fi
+
+    # libmeos and its catalog from that commit with every family, as MobilityDB's own CI builds
+    # MEOS, through the shared provision-meos action pinned to a MEOS-API commit. The action
+    # installs libmeos and a GDAL built without GEOS under /usr/local.
+    - name: Provision MEOS (every family)
       id: provision
       uses: MobilityDB/MEOS-API/.github/actions/provision-meos@de3253b3c233dce7a6deda34e0089c2e16c8a536
       with:
-        mobilitydb-ref: master
+        mobilitydb-ref: ${{ steps.mdb.outputs.ref }}
         build-libmeos: "true"
 
     # The geos crate is the object layer's geometry type, so its library stays.
@@ -64,11 +78,23 @@ jobs:
     steps:
     - uses: actions/checkout@v4
 
-    - name: Provision MEOS (master, every family)
+    # A push or a pull request builds against the MobilityDB commit the source submodule pins,
+    # so an upstream API change cannot turn main red; the scheduled run builds against master,
+    # where such a change surfaces.
+    - name: Choose the MobilityDB commit
+      id: mdb
+      run: |
+        if [ "${{ github.event_name }}" = schedule ]; then
+          echo "ref=master" >> "$GITHUB_OUTPUT"
+        else
+          echo "ref=$(git ls-tree HEAD sys/meos-src/source | awk '{print $3}')" >> "$GITHUB_OUTPUT"
+        fi
+
+    - name: Provision MEOS (every family)
       id: provision
       uses: MobilityDB/MEOS-API/.github/actions/provision-meos@de3253b3c233dce7a6deda34e0089c2e16c8a536
       with:
-        mobilitydb-ref: master
+        mobilitydb-ref: ${{ steps.mdb.outputs.ref }}
         build-libmeos: "true"
 
     - name: Install bindgen's libclang
