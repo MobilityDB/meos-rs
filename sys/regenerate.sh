@@ -18,26 +18,30 @@
 # PROVIDE MAINTENANCE, SUPPORT, UPDATES, ENHANCEMENTS, OR MODIFICATIONS.
 
 # regenerate.sh — rewrite sys/prebuilt-bindings/meos.rs with the pinned bindgen over the MEOS
-# headers of one libmeos install, keeping the names of the MEOS-API catalog:
+# headers of one libmeos install:
 #
-#   sys/regenerate.sh <meos-idl.json> <libmeos-prefix>
+#   sys/regenerate.sh <libmeos-prefix> [<meos-idl.json>]
 #
-# allowlist.py writes sys/wrapper.h and sys/allowlist.txt from the catalog; the crate's own
-# `bindgen` feature then runs bindgen over them, as a build against the installed headers does,
-# catalog_docs.py gives each function the doc the catalog states for it, and the result becomes
-# the committed FFI every other build includes.
+# With the MEOS-API catalog, allowlist.py first rewrites sys/wrapper.h and sys/allowlist.txt from
+# it, and catalog_docs.py gives each function the doc the catalog states for it, which MEOS writes
+# in its .c files, where bindgen does not read. Without the catalog, bindgen runs over the committed
+# wrapper.h and allowlist.txt alone, so the build needs only the Rust toolchain, and the functions
+# carry no doc. The crate's own `bindgen` feature runs bindgen, as a build against the installed
+# headers does, and the result becomes the committed FFI every other build includes.
 set -euo pipefail
 
-if [ $# -ne 2 ]; then
-  echo "usage: $0 <meos-idl.json> <libmeos-prefix>" >&2
+if [ $# -lt 1 ] || [ $# -gt 2 ]; then
+  echo "usage: $0 <libmeos-prefix> [<meos-idl.json>]" >&2
   exit 2
 fi
-CATALOG="$1"
-PREFIX="$2"
+PREFIX="$1"
+CATALOG="${2:-}"
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 TARGET="$REPO/target/regenerate"
 
-python3 "$REPO/sys/allowlist.py" "$CATALOG" "$PREFIX/include" "$REPO/sys"
+if [ -n "$CATALOG" ]; then
+  python3 "$REPO/sys/allowlist.py" "$CATALOG" "$PREFIX/include" "$REPO/sys"
+fi
 rm -rf "$TARGET"
 PKG_CONFIG_LIBDIR="$PREFIX/lib/pkgconfig" \
   cargo build --manifest-path "$REPO/sys/Cargo.toml" --features bindgen --target-dir "$TARGET"
@@ -50,5 +54,7 @@ if [ "${#OUT[@]}" -ne 1 ]; then
 fi
 mkdir -p "$REPO/sys/prebuilt-bindings"
 cp "${OUT[0]}" "$REPO/sys/prebuilt-bindings/meos.rs"
-python3 "$REPO/sys/catalog_docs.py" "$CATALOG" "$REPO/sys/prebuilt-bindings/meos.rs"
+if [ -n "$CATALOG" ]; then
+  python3 "$REPO/sys/catalog_docs.py" "$CATALOG" "$REPO/sys/prebuilt-bindings/meos.rs"
+fi
 echo "wrote sys/prebuilt-bindings/meos.rs"

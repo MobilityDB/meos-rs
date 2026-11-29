@@ -77,7 +77,7 @@ jobs:
     # The pinned bindgen over the installed headers, keeping the catalog's names, must write
     # the committed FFI: a MEOS change the FFI has not taken surfaces here.
     - name: Regenerate the FFI with bindgen
-      run: bash sys/regenerate.sh "${{ steps.provision.outputs.catalog-path }}" "${{ steps.provision.outputs.libmeos-prefix }}"
+      run: bash sys/regenerate.sh "${{ steps.provision.outputs.libmeos-prefix }}" "${{ steps.provision.outputs.catalog-path }}"
 
     - name: Assert the committed FFI is bindgen's output
       run: git diff --exit-code sys/prebuilt-bindings/meos.rs sys/wrapper.h sys/allowlist.txt
