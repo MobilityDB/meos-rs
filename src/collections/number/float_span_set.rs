@@ -47,7 +47,7 @@ impl SpanSet for FloatSpanSet {
         }
     }
 
-    fn width(&self, ignore_gaps: bool) -> Self::Type {
+    fn width(&self, ignore_gaps: bool) -> Self::SubsetType {
         unsafe { meos_call!(meos_sys::floatspanset_width(self.inner(), ignore_gaps)) }
     }
 

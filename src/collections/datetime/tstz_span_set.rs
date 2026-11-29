@@ -49,8 +49,10 @@ impl SpanSet for TsTzSpanSet {
         }
     }
 
-    fn width(&self, _ignore_gaps: bool) -> Self::Type {
-        unimplemented!("Not implemented for date")
+    fn width(&self, ignore_gaps: bool) -> Self::SubsetType {
+        crate::utils::from_owned_interval(unsafe {
+            meos_call!(meos_sys::tstzspanset_duration(self.inner(), ignore_gaps))
+        })
     }
 
     /// Return a new `TsTzSpanSet` with the lower and upper bounds shifted by `delta`.

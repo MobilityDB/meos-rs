@@ -11,7 +11,7 @@ use chrono::{DateTime, TimeZone};
 
 use crate::{
     collections::{
-        base::{Collection, Span, SpanSet},
+        base::{impl_collection_of_time_span, Collection, Span, SpanSet},
         datetime::{TsTzSpan, TsTzSpanSet},
     },
     errors::ParseError,
@@ -81,39 +81,11 @@ macro_rules! impl_ttext_traits {
     ($type:ty, $temporal_type:ident) => {
         paste::paste! {
             impl Collection for $type {
-                type Type = String;
+                impl_collection_of_time_span!(String);
 
                 fn contains(&self, content: &Self::Type) -> bool {
                     let result = unsafe { meos_call!(meos_sys::ever_eq_ttext_text(self.inner(), to_ctext(content).as_ptr())) };
                     result == 1
-                }
-
-                fn is_contained_in(&self, _: &Self) -> bool {
-                    unimplemented!("Not implemented for `ttext` types")
-                }
-
-                fn overlaps(&self, _: &Self) -> bool {
-                    unimplemented!("Not implemented for `ttext` types")
-                }
-
-                fn is_left(&self, _: &Self) -> bool {
-                    unimplemented!("Not implemented for `ttext` types")
-                }
-
-                fn is_over_or_left(&self, _: &Self) -> bool {
-                    unimplemented!("Not implemented for `ttext` types")
-                }
-
-                fn is_over_or_right(&self, _: &Self) -> bool {
-                    unimplemented!("Not implemented for `ttext` types")
-                }
-
-                fn is_right(&self, _: &Self) -> bool {
-                    unimplemented!("Not implemented for `ttext` types")
-                }
-
-                fn is_adjacent(&self, _: &Self) -> bool {
-                    unimplemented!("Not implemented for `ttext` types")
                 }
             }
 
@@ -469,7 +441,7 @@ impl TryFrom<TText> for TTextSequenceSet {
 }
 
 impl Collection for TText {
-    type Type = String;
+    impl_collection_of_time_span!(String);
 
     fn contains(&self, content: &Self::Type) -> bool {
         let result = unsafe {
@@ -479,34 +451,6 @@ impl Collection for TText {
             ))
         };
         result == 1
-    }
-
-    fn is_contained_in(&self, _: &Self) -> bool {
-        unimplemented!("Not implemented for `ttext` types")
-    }
-
-    fn overlaps(&self, _: &Self) -> bool {
-        unimplemented!("Not implemented for `ttext` types")
-    }
-
-    fn is_left(&self, _: &Self) -> bool {
-        unimplemented!("Not implemented for `ttext` types")
-    }
-
-    fn is_over_or_left(&self, _: &Self) -> bool {
-        unimplemented!("Not implemented for `ttext` types")
-    }
-
-    fn is_over_or_right(&self, _: &Self) -> bool {
-        unimplemented!("Not implemented for `ttext` types")
-    }
-
-    fn is_right(&self, _: &Self) -> bool {
-        unimplemented!("Not implemented for `ttext` types")
-    }
-
-    fn is_adjacent(&self, _: &Self) -> bool {
-        unimplemented!("Not implemented for `ttext` types")
     }
 }
 
@@ -768,5 +712,27 @@ mod tests {
         let span: TsTzSpan = "[2001-01-01, 2001-01-02]".parse().unwrap();
         let sequence = TTextSequence::from_value_and_tstz_span::<chrono::Utc>("a", &span);
         assert_eq!(sequence.start_value(), "a");
+    }
+
+    #[test]
+    fn temporal_texts_compare_their_time_spans_as_their_bounding_boxes() {
+        meos_initialize();
+        meos_initialize_timezone("UTC");
+        // The time span of `early` ends where the one of `late` starts, without the instant.
+        let early: TText = "[AAA@2001-01-01, AAA@2001-01-02)".parse().unwrap();
+        let late: TText = "[AAA@2001-01-02, BBB@2001-01-03]".parse().unwrap();
+        assert!(!early.overlaps(&late));
+        assert!(early.is_adjacent(&late));
+        assert!(early.is_left(&late));
+        assert!(early.is_over_or_left(&late));
+        assert!(!early.is_right(&late));
+        assert!(!early.is_contained_in(&late));
+        let TText::Sequence(sequence) = early else {
+            unreachable!("the text is a sequence")
+        };
+        let TText::Sequence(other) = late else {
+            unreachable!("the text is a sequence")
+        };
+        assert!(sequence.is_adjacent(&other));
     }
 }

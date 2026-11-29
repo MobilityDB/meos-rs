@@ -97,7 +97,9 @@ pub trait SpanSet: Collection + FromIterator<Self::SpanType> {
         }
     }
 
-    fn width(&self, ignore_gaps: bool) -> Self::Type;
+    /// Returns the width of `self`, the sum of the widths of its spans, or with `ignore_gaps` the
+    /// width of its bounding span: a duration for the time span sets.
+    fn width(&self, ignore_gaps: bool) -> Self::SubsetType;
 
     /// Return a new `SpanSet` with the lower and upper bounds shifted by `delta`.
     fn shift(&self, delta: Self::SubsetType) -> Self;

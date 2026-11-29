@@ -386,6 +386,31 @@ mod error_tests {
 
 #[cfg(test)]
 #[serial_test::serial]
+mod width_tests {
+    use chrono::TimeDelta;
+
+    use crate::{meos_initialize, meos_initialize_timezone, DateSpanSet, SpanSet, TsTzSpanSet};
+
+    #[test]
+    fn the_width_of_a_time_span_set_is_a_duration() {
+        meos_initialize();
+        meos_initialize_timezone("UTC");
+        let spans: TsTzSpanSet = "{[2001-01-01, 2001-01-02], [2001-01-03, 2001-01-04]}"
+            .parse()
+            .unwrap();
+        assert_eq!(spans.width(false), TimeDelta::days(2));
+        assert_eq!(spans.width(true), TimeDelta::days(3));
+        let dates: DateSpanSet = "{[2001-01-01, 2001-01-02], [2001-01-05, 2001-01-06]}"
+            .parse()
+            .unwrap();
+        // A span of dates holds its last day: [2001-01-01, 2001-01-02] lasts 2 days.
+        assert_eq!(dates.width(false), TimeDelta::days(4));
+        assert_eq!(dates.width(true), TimeDelta::days(6));
+    }
+}
+
+#[cfg(test)]
+#[serial_test::serial]
 mod display_tests {
     use crate::{meos_initialize_timezone, FloatSpan, TFloat, TGeomPoint};
 

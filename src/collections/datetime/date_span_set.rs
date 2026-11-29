@@ -47,8 +47,10 @@ impl SpanSet for DateSpanSet {
         }
     }
 
-    fn width(&self, _ignore_gaps: bool) -> Self::Type {
-        unimplemented!("Not implemented for date")
+    fn width(&self, ignore_gaps: bool) -> Self::SubsetType {
+        crate::utils::from_owned_interval(unsafe {
+            meos_call!(meos_sys::datespanset_duration(self.inner(), ignore_gaps))
+        })
     }
 
     /// Return a new `DateSpanSet` with the lower and upper bounds shifted by `delta`.
