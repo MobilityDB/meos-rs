@@ -17,7 +17,7 @@ use crate::{
     WKBVariant,
 };
 
-use super::r#box::Box as MeosBox;
+use super::bounding_box::Box as MeosBox;
 
 pub struct STBox {
     _inner: ptr::NonNull<meos_sys::STBox>,
