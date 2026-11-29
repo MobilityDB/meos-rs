@@ -6,10 +6,7 @@ use crate::{
     temporal::{
         interpolation::TInterpolation,
         tbool::{TBool, TBoolInstant, TBoolSequence, TBoolSequenceSet},
-        temporal::{
-            impl_always_and_ever_value_equality_functions, impl_simple_traits_for_temporal,
-            SimplifiableTemporal, Temporal,
-        },
+        temporal::{impl_simple_traits_for_temporal, SimplifiableTemporal, Temporal},
         tinstant::TInstant,
         tsequence::TSequence,
         tsequence_set::TSequenceSet,
@@ -23,7 +20,7 @@ use std::{ffi::CString, hash::Hash, mem, ptr, str::FromStr};
 
 use super::tgeo::{
     create_geogset, create_geomset, geometry_to_gserialized, geometry_to_gserialized_geog,
-    gserialized_to_geometry, impl_tgeo_type, impl_tpoint_traits, TGeoTrait,
+    impl_ever_always_geo_equalities, impl_tgeo_type, impl_tpoint_traits, take_geometry, TGeoTrait,
 };
 use super::tgeogpoint::TGeogPoint;
 

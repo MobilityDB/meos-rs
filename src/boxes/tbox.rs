@@ -755,6 +755,12 @@ impl Clone for TBox {
     }
 }
 
+impl Drop for TBox {
+    fn drop(&mut self) {
+        unsafe { libc::free(self._inner.as_ptr().cast()) };
+    }
+}
+
 impl std::str::FromStr for TBox {
     type Err = ParseError;
     /// Parses a `TBox` from a string representation.
