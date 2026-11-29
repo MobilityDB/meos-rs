@@ -1,10 +1,5 @@
 use crate::utils::take_meos_string;
-use std::{
-    cmp,
-    ffi::{CStr, CString},
-    fmt::Debug,
-    ptr,
-};
+use std::{cmp, ffi::CString, fmt::Debug, ptr};
 
 use chrono::{DateTime, TimeDelta, TimeZone, Utc};
 #[cfg(feature = "geos")]
@@ -74,20 +69,19 @@ impl MeosBox for STBox {
         unsafe { TsTzSpan::from_inner(meos_call!(meos_sys::stbox_to_tstzspan(self.inner()))) }
     }
 
-    fn as_wkb(&self, variant: WKBVariant) -> &[u8] {
+    fn as_wkb(&self, variant: WKBVariant) -> Vec<u8> {
         unsafe {
             let mut size: usize = 0;
             let ptr = meos_call!(meos_sys::stbox_as_wkb(self.inner(), variant.into(), &raw mut size));
-            std::slice::from_raw_parts(ptr, size)
+            crate::utils::take_meos_bytes(ptr, size)
         }
     }
 
-    fn as_hexwkb(&self, variant: WKBVariant) -> &[u8] {
+    fn as_hexwkb(&self, variant: WKBVariant) -> String {
         unsafe {
             let mut size: usize = 0;
             let hexwkb_ptr = meos_call!(meos_sys::stbox_as_hexwkb(self.inner(), variant.into(), &raw mut size));
-
-            CStr::from_ptr(hexwkb_ptr).to_bytes()
+            take_meos_string(hexwkb_ptr, size).expect("MEOS writes hex WKB as ASCII")
         }
     }
 
@@ -275,7 +269,7 @@ impl STBox {
     #[cfg(feature = "geos")]
     pub fn geos_geometry(&self) -> Option<Geometry> {
         // meos_sys::geo_as_ewkb(meos_sys::stbox_geo(box_))
-        Geometry::new_from_wkb(self.as_wkb(WKBVariant::none())).ok()
+        Geometry::new_from_wkb(&self.as_wkb(WKBVariant::none())).ok()
     }
 
     // ------------------------- Transformation --------------------------------

@@ -1,7 +1,4 @@
-use std::{
-    ffi::{CStr, CString},
-    ptr,
-};
+use std::{ffi::CString, ptr};
 
 use crate::WKBVariant;
 
@@ -45,21 +42,21 @@ pub trait SpanSet: Collection + FromIterator<Self::SpanType> {
 
     fn from_inner(inner: *mut meos_sys::SpanSet) -> Self;
 
-    fn as_wkb(&self, variant: WKBVariant) -> &[u8] {
+    fn as_wkb(&self, variant: WKBVariant) -> Vec<u8> {
         unsafe {
             let mut size = 0;
             let wkb =
                 meos_call!(meos_sys::spanset_as_wkb(self.inner(), variant.into(), ptr::addr_of_mut!(size)));
-            std::slice::from_raw_parts(wkb, size)
+            crate::utils::take_meos_bytes(wkb, size)
         }
     }
 
-    fn as_hexwkb(&self, variant: WKBVariant) -> &[u8] {
+    fn as_hexwkb(&self, variant: WKBVariant) -> String {
         unsafe {
             let mut size = 0;
             let wkb =
                 meos_call!(meos_sys::spanset_as_hexwkb(self.inner(), variant.into(), ptr::addr_of_mut!(size)));
-            CStr::from_ptr(wkb).to_bytes()
+            crate::utils::take_meos_string(wkb, size).expect("MEOS writes hex WKB as ASCII")
         }
     }
 
@@ -85,9 +82,14 @@ pub trait SpanSet: Collection + FromIterator<Self::SpanType> {
     fn spans(&self) -> Vec<Self::SpanType> {
         let mut count = 0;
         let spans = unsafe { meos_call!(meos_sys::spanset_spanarr(self.inner(), &raw mut count)) };
+        if spans.is_null() {
+            return Vec::new();
+        }
+        // The values built below free the spans; `array` frees the array that holds them.
+        let array = crate::utils::Owned::new(spans);
         let size = count as usize;
         unsafe {
-            std::slice::from_raw_parts(spans, size)
+            std::slice::from_raw_parts(array.as_ptr(), size)
                 .iter()
                 .map(|&span| Span::from_inner(span))
                 .collect()

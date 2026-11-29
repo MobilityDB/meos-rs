@@ -11,8 +11,8 @@ pub trait Box: Collection {
     fn from_time<Tz: TimeZone>(time: DateTime<Tz>) -> Self;
     fn from_temporal_span(span: TsTzSpan) -> Self;
     fn tstzspan(&self) -> TsTzSpan;
-    fn as_wkb(&self, variant: WKBVariant) -> &[u8];
-    fn as_hexwkb(&self, variant: WKBVariant) -> &[u8];
+    fn as_wkb(&self, variant: WKBVariant) -> Vec<u8>;
+    fn as_hexwkb(&self, variant: WKBVariant) -> String;
     fn round(&self, max_decimals: i32) -> Self;
     fn expand_time(&self, other: TimeDelta) -> Self;
     fn is_tmin_inclusive(&self) -> Option<bool>;

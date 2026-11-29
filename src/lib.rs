@@ -271,25 +271,24 @@ pub trait MeosEnum: Debug + Sized + Temporal {
     ///
     /// ## Returns
     /// The temporal object as WKB bytes.
-    fn as_wkb(&self, variant: WKBVariant) -> &[u8] {
+    fn as_wkb(&self, variant: WKBVariant) -> Vec<u8> {
         unsafe {
             let mut size: usize = 0;
             let ptr = meos_call!(meos_sys::temporal_as_wkb(self.inner(), variant.into(), &raw mut size));
-            std::slice::from_raw_parts(ptr, size)
+            utils::take_meos_bytes(ptr, size)
         }
     }
 
     /// Returns the temporal object as a hex-encoded WKB string.
     ///
     /// ## Returns
-    /// The temporal object as a hex-encoded WKB bytes.
-    fn as_hexwkb(&self, variant: WKBVariant) -> &[u8] {
+    /// The temporal object as a hex-encoded WKB string.
+    fn as_hexwkb(&self, variant: WKBVariant) -> String {
         unsafe {
             let mut size: usize = 0;
             let hexwkb_ptr =
                 meos_call!(meos_sys::temporal_as_hexwkb(self.inner(), variant.into(), &raw mut size));
-
-            CStr::from_ptr(hexwkb_ptr).to_bytes()
+            utils::take_meos_string(hexwkb_ptr, size).expect("MEOS writes hex WKB as ASCII")
         }
     }
 }
@@ -332,5 +331,58 @@ mod error_tests {
             .unwrap_or_default();
         assert!(!message.is_empty(), "the panic carries the MEOS message");
         assert!(TBox::from_str("TBOXINT X([1, 2))").is_ok());
+    }
+}
+
+#[cfg(test)]
+#[serial_test::serial]
+mod wkb_tests {
+    use crate::{
+        meos_initialize, meos_initialize_timezone, Box as _, FloatSpan, FloatSpanSet, MeosEnum,
+        STBox, Span, SpanSet, TBox, TFloat, WKBVariant,
+    };
+
+    #[test]
+    fn a_value_reads_back_from_its_wkb() {
+        meos_initialize();
+        meos_initialize_timezone("UTC");
+        let span: FloatSpan = "[1, 2]".parse().unwrap();
+        assert_eq!(FloatSpan::from_wkb(&span.as_wkb(WKBVariant::NDR)), span);
+        assert_eq!(
+            FloatSpan::from_hexwkb(span.as_hexwkb(WKBVariant::NDR).as_bytes()),
+            span
+        );
+        let spans: FloatSpanSet = "{[1, 2], [3, 4]}".parse().unwrap();
+        assert_eq!(spans.spans().len(), 2);
+        assert_eq!(
+            FloatSpanSet::from_wkb(&spans.as_wkb(WKBVariant::NDR)),
+            spans
+        );
+        assert_eq!(
+            FloatSpanSet::from_hexwkb(spans.as_hexwkb(WKBVariant::NDR).as_bytes()),
+            spans
+        );
+        let tbox: TBox = "TBOXFLOAT XT([1, 2],[2001-01-01, 2001-01-02])"
+            .parse()
+            .unwrap();
+        assert_eq!(TBox::from_wkb(&tbox.as_wkb(WKBVariant::NDR)), tbox);
+        assert_eq!(
+            TBox::from_hexwkb(tbox.as_hexwkb(WKBVariant::NDR).as_bytes()),
+            tbox
+        );
+        let stbox: STBox = "STBOX XT(((1,1),(2,2)),[2001-01-01, 2001-01-02])"
+            .parse()
+            .unwrap();
+        assert_eq!(STBox::from_wkb(&stbox.as_wkb(WKBVariant::NDR)), stbox);
+        assert_eq!(
+            STBox::from_hexwkb(stbox.as_hexwkb(WKBVariant::NDR).as_bytes()),
+            stbox
+        );
+        let tfloat: TFloat = "[1@2001-01-01, 2@2001-01-02]".parse().unwrap();
+        assert_eq!(TFloat::from_wkb(&tfloat.as_wkb(WKBVariant::NDR)), tfloat);
+        assert_eq!(
+            TFloat::from_hexwkb(tfloat.as_hexwkb(WKBVariant::NDR).as_bytes()),
+            tfloat
+        );
     }
 }

@@ -77,38 +77,6 @@ pub(super) fn create_geogset(values: &[Geometry]) -> Owned<meos_sys::Set> {
     })
 }
 
-/// The ever and always equalities of a temporal geo with a geometry, which each convert the
-/// geometry and free it after the call.
-macro_rules! impl_ever_always_geo_equalities {
-    () => {
-        fn always_equal_than_value(&self, value: Self::Type) -> Option<bool> {
-            let geo = geometry_to_gserialized(&value);
-            let result =
-                unsafe { meos_call!(meos_sys::always_eq_tgeo_geo(self.inner(), geo.as_ptr())) };
-            (result != -1).then_some(result == 1)
-        }
-        fn always_not_equal_than_value(&self, value: Self::Type) -> Option<bool> {
-            let geo = geometry_to_gserialized(&value);
-            let result =
-                unsafe { meos_call!(meos_sys::always_ne_tgeo_geo(self.inner(), geo.as_ptr())) };
-            (result != -1).then_some(result == 1)
-        }
-        fn ever_equal_than_value(&self, value: Self::Type) -> Option<bool> {
-            let geo = geometry_to_gserialized(&value);
-            let result =
-                unsafe { meos_call!(meos_sys::ever_eq_tgeo_geo(self.inner(), geo.as_ptr())) };
-            (result != -1).then_some(result == 1)
-        }
-        fn ever_not_equal_than_value(&self, value: Self::Type) -> Option<bool> {
-            let geo = geometry_to_gserialized(&value);
-            let result =
-                unsafe { meos_call!(meos_sys::ever_ne_tgeo_geo(self.inner(), geo.as_ptr())) };
-            (result != -1).then_some(result == 1)
-        }
-    };
-}
-pub(super) use impl_ever_always_geo_equalities;
-
 pub trait TGeoTrait: Temporal {
     /// The temporal point type of the centroid of `Self`: `TGeomPoint` for the geometry
     /// types and `TGeogPoint` for the geography types.
@@ -1447,7 +1415,7 @@ macro_rules! impl_tpoint_traits {
                 type Enum = [<$enum_prefix>];
                 type TBoolType = [<TBool $temporal_type>];
 
-                impl_ever_always_geo_equalities!();
+                impl_always_and_ever_value_equality_functions!(geo, geometry_to_gserialized);
                 fn from_inner_as_temporal(inner: *mut meos_sys::Temporal) -> Self {
                     Self {
                         #[allow(clippy::cast_ptr_alignment)]
@@ -1672,7 +1640,7 @@ macro_rules! impl_tgeo_type {
                 type TBB = STBox;
                 type Enum = $prefix;
                 type TBoolType = TBool;
-                impl_ever_always_geo_equalities!();
+                impl_always_and_ever_value_equality_functions!(geo, geometry_to_gserialized);
                 fn from_inner_as_temporal(inner: *mut meos_sys::Temporal) -> Self { factory::<Self>(inner) }
                 fn inner(&self) -> *const meos_sys::Temporal {
                     match self {

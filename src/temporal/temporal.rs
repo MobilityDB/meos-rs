@@ -6,7 +6,7 @@ use crate::{
         datetime::{TsTzSpan, TsTzSpanSet},
     },
     factory,
-    utils::{create_interval, from_interval, from_meos_timestamp, to_meos_timestamp},
+    utils::{create_interval, from_interval, from_meos_timestamp, to_meos_timestamp, Owned},
     BoundingBox, MeosEnum,
 };
 use chrono::{DateTime, TimeDelta, TimeZone, Utc};
@@ -179,8 +179,12 @@ pub trait Temporal: Collection + Hash {
         let mut count = 0;
         unsafe {
             let instants = meos_call!(meos_sys::temporal_instants(self.inner(), ptr::addr_of_mut!(count)));
-
-            std::slice::from_raw_parts(instants, count as usize)
+            if instants.is_null() {
+                return Vec::new();
+            }
+            // The values built below free the instants; `array` frees the array that holds them.
+            let array = Owned::new(instants);
+            std::slice::from_raw_parts(array.as_ptr(), count as usize)
                 .iter()
                 .map(|&instant| <Self::TI as TInstant>::from_inner(instant))
                 .collect()
@@ -244,8 +248,12 @@ pub trait Temporal: Collection + Hash {
         let mut count = 0;
         let timestamps =
             unsafe { meos_call!(meos_sys::temporal_timestamps(self.inner(), ptr::addr_of_mut!(count))) };
+        if timestamps.is_null() {
+            return Vec::new();
+        }
+        let array = Owned::new(timestamps);
         unsafe {
-            std::slice::from_raw_parts(timestamps, count as usize)
+            std::slice::from_raw_parts(array.as_ptr(), count as usize)
                 .iter()
                 .map(|&timestamp| from_meos_timestamp(timestamp))
                 .collect()
@@ -261,8 +269,13 @@ pub trait Temporal: Collection + Hash {
         let mut count = 0;
         let segments =
             unsafe { meos_call!(meos_sys::temporal_segments(self.inner(), ptr::addr_of_mut!(count))) };
+        if segments.is_null() {
+            return Vec::new();
+        }
+        // The values built below free the segments; `array` frees the array that holds them.
+        let array = Owned::new(segments);
         unsafe {
-            std::slice::from_raw_parts(segments, count as usize)
+            std::slice::from_raw_parts(array.as_ptr(), count as usize)
                 .iter()
                 .map(|&segment| <Self::TS as TSequence>::from_inner(segment))
                 .collect()
@@ -802,18 +815,26 @@ pub trait Temporal: Collection + Hash {
         let duration = create_interval(duration);
         let start = to_meos_timestamp(&start);
         let mut count = 0;
-        let mut _buckets = Vec::new();
-        unsafe {
-            let temps = meos_call!(meos_sys::temporal_time_split(
+        // MEOS writes the start of each bin through this pointer, to an array it allocates.
+        let mut bins: *mut meos_sys::TimestampTz = ptr::null_mut();
+        let temps = unsafe {
+            meos_call!(meos_sys::temporal_time_split(
                 self.inner(),
                 ptr::addr_of!(duration),
                 start,
                 true,
-                _buckets.as_mut_ptr(),
+                ptr::addr_of_mut!(bins),
                 ptr::addr_of_mut!(count),
-            ));
-
-            std::slice::from_raw_parts(temps, count as usize)
+            ))
+        };
+        unsafe { libc::free(bins.cast()) };
+        if temps.is_null() {
+            return Vec::new();
+        }
+        // The values built below free the fragments; `array` frees the array that holds them.
+        let array = Owned::new(temps);
+        unsafe {
+            std::slice::from_raw_parts(array.as_ptr(), count as usize)
                 .iter()
                 .map(|&t| Temporal::from_inner_as_temporal(t))
                 .collect()
@@ -1524,7 +1545,8 @@ macro_rules! impl_always_and_ever_value_equality_functions {
     ($type:ident, $transform_function:expr) => {
         paste::paste! {
             fn always_equal_than_value(&self, value: Self::Type) -> Option<bool> {
-                let result = unsafe { meos_call!(meos_sys::[<always_eq_t $type _ $type>](self.inner(), $transform_function(&value))) };
+                let arg = ($transform_function)(&value);
+                let result = unsafe { meos_call!(meos_sys::[<always_eq_t $type _ $type>](self.inner(), crate::utils::MeosArg::as_arg(&arg))) };
                 if result != -1 {
                     Some(result == 1)
                 } else {
@@ -1532,7 +1554,8 @@ macro_rules! impl_always_and_ever_value_equality_functions {
                 }
             }
             fn always_not_equal_than_value(&self, value: Self::Type) -> Option<bool> {
-                let result = unsafe { meos_call!(meos_sys::[<always_ne_t $type _ $type>](self.inner(), $transform_function(&value))) };
+                let arg = ($transform_function)(&value);
+                let result = unsafe { meos_call!(meos_sys::[<always_ne_t $type _ $type>](self.inner(), crate::utils::MeosArg::as_arg(&arg))) };
                 if result != -1 {
                     Some(result == 1)
                 } else {
@@ -1540,7 +1563,8 @@ macro_rules! impl_always_and_ever_value_equality_functions {
                 }
             }
             fn ever_equal_than_value(&self, value: Self::Type) -> Option<bool> {
-                let result = unsafe { meos_call!(meos_sys::[<ever_eq_t $type _ $type>](self.inner(), $transform_function(&value))) };
+                let arg = ($transform_function)(&value);
+                let result = unsafe { meos_call!(meos_sys::[<ever_eq_t $type _ $type>](self.inner(), crate::utils::MeosArg::as_arg(&arg))) };
                 if result != -1 {
                     Some(result == 1)
                 } else {
@@ -1548,7 +1572,8 @@ macro_rules! impl_always_and_ever_value_equality_functions {
                 }
             }
             fn ever_not_equal_than_value(&self, value: Self::Type) -> Option<bool> {
-                let result = unsafe { meos_call!(meos_sys::[<ever_ne_t $type _ $type>](self.inner(), $transform_function(&value))) };
+                let arg = ($transform_function)(&value);
+                let result = unsafe { meos_call!(meos_sys::[<ever_ne_t $type _ $type>](self.inner(), crate::utils::MeosArg::as_arg(&arg))) };
                 if result != -1 {
                     Some(result == 1)
                 } else {
@@ -1559,7 +1584,7 @@ macro_rules! impl_always_and_ever_value_equality_functions {
         }
     };
     ($type:ident) => {
-        impl_always_and_ever_value_equality_functions!($type, |&x| x);
+        impl_always_and_ever_value_equality_functions!($type, |x: &Self::Type| *x);
     };
 }
 
@@ -1568,7 +1593,8 @@ macro_rules! impl_ordered_temporal_functions {
     ($type:ident, $transform_function:expr) => {
         paste::paste! {
             fn always_less_than_value(&self, value: Self::Type) -> Option<bool> {
-                let result = unsafe { meos_call!(meos_sys::[<always_lt_t $type _ $type>](self.inner(), $transform_function(&value))) };
+                let arg = ($transform_function)(&value);
+                let result = unsafe { meos_call!(meos_sys::[<always_lt_t $type _ $type>](self.inner(), crate::utils::MeosArg::as_arg(&arg))) };
                 if result != -1 {
                     Some(result == 1)
                 } else {
@@ -1576,7 +1602,8 @@ macro_rules! impl_ordered_temporal_functions {
                 }
             }
             fn always_less_or_equal_than_value(&self, value: Self::Type) -> Option<bool> {
-                let result = unsafe { meos_call!(meos_sys::[<always_le_t $type _ $type>](self.inner(), $transform_function(&value))) };
+                let arg = ($transform_function)(&value);
+                let result = unsafe { meos_call!(meos_sys::[<always_le_t $type _ $type>](self.inner(), crate::utils::MeosArg::as_arg(&arg))) };
                 if result != -1 {
                     Some(result == 1)
                 } else {
@@ -1584,7 +1611,8 @@ macro_rules! impl_ordered_temporal_functions {
                 }
             }
             fn always_greater_or_equal_than_value(&self, value: Self::Type) -> Option<bool> {
-                let result = unsafe { meos_call!(meos_sys::[<always_ge_t $type _ $type>](self.inner(), $transform_function(&value))) };
+                let arg = ($transform_function)(&value);
+                let result = unsafe { meos_call!(meos_sys::[<always_ge_t $type _ $type>](self.inner(), crate::utils::MeosArg::as_arg(&arg))) };
                 if result != -1 {
                     Some(result == 1)
                 } else {
@@ -1592,7 +1620,8 @@ macro_rules! impl_ordered_temporal_functions {
                 }
             }
             fn always_greater_than_value(&self, value: Self::Type) -> Option<bool> {
-                let result = unsafe { meos_call!(meos_sys::[<always_gt_t $type _ $type>](self.inner(), $transform_function(&value))) };
+                let arg = ($transform_function)(&value);
+                let result = unsafe { meos_call!(meos_sys::[<always_gt_t $type _ $type>](self.inner(), crate::utils::MeosArg::as_arg(&arg))) };
                 if result != -1 {
                     Some(result == 1)
                 } else {
@@ -1600,7 +1629,8 @@ macro_rules! impl_ordered_temporal_functions {
                 }
             }
             fn ever_less_than_value(&self, value: Self::Type) -> Option<bool> {
-                let result = unsafe { meos_call!(meos_sys::[<ever_lt_t $type _ $type>](self.inner(), $transform_function(&value))) };
+                let arg = ($transform_function)(&value);
+                let result = unsafe { meos_call!(meos_sys::[<ever_lt_t $type _ $type>](self.inner(), crate::utils::MeosArg::as_arg(&arg))) };
                 if result != -1 {
                     Some(result == 1)
                 } else {
@@ -1608,7 +1638,8 @@ macro_rules! impl_ordered_temporal_functions {
                 }
             }
             fn ever_less_or_equal_than_value(&self, value: Self::Type) -> Option<bool> {
-                let result = unsafe { meos_call!(meos_sys::[<ever_le_t $type _ $type>](self.inner(), $transform_function(&value))) };
+                let arg = ($transform_function)(&value);
+                let result = unsafe { meos_call!(meos_sys::[<ever_le_t $type _ $type>](self.inner(), crate::utils::MeosArg::as_arg(&arg))) };
                 if result != -1 {
                     Some(result == 1)
                 } else {
@@ -1616,7 +1647,8 @@ macro_rules! impl_ordered_temporal_functions {
                 }
             }
             fn ever_greater_or_equal_than_value(&self, value: Self::Type) -> Option<bool> {
-                let result = unsafe { meos_call!(meos_sys::[<ever_ge_t $type _ $type>](self.inner(), $transform_function(&value))) };
+                let arg = ($transform_function)(&value);
+                let result = unsafe { meos_call!(meos_sys::[<ever_ge_t $type _ $type>](self.inner(), crate::utils::MeosArg::as_arg(&arg))) };
                 if result != -1 {
                     Some(result == 1)
                 } else {
@@ -1624,7 +1656,8 @@ macro_rules! impl_ordered_temporal_functions {
                 }
             }
             fn ever_greater_than_value(&self, value: Self::Type) -> Option<bool> {
-                let result = unsafe { meos_call!(meos_sys::[<ever_gt_t $type _ $type>](self.inner(), $transform_function(&value))) };
+                let arg = ($transform_function)(&value);
+                let result = unsafe { meos_call!(meos_sys::[<ever_gt_t $type _ $type>](self.inner(), crate::utils::MeosArg::as_arg(&arg))) };
                 if result != -1 {
                     Some(result == 1)
                 } else {
@@ -1634,28 +1667,28 @@ macro_rules! impl_ordered_temporal_functions {
 
             fn temporal_greater_than_value(&self, other: &Self::Type) -> Self::TBoolType {
                 Self::TBoolType::from_inner_as_temporal(unsafe {
-                    meos_call!(meos_sys::[<tgt_t $type _ $type>](self.inner(), $transform_function(other)))
+                    meos_call!(meos_sys::[<tgt_t $type _ $type>](self.inner(), crate::utils::MeosArg::as_arg(&($transform_function)(other))))
                 })
             }
             fn temporal_greater_or_equal_than_value(&self, other: &Self::Type) -> Self::TBoolType {
                 Self::TBoolType::from_inner_as_temporal(unsafe {
-                    meos_call!(meos_sys::[<tge_t $type _ $type>](self.inner(), $transform_function(other)))
+                    meos_call!(meos_sys::[<tge_t $type _ $type>](self.inner(), crate::utils::MeosArg::as_arg(&($transform_function)(other))))
                 })
             }
             fn temporal_lower_than_value(&self, other: &Self::Type) -> Self::TBoolType {
                 Self::TBoolType::from_inner_as_temporal(unsafe {
-                    meos_call!(meos_sys::[<tlt_t $type _ $type>](self.inner(), $transform_function(other)))
+                    meos_call!(meos_sys::[<tlt_t $type _ $type>](self.inner(), crate::utils::MeosArg::as_arg(&($transform_function)(other))))
                 })
             }
             fn temporal_lower_or_equal_than_value(&self, other: &Self::Type) -> Self::TBoolType {
                 Self::TBoolType::from_inner_as_temporal(unsafe {
-                    meos_call!(meos_sys::[<tle_t $type _ $type>](self.inner(), $transform_function(other)))
+                    meos_call!(meos_sys::[<tle_t $type _ $type>](self.inner(), crate::utils::MeosArg::as_arg(&($transform_function)(other))))
                 })
             }
         }
     };
     ($type:ident) => {
-        impl_ordered_temporal_functions!($type, |&x| x);
+        impl_ordered_temporal_functions!($type, |x: &Self::Type| *x);
     };
 }
 
