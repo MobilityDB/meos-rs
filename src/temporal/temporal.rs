@@ -596,9 +596,14 @@ pub trait Temporal: Collection + Hash {
     #[doc(alias = "temporal_minus_tstzset")]
     fn minus_timestamp_set<Tz: TimeZone>(&self, timestamps: &[DateTime<Tz>]) -> Option<Self::Enum> {
         let timestamps: Vec<_> = timestamps.iter().map(to_meos_timestamp).collect();
-        let set = unsafe { meos_call!(meos_sys::tstzset_make(timestamps.as_ptr(), timestamps.len() as i32)) };
+        let set = Owned::new(unsafe {
+            meos_call!(meos_sys::tstzset_make(
+                timestamps.as_ptr(),
+                timestamps.len() as i32
+            ))
+        });
         factory_or_none::<Self::Enum>(unsafe {
-            meos_call!(meos_sys::temporal_minus_tstzset(self.inner(), set))
+            meos_call!(meos_sys::temporal_minus_tstzset(self.inner(), set.as_ptr()))
         })
     }
 

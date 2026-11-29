@@ -247,8 +247,8 @@ macro_rules! impl_temporal_for_tnumber {
 
                 fn at_values(&self, values: &[Self::Type]) -> Option<Self::Enum> {
                     unsafe {
-                        let set = meos_call!(meos_sys::[<$basic_type:lower set_make>](values.as_ptr(), values.len() as i32));
-                        let result = meos_call!(meos_sys::temporal_at_values(self.inner(), set));
+                        let set = crate::utils::Owned::new(meos_call!(meos_sys::[<$basic_type:lower set_make>](values.as_ptr(), values.len() as i32)));
+                        let result = meos_call!(meos_sys::temporal_at_values(self.inner(), set.as_ptr()));
                         if !result.is_null() {
                             Some(factory::<Self::Enum>(result))
                         } else {
@@ -265,8 +265,8 @@ macro_rules! impl_temporal_for_tnumber {
 
                 fn minus_values(&self, values: &[Self::Type]) -> Option<Self::Enum> {
                     factory_or_none::<Self::Enum>(unsafe {
-                        let set = meos_call!(meos_sys::[<$basic_type:lower set_make>](values.as_ptr(), values.len() as i32));
-                        meos_call!(meos_sys::temporal_minus_values(self.inner(), set))
+                        let set = crate::utils::Owned::new(meos_call!(meos_sys::[<$basic_type:lower set_make>](values.as_ptr(), values.len() as i32)));
+                        meos_call!(meos_sys::temporal_minus_values(self.inner(), set.as_ptr()))
                     })
                 }
 
@@ -391,8 +391,8 @@ macro_rules! impl_meos_enum {
 
             fn at_values(&self, values: &[Self::Type]) -> Option<Self::Enum> {
                 unsafe {
-                    let set = meos_call!(meos_sys::[<$basic_type:lower set_make>](values.as_ptr(), values.len() as i32));
-                    let result = meos_call!(meos_sys::temporal_at_values(self.inner(), set));
+                    let set = crate::utils::Owned::new(meos_call!(meos_sys::[<$basic_type:lower set_make>](values.as_ptr(), values.len() as i32)));
+                    let result = meos_call!(meos_sys::temporal_at_values(self.inner(), set.as_ptr()));
                     if !result.is_null() {
                         Some(factory::<Self::Enum>(result))
                     } else {
@@ -409,8 +409,8 @@ macro_rules! impl_meos_enum {
 
             fn minus_values(&self, values: &[Self::Type]) -> Option<Self::Enum> {
                 factory_or_none::<Self::Enum>(unsafe {
-                    let set = meos_call!(meos_sys::[<$basic_type:lower set_make>](values.as_ptr(), values.len() as i32));
-                    meos_call!(meos_sys::temporal_minus_values(self.inner(), set))
+                    let set = crate::utils::Owned::new(meos_call!(meos_sys::[<$basic_type:lower set_make>](values.as_ptr(), values.len() as i32)));
+                    meos_call!(meos_sys::temporal_minus_values(self.inner(), set.as_ptr()))
                 })
             }
 

@@ -220,4 +220,25 @@ mod tests {
             Some(minus)
         );
     }
+
+    #[test]
+    fn a_temporal_number_restricts_to_values_and_timestamps() {
+        meos_initialize();
+        meos_initialize_timezone("UTC");
+        let tfloat: TFloat = "[1@2001-01-01, 2@2001-01-02]".parse().unwrap();
+        let at_one: TFloat = "{[1@2001-01-01]}".parse().unwrap();
+        assert_eq!(tfloat.at_values(&[1.0]), Some(at_one));
+        let minus: TFloat =
+            "{[1@2001-01-01, 1.5@2001-01-01 12:00), (1.5@2001-01-01 12:00, 2@2001-01-02]}"
+                .parse()
+                .unwrap();
+        assert_eq!(tfloat.minus_values(&[1.5]), Some(minus));
+        let after_start: TFloat = "{(1@2001-01-01, 2@2001-01-02]}".parse().unwrap();
+        assert_eq!(tfloat.minus_timestamp_set(&[day(1)]), Some(after_start));
+        let tint: TInt = "[1@2001-01-01, 2@2001-01-02]".parse().unwrap();
+        let at_one: TInt = "{[1@2001-01-01, 1@2001-01-02)}".parse().unwrap();
+        assert_eq!(tint.at_values(&[1]), Some(at_one));
+        let at_two: TInt = "{[2@2001-01-02]}".parse().unwrap();
+        assert_eq!(tint.minus_values(&[1]), Some(at_two));
+    }
 }
