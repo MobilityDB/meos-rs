@@ -1571,6 +1571,16 @@ macro_rules! impl_simple_traits_for_temporal {
                     let _ = state.finish();
                 }
             }
+
+            impl std::fmt::Display for $type {
+                /// Writes the value as MEOS writes it, which `FromStr` reads, its floats with 15
+                /// decimal digits or the precision of the format, as `{:.3}` states.
+                fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                    crate::utils::write_meos_text(f, |digits, size| unsafe {
+                        meos_sys::temporal_out(self.inner(), digits, size)
+                    })
+                }
+            }
         }
     };
     ($type:ty, with_drop) => {

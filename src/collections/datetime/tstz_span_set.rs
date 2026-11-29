@@ -282,6 +282,16 @@ impl std::cmp::PartialEq for TsTzSpanSet {
     }
 }
 
+impl std::fmt::Display for TsTzSpanSet {
+    /// Writes the value as MEOS writes it, which `FromStr` reads, its floats with 15 decimal
+    /// digits or the precision of the format, as `{:.3}` states.
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        crate::utils::write_meos_text(f, |digits, size| unsafe {
+            meos_sys::spanset_out(self.inner(), digits, size)
+        })
+    }
+}
+
 impl Debug for TsTzSpanSet {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         let mut size = 0;

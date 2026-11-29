@@ -386,6 +386,39 @@ mod error_tests {
 
 #[cfg(test)]
 #[serial_test::serial]
+mod display_tests {
+    use crate::{meos_initialize_timezone, FloatSpan, TFloat, TGeomPoint};
+
+    #[test]
+    fn a_value_displays_as_the_text_it_reads_from() {
+        meos_initialize_timezone("UTC");
+        let tfloat: TFloat = "[1.123456789@2001-01-01, 3@2001-01-03]".parse().unwrap();
+        assert_eq!(
+            tfloat.to_string(),
+            "[1.123456789@2001-01-01 00:00:00+00, 3@2001-01-03 00:00:00+00]"
+        );
+        assert_eq!(tfloat.to_string().parse::<TFloat>().unwrap(), tfloat);
+        let span: FloatSpan = "[1.123456789, 2]".parse().unwrap();
+        assert_eq!(span.to_string(), "[1.123456789, 2]");
+        let tpoint: TGeomPoint = "SRID=4326;[Point(1 1)@2001-01-01, Point(2 2)@2001-01-02]"
+            .parse()
+            .unwrap();
+        assert_eq!(tpoint.to_string().parse::<TGeomPoint>().unwrap(), tpoint);
+    }
+
+    #[test]
+    fn the_precision_of_the_format_rounds_the_floats() {
+        meos_initialize_timezone("UTC");
+        let tfloat: TFloat = "[1.123456789@2001-01-01, 3@2001-01-03]".parse().unwrap();
+        assert_eq!(
+            format!("{tfloat:.2}"),
+            "[1.12@2001-01-01 00:00:00+00, 3@2001-01-03 00:00:00+00]"
+        );
+    }
+}
+
+#[cfg(test)]
+#[serial_test::serial]
 mod wkb_tests {
     use crate::{
         meos_initialize, meos_initialize_timezone, Box as _, FloatSpan, FloatSpanSet, MeosEnum,
