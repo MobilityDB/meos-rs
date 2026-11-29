@@ -23,13 +23,13 @@ Select a feature depending on your setup:
 # Cargo.toml
 
 # Use system-installed MEOS 1.4 with prebuilt bindings
-meos-sys = { version = "0.2.0" }
+meos-sys = { version = "0.3.0" }
 
 # Build MEOS from source (no system MEOS needed)
-meos-sys = { version = "0.2.0", features = ["bundled"] }
+meos-sys = { version = "0.3.0", features = ["bundled"] }
 
 # Generate bindings from your system MEOS headers at build time
-meos-sys = { version = "0.2.0", features = ["bindgen"] }
+meos-sys = { version = "0.3.0", features = ["bindgen"] }
 ```
 
 ## Build

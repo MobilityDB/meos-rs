@@ -25,7 +25,7 @@ Add the following dependency to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-meos = "0.3"
+meos = "0.4"
 ```
 
 This requires MEOS 1.4 to be installed on your system. Follow the [installation instructions](https://github.com/MobilityDB/MobilityDB/?tab=readme-ov-file#requirements) on the MEOS website.
@@ -33,7 +33,7 @@ This requires MEOS 1.4 to be installed on your system. Follow the [installation 
 Alternatively, enable the `bundled` feature to build MEOS and its dependencies from source:
 
 ```toml
-meos = { version = "0.3", features = ["bundled"] }
+meos = { version = "0.4", features = ["bundled"] }
 ```
 
 This requires the following build tools and libraries, and a GDAL built without GEOS
