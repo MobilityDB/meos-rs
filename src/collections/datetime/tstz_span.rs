@@ -21,6 +21,10 @@ pub struct TsTzSpan {
     _inner: ptr::NonNull<meos_sys::Span>,
 }
 
+// SAFETY: as for a temporal value (`impl_simple_traits_for_temporal!`): one block MEOS
+// allocated, with no reference to the thread that made it.
+unsafe impl Send for TsTzSpan {}
+
 impl Drop for TsTzSpan {
     fn drop(&mut self) {
         unsafe {

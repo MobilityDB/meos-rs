@@ -19,6 +19,10 @@ pub struct FloatSpan {
     _inner: ptr::NonNull<meos_sys::Span>,
 }
 
+// SAFETY: as for a temporal value (`impl_simple_traits_for_temporal!`): one block MEOS
+// allocated, with no reference to the thread that made it.
+unsafe impl Send for FloatSpan {}
+
 impl Drop for FloatSpan {
     fn drop(&mut self) {
         unsafe {

@@ -1565,6 +1565,12 @@ macro_rules! impl_simple_traits_for_temporal {
     ($type:ty, with_drop) => {
         impl_simple_traits_for_temporal!($type);
 
+        // SAFETY: a MEOS value is one block MEOS allocated, which holds no reference to the
+        // thread that made it and which `Drop` frees with `free`. MEOS sets up the state a call
+        // needs per thread (time zone, collation, PROJ context) on the first call in each
+        // thread, so a value made on one thread can be used and dropped on another.
+        unsafe impl Send for $type {}
+
         impl Drop for $type {
             fn drop(&mut self) {
                 unsafe {

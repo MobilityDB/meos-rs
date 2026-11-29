@@ -355,6 +355,10 @@ impl Clone for STBox {
     }
 }
 
+// SAFETY: as for a temporal value (`impl_simple_traits_for_temporal!`): one block MEOS
+// allocated, with no reference to the thread that made it.
+unsafe impl Send for STBox {}
+
 impl Drop for STBox {
     fn drop(&mut self) {
         unsafe { libc::free(self._inner.as_ptr().cast()) };
