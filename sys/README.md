@@ -86,9 +86,11 @@ of using the prebuilt ones, keeping only the names `allowlist.txt` lists: one pe
 function, type and constant of the [MEOS-API](https://github.com/MobilityDB/MEOS-API)
 catalog `meos-idl.json`. `regenerate.sh <libmeos-prefix>` rewrites the prebuilt
 bindings with bindgen over an installed MEOS and the committed `allowlist.txt`
-and `wrapper.h`, which needs only the Rust toolchain; `regenerate.sh
-<libmeos-prefix> <meos-idl.json>` also rewrites `allowlist.txt` and `wrapper.h`
-from the catalog and gives each function the doc the catalog states for it.
-Rerunning it and reading `git diff` checks the committed bindings, and
-`check_drift.py` checks that every bound function is a catalog function of the
-same arity.
+and `wrapper.h`, which needs only the Rust toolchain; with the catalog,
+`regenerate.sh <libmeos-prefix> <meos-idl.json>` also rewrites `allowlist.txt` and
+`wrapper.h` from it and gives each function the doc the catalog states for it.
+The catalog defaults to `sys/meos-idl.json` when that file is there, where
+`tools/refresh.conf`'s `CATALOG_DEST` stages it (git ignores it). Rerunning
+`regenerate.sh` and reading `git diff` checks the committed bindings, and
+`check_drift.py`, reading the same catalog, checks that every bound function is a
+catalog function of the same arity.
