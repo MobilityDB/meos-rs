@@ -40,11 +40,10 @@ pub(super) fn geometry_to_gserialized_geog(geometry: &Geometry) -> Owned<GSERIAL
 pub(super) fn take_geometry(gs: *mut GSERIALIZED) -> Result<Geometry, geos::Error> {
     let gs = Owned::new(gs);
     let mut size = 0;
-    let endian = CString::new("xdr").unwrap();
     let bytes = Owned::new(unsafe {
         meos_call!(meos_sys::geo_as_ewkb(
             gs.as_ptr(),
-            endian.as_ptr(),
+            meos_sys::WKB_XDR as u8,
             ptr::addr_of_mut!(size)
         ))
     });
