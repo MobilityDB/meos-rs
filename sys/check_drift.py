@@ -27,7 +27,10 @@ bindings lack is reported: the headers bindgen reads do not declare it.
 It reads the catalog as #main of allowlist.py does, the one other reader of the
 catalog in this crate; meos-rs has no binding check of its own to mirror.
 
-usage: check_drift.py <meos-idl.json> <bindings.rs>
+The catalog and the bindings default to sys/meos-idl.json, where tools/refresh.conf's
+CATALOG_DEST stages the catalog, and sys/prebuilt-bindings/meos.rs.
+
+usage: check_drift.py [<meos-idl.json> <bindings.rs>]
 """
 
 import json
@@ -62,15 +65,23 @@ def arity(params: str) -> tuple[int, bool]:
     return count, variadic
 
 
+SYS = Path(__file__).resolve().parent
+
+
 def main() -> None:
-    if len(sys.argv) != 3:
+    if len(sys.argv) not in (1, 3):
         sys.exit(__doc__.strip().splitlines()[-1])
-    catalog = {f["name"]: len(f["params"]) for f in json.loads(Path(sys.argv[1]).read_text())["functions"]}
+    idl, bindings = (sys.argv[1], sys.argv[2]) if len(sys.argv) == 3 else (
+        SYS / "meos-idl.json", SYS / "prebuilt-bindings" / "meos.rs")
+    if not Path(idl).is_file():
+        sys.exit(f"no catalog at {idl}: tools/refresh-from-master.sh stages the meos-idl.json "
+                 "of the MEOS the bindings are generated from there")
+    catalog = {f["name"]: len(f["params"]) for f in json.loads(Path(idl).read_text())["functions"]}
     # The functions the `extern "C"` blocks declare, each block and parameter list
     # closed by depth, as #arity counts it: a lazy pattern stops at the first `)` of a
     # function-pointer parameter, and the methods bindgen writes in `impl` blocks for
     # its helper types (`as_ptr`) are not FFI.
-    text = Path(sys.argv[2]).read_text()
+    text = Path(bindings).read_text()
     bound = {}
     for block in EXTERN.finditer(text):
         depth, end = 0, block.end() - 1

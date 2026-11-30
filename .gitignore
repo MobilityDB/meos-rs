@@ -14,3 +14,5 @@ data/**
 src/main.rs
 # tools/refresh-from-master.sh scratch (sibling clones + libmeos prefix).
 .meos-chain/
+# The catalog tools/refresh.conf (CATALOG_DEST) and CI stage
+sys/meos-idl.json

@@ -22,6 +22,9 @@
 #
 #   sys/regenerate.sh <libmeos-prefix> [<meos-idl.json>]
 #
+# The catalog defaults to sys/meos-idl.json when that file is there, where tools/refresh.conf's
+# CATALOG_DEST stages it.
+#
 # With the MEOS-API catalog, allowlist.py first rewrites sys/wrapper.h and sys/allowlist.txt from
 # it, and catalog_docs.py gives each function the doc the catalog states for it, which MEOS writes
 # in its .c files, where bindgen does not read. Without the catalog, bindgen runs over the committed
@@ -35,8 +38,11 @@ if [ $# -lt 1 ] || [ $# -gt 2 ]; then
   exit 2
 fi
 PREFIX="$1"
-CATALOG="${2:-}"
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
+CATALOG="${2:-}"
+if [ -z "$CATALOG" ] && [ -f "$REPO/sys/meos-idl.json" ]; then
+  CATALOG="$REPO/sys/meos-idl.json"
+fi
 TARGET="$REPO/target/regenerate"
 
 if [ -n "$CATALOG" ]; then
