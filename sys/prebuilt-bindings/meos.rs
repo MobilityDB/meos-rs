@@ -1463,6 +1463,10 @@ unsafe extern "C" {
     pub fn datespan_to_tstzspan(s: *const Span) -> *mut Span;
 }
 unsafe extern "C" {
+    #[doc = " Return the dates of a date span that fall on the given days of the week"]
+    pub fn datespan_weekdays(s: *const Span, weekdays: ::std::os::raw::c_int) -> *mut Set;
+}
+unsafe extern "C" {
     #[doc = " Convert a date span set into a timestamptz span set"]
     pub fn datespanset_to_tstzspanset(ss: *const SpanSet) -> *mut SpanSet;
 }
@@ -5116,11 +5120,18 @@ unsafe extern "C" {
     pub fn temporal_num_timestamps(temp: *const Temporal) -> ::std::os::raw::c_int;
 }
 unsafe extern "C" {
-    #[doc = " Return the segments that have at least/at most a given duration"]
-    pub fn temporal_segm_duration(
+    #[doc = " Return the segments that have at most a given duration"]
+    pub fn temporal_segment_max_duration(
         temp: *const Temporal,
         duration: *const Interval,
-        atleast: bool,
+        strict: bool,
+    ) -> *mut TSequenceSet;
+}
+unsafe extern "C" {
+    #[doc = " Return the segments that have at least a given duration"]
+    pub fn temporal_segment_min_duration(
+        temp: *const Temporal,
+        duration: *const Interval,
         strict: bool,
     ) -> *mut TSequenceSet;
 }
@@ -5456,6 +5467,15 @@ unsafe extern "C" {
         occ_origins: *mut *mut TimestampTz,
         count: *mut ::std::os::raw::c_int,
     ) -> *mut *mut Temporal;
+}
+unsafe extern "C" {
+    #[doc = " Return the estimated number of occurrences of a recurring value that meet a period, from the means of the statistics of its origins and template"]
+    pub fn temporal_occurrences_rows(
+        origins: f64,
+        origins_length: f64,
+        duration: f64,
+        s: *const Span,
+    ) -> f64;
 }
 unsafe extern "C" {
     #[doc = " Return a temporal value rounded to a given number of decimal places"]
@@ -7411,6 +7431,10 @@ unsafe extern "C" {
     pub fn nad_tint_tint(temp1: *const Temporal, temp2: *const Temporal) -> ::std::os::raw::c_int;
 }
 unsafe extern "C" {
+    #[doc = " Delete the skiplist and free its allocated memory"]
+    pub fn skiplist_free(list: *mut SkipList);
+}
+unsafe extern "C" {
     #[doc = " Return the aggregate state written by #taggstate_serialize"]
     pub fn taggstate_deserialize(bytes: *const u8, size: usize) -> *mut SkipList;
 }
@@ -7663,11 +7687,15 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return a temporal float/point simplified using the Douglas-Peucker line simplification algorithm"]
-    pub fn temporal_simplify_dp(temp: *const Temporal, dist: f64, syncdist: bool) -> *mut Temporal;
+    pub fn temporal_douglas_peucker_simplify(
+        temp: *const Temporal,
+        dist: f64,
+        syncdist: bool,
+    ) -> *mut Temporal;
 }
 unsafe extern "C" {
     #[doc = " Return a temporal float/point simplified using a single-pass Douglas-Peucker line simplification algorithm"]
-    pub fn temporal_simplify_max_dist(
+    pub fn temporal_max_dist_simplify(
         temp: *const Temporal,
         dist: f64,
         syncdist: bool,
@@ -7675,11 +7703,11 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return a temporal float/point sequence simplified ensuring that consecutive values are at least a given distance apart"]
-    pub fn temporal_simplify_min_dist(temp: *const Temporal, dist: f64) -> *mut Temporal;
+    pub fn temporal_min_dist_simplify(temp: *const Temporal, dist: f64) -> *mut Temporal;
 }
 unsafe extern "C" {
     #[doc = " Return a temporal float/point sequence simplified ensuring that consecutive values are at least a certain time interval apart"]
-    pub fn temporal_simplify_min_tdelta(
+    pub fn temporal_min_time_delta_simplify(
         temp: *const Temporal,
         mint: *const Interval,
     ) -> *mut Temporal;
@@ -7703,7 +7731,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the Dynamic Time Warp distance between two temporal values"]
-    pub fn temporal_dyntimewarp_distance(
+    pub fn temporal_dyn_time_warp_distance(
         temp1: *const Temporal,
         temp2: *const Temporal,
         spheroid: bool,
@@ -7711,7 +7739,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the Dynamic Time Warp distance between two temporal values"]
-    pub fn temporal_dyntimewarp_path(
+    pub fn temporal_dyn_time_warp_path(
         temp1: *const Temporal,
         temp2: *const Temporal,
         spheroid: bool,
@@ -7728,7 +7756,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the Frechet distance between two temporal values"]
-    pub fn temporal_frechet_path(
+    pub fn temporal_frechet_distance_path(
         temp1: *const Temporal,
         temp2: *const Temporal,
         spheroid: bool,
@@ -7762,7 +7790,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " EKF-based outlier filtering for temporal floats/points"]
-    pub fn temporal_ext_kalman_filter(
+    pub fn temporal_extended_kalman_filter(
         temp: *const Temporal,
         gate: f64,
         q: f64,
@@ -9057,7 +9085,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the number of points of a line"]
-    pub fn line_numpoints(gs: *const GSERIALIZED) -> ::std::os::raw::c_int;
+    pub fn line_num_points(gs: *const GSERIALIZED) -> ::std::os::raw::c_int;
 }
 unsafe extern "C" {
     #[doc = " Return the n-th point of a line"]
@@ -9091,7 +9119,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return a geometry rotated counter-clockwise around a point geometry"]
-    pub fn geo_rotate_geo(
+    pub fn geo_rotate_origin(
         gs: *const GSERIALIZED,
         angle: f64,
         origin: *const GSERIALIZED,
@@ -9198,11 +9226,11 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the number of composing geometries of a geometry"]
-    pub fn geo_num_geos(gs: *const GSERIALIZED) -> ::std::os::raw::c_int;
+    pub fn geo_num_geometries(gs: *const GSERIALIZED) -> ::std::os::raw::c_int;
 }
 unsafe extern "C" {
     #[doc = " Return a copy of the n-th composing geometry of a geometry"]
-    pub fn geo_geo_n(geom: *const GSERIALIZED, n: ::std::os::raw::c_int) -> *mut GSERIALIZED;
+    pub fn geo_geometry_n(geom: *const GSERIALIZED, n: ::std::os::raw::c_int) -> *mut GSERIALIZED;
 }
 unsafe extern "C" {
     #[doc = " Return a point array containing all the coordinates of a geometry"]
@@ -10403,7 +10431,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return a temporal geo rotated counter-clockwise around a point geometry"]
-    pub fn tgeo_rotate_geo(
+    pub fn tgeo_rotate_origin(
         temp: *const Temporal,
         angle: f64,
         origin: *const GSERIALIZED,
@@ -17424,10 +17452,6 @@ unsafe extern "C" {
     ) -> ::std::os::raw::c_int;
 }
 unsafe extern "C" {
-    #[doc = " Delete the skiplist and free its allocated memory"]
-    pub fn skiplist_free(list: *mut SkipList);
-}
-unsafe extern "C" {
     #[doc = " Insert a new set of values to the skiplist while performing the aggregation between the new values that overlap with the values in the list"]
     pub fn skiplist_splice(
         list: *mut SkipList,
@@ -17459,6 +17483,10 @@ unsafe extern "C" {
         list: *mut SkipList,
         values: *mut *mut ::std::os::raw::c_void,
     ) -> *mut *mut ::std::os::raw::c_void;
+}
+unsafe extern "C" {
+    #[doc = " Return a copy of a skiplist, with its own keys, values, freed indexes and additional data"]
+    pub fn skiplist_copy(list: *const SkipList) -> *mut SkipList;
 }
 unsafe extern "C" {
     #[doc = " Return the bins from a span"]
@@ -21184,7 +21212,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the number of points stored in a pcpatch"]
-    pub fn pcpatch_npoints(pa: *const Pcpatch) -> u32;
+    pub fn pcpatch_num_points(pa: *const Pcpatch) -> u32;
 }
 unsafe extern "C" {
     #[doc = " Return a copy of the n-th point of a pcpatch"]
@@ -22028,15 +22056,15 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the number of points of the start value of a temporal pgpointcloud patch"]
-    pub fn tpcpatch_start_npoints(temp: *const Temporal) -> u32;
+    pub fn tpcpatch_start_num_points(temp: *const Temporal) -> u32;
 }
 unsafe extern "C" {
     #[doc = " Return the number of points of the end value of a temporal pgpointcloud patch"]
-    pub fn tpcpatch_end_npoints(temp: *const Temporal) -> u32;
+    pub fn tpcpatch_end_num_points(temp: *const Temporal) -> u32;
 }
 unsafe extern "C" {
     #[doc = " Return the total number of points of the instants of a temporal pgpointcloud patch"]
-    pub fn tpcpatch_npoints(temp: *const Temporal) -> int64;
+    pub fn tpcpatch_num_points(temp: *const Temporal) -> int64;
 }
 unsafe extern "C" {
     #[doc = " Return the swath of a temporal patch, the region of the plane its patches sweep"]
@@ -22602,7 +22630,10 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Transition function for the temporal sum of the number of points of temporal pgpointcloud patches"]
-    pub fn tpcpatch_tnpoints_transfn(state: *mut SkipList, temp: *const Temporal) -> *mut SkipList;
+    pub fn tpcpatch_tnum_points_transfn(
+        state: *mut SkipList,
+        temp: *const Temporal,
+    ) -> *mut SkipList;
 }
 unsafe extern "C" {
     #[doc = " Return true if a temporal point cloud point ever intersects a geometry"]
