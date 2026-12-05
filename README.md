@@ -21,19 +21,32 @@ This library provides access to advanced spatiotemporal data handling capabiliti
 
 ## Installation
 
-Add the following dependency to your `Cargo.toml`:
+The MEOS 1.4 line of meos-rs, on `main`, is not on crates.io: it is published with MEOS 1.4.0.
+Until then, clone the repository and depend on it by path:
+
+```bash
+git clone https://github.com/MobilityDB/meos-rs
+```
 
 ```toml
 [dependencies]
-meos = "0.4"
+meos = { path = "../meos-rs" }
 ```
 
 This requires MEOS 1.4 to be installed on your system. Follow the [installation instructions](https://github.com/MobilityDB/MobilityDB/?tab=readme-ov-file#requirements) on the MEOS website.
+A git dependency (`meos = { git = "https://github.com/MobilityDB/meos-rs" }`) builds the same way,
+but Cargo fetches every submodule of the repository with it, MobilityDB's whole source among them,
+which only the `bundled` feature reads.
 
-Alternatively, enable the `bundled` feature to build MEOS and its dependencies from source:
+Alternatively, enable the `bundled` feature to build MEOS and its dependencies from source, from a
+clone with its submodules:
+
+```bash
+git clone --recurse-submodules https://github.com/MobilityDB/meos-rs
+```
 
 ```toml
-meos = { version = "0.4", features = ["bundled"] }
+meos = { path = "../meos-rs", features = ["bundled"] }
 ```
 
 This requires the following build tools and libraries, and a GDAL built without GEOS
@@ -44,11 +57,10 @@ This requires the following build tools and libraries, and a GDAL built without 
 apt-get install cmake clang libclang-dev pkg-config sqlite3 libsqlite3-dev libproj-dev libxml2-dev zlib1g-dev
 ```
 
-And the git submodules must be initialized:
+In a clone made without its submodules, `git submodule update --init --recursive` fetches them.
 
-```bash
-git submodule update --init --recursive
-```
+The MEOS 1.3 line, on the `stable-1.3` branch, is the one on crates.io (`meos = "0.3"`). Its 0.3.0
+release predates the temporal geometries `TGeometry` and `TGeography`, which `stable-1.3` carries.
 
 See [sys/README.md](./sys/README.md) for more details and options.
 
