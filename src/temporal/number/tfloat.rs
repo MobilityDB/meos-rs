@@ -20,7 +20,6 @@ use crate::{
     errors::ParseError,
     factory, factory_or_none, impl_from_str,
     temporal::{
-        interpolation::TInterpolation,
         tbool::{TBool, TBoolInstant, TBoolSequence, TBoolSequenceSet},
         temporal::{
             impl_always_and_ever_value_equality_functions, impl_ordered_temporal_functions,
@@ -151,10 +150,10 @@ impl TFloatSequence {
     pub fn from_value_and_tstz_span<Tz: TimeZone>(
         value: f64,
         time_span: &TsTzSpan,
-        interpolation: TInterpolation,
+        interpolation: impl AsRef<str>,
     ) -> Self {
         Self::from_inner(unsafe {
-            meos_call!(meos_sys::tfloatseq_from_base_tstzspan(value, time_span.inner(), interpolation as u32))
+            meos_call!(meos_sys::tfloatseq_from_base_tstzspan(value, time_span.inner(), crate::temporal::interpolation::interp_of(&interpolation)))
         })
     }
 }
@@ -180,14 +179,14 @@ impl SimplifiableTemporal for TFloatSequence {}
 impl FromIterator<TFloatInstant> for TFloatSequence {
     fn from_iter<T: IntoIterator<Item = TFloatInstant>>(iter: T) -> Self {
         let vec: Vec<TFloatInstant> = iter.into_iter().collect();
-        Self::new(&vec, TInterpolation::Linear)
+        Self::new(&vec, "linear")
     }
 }
 
 impl<'a> FromIterator<&'a TFloatInstant> for TFloatSequence {
     fn from_iter<T: IntoIterator<Item = &'a TFloatInstant>>(iter: T) -> Self {
         let vec: Vec<&TFloatInstant> = iter.into_iter().collect();
-        Self::new(&vec, TInterpolation::Linear)
+        Self::new(&vec, "linear")
     }
 }
 
@@ -207,13 +206,13 @@ impl TFloatSequenceSet {
     pub fn from_value_and_tstz_span_set<Tz: TimeZone>(
         value: f64,
         time_span_set: &TsTzSpanSet,
-        interpolation: TInterpolation,
+        interpolation: impl AsRef<str>,
     ) -> Self {
         Self::from_inner(unsafe {
             meos_call!(meos_sys::tfloatseqset_from_base_tstzspanset(
                 value,
                 time_span_set.inner(),
-                interpolation as u32,
+                crate::temporal::interpolation::interp_of(&interpolation),
             ))
         })
     }

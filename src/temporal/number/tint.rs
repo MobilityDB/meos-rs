@@ -19,7 +19,6 @@ use crate::{
     errors::ParseError,
     factory, factory_or_none, impl_from_str,
     temporal::{
-        interpolation::TInterpolation,
         tbool::{TBool, TBoolInstant, TBoolSequence, TBoolSequenceSet},
         temporal::{
             impl_always_and_ever_value_equality_functions, impl_ordered_temporal_functions,
@@ -168,14 +167,14 @@ impl TSequence for TIntSequence {
 impl FromIterator<TIntInstant> for TIntSequence {
     fn from_iter<T: IntoIterator<Item = TIntInstant>>(iter: T) -> Self {
         let vec: Vec<TIntInstant> = iter.into_iter().collect();
-        Self::new(&vec, TInterpolation::Stepwise)
+        Self::new(&vec, "step")
     }
 }
 
 impl<'a> FromIterator<&'a TIntInstant> for TIntSequence {
     fn from_iter<T: IntoIterator<Item = &'a TIntInstant>>(iter: T) -> Self {
         let vec: Vec<&TIntInstant> = iter.into_iter().collect();
-        Self::new(&vec, TInterpolation::Stepwise)
+        Self::new(&vec, "step")
     }
 }
 
@@ -243,7 +242,7 @@ impl FromIterator<TInt> for TInt {
         let init_value = if let TInt::Instant(value) = first {
             TInt::from_sequence(
                 value
-                    .to_sequence(TInterpolation::Stepwise)
+                    .to_sequence("step")
                     .inner_mut_as_tsequence(),
             )
         } else {
@@ -255,10 +254,10 @@ impl FromIterator<TInt> for TInt {
                 acc_value.append_sequence(item_value)
             }
             (TInt::Sequence(acc_value), TInt::Instant(item_value)) => {
-                acc_value.append_instant(item_value, TInterpolation::Stepwise, None, None)
+                acc_value.append_instant(item_value, "step", None, None)
             }
             (TInt::SequenceSet(acc_value), TInt::Instant(item_value)) => {
-                acc_value.append_instant(item_value, TInterpolation::Stepwise, None, None)
+                acc_value.append_instant(item_value, "step", None, None)
             }
             (TInt::SequenceSet(acc_value), TInt::Sequence(item_value)) => {
                 acc_value.append_sequence(item_value)
