@@ -22,7 +22,7 @@ impl FromStr for TInterpolation {
             "discrete" => Ok(TInterpolation::Discrete),
             "linear" => Ok(TInterpolation::Linear),
             "stepwise" | "step" => Ok(TInterpolation::Stepwise),
-            _ => Err(ParseError),
+            _ => Err(ParseError::new(format!("Unknown interpolation: {s}"))),
         }
     }
 }

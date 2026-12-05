@@ -138,3 +138,79 @@ macro_rules! impl_collection {
 }
 
 pub(crate) use impl_collection;
+
+// The operations of a temporal value whose bounding box is its time span, a temporal boolean or
+// text: they compare the time spans, `is_left` as `before`, as a `TsTzSpan` compares itself.
+//
+// Parameters:
+//  $subtype_type: The type of the values: bool or String.
+macro_rules! impl_collection_of_time_span {
+    ($subtype_type:ty) => {
+        type Type = $subtype_type;
+
+        fn is_contained_in(&self, container: &Self) -> bool {
+            unsafe {
+                meos_call!(meos_sys::contained_temporal_temporal(
+                    self.inner(),
+                    container.inner()
+                ))
+            }
+        }
+
+        fn overlaps(&self, other: &Self) -> bool {
+            unsafe {
+                meos_call!(meos_sys::overlaps_temporal_temporal(
+                    self.inner(),
+                    other.inner()
+                ))
+            }
+        }
+
+        fn is_left(&self, other: &Self) -> bool {
+            unsafe {
+                meos_call!(meos_sys::before_temporal_temporal(
+                    self.inner(),
+                    other.inner()
+                ))
+            }
+        }
+
+        fn is_over_or_left(&self, other: &Self) -> bool {
+            unsafe {
+                meos_call!(meos_sys::overbefore_temporal_temporal(
+                    self.inner(),
+                    other.inner()
+                ))
+            }
+        }
+
+        fn is_over_or_right(&self, other: &Self) -> bool {
+            unsafe {
+                meos_call!(meos_sys::overafter_temporal_temporal(
+                    self.inner(),
+                    other.inner()
+                ))
+            }
+        }
+
+        fn is_right(&self, other: &Self) -> bool {
+            unsafe {
+                meos_call!(meos_sys::after_temporal_temporal(
+                    self.inner(),
+                    other.inner()
+                ))
+            }
+        }
+
+        fn is_adjacent(&self, other: &Self) -> bool {
+            unsafe {
+                meos_call!(meos_sys::adjacent_temporal_temporal(
+                    self.inner(),
+                    other.inner()
+                ))
+            }
+        }
+    };
+}
+
+pub(crate) use impl_collection_of_time_span;

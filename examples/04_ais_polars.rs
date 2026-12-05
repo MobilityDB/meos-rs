@@ -55,7 +55,7 @@ fn main() {
         for j in (i + 1)..ships.len() {
             let (mmsi_a, traj_a) = ships[i];
             let (mmsi_b, traj_b) = ships[j];
-            let Some(dist) = traj_a.nearest_approach_distance(&traj_b.clone().into()) else {
+            let Some(dist) = traj_a.nearest_approach_distance(traj_b) else {
                 continue;
             };
             if dist < min_dist {

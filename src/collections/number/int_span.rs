@@ -1,7 +1,7 @@
 use crate::utils::take_meos_string;
 use std::{
     cmp,
-    ffi::{c_void, CString},
+    ffi::c_void,
     fmt::Debug,
     hash::Hash,
     ops::{BitAnd, Range, RangeInclusive},
@@ -18,6 +18,10 @@ use super::number_span::NumberSpan;
 pub struct IntSpan {
     _inner: ptr::NonNull<meos_sys::Span>,
 }
+
+// SAFETY: as for a temporal value (`impl_simple_traits_for_temporal!`): one block MEOS
+// allocated, with no reference to the thread that made it.
+unsafe impl Send for IntSpan {}
 
 impl Drop for IntSpan {
     fn drop(&mut self) {
@@ -267,10 +271,7 @@ impl std::str::FromStr for IntSpan {
     /// assert_eq!(span.upper(), 67);
     /// ```
     fn from_str(string: &str) -> Result<Self, Self::Err> {
-        CString::new(string).map_err(|_| ParseError).map(|string| {
-            let inner = unsafe { meos_call!(meos_sys::intspan_in(string.as_ptr())) };
-            Self::from_inner(inner)
-        })
+        crate::read_text(string, |text| unsafe { meos_sys::intspan_in(text) }).map(Self::from_inner)
     }
 }
 
@@ -322,6 +323,16 @@ impl From<RangeInclusive<f32>> for IntSpan {
             meos_call!(meos_sys::intspan_make(*range.start() as i32, *range.end() as i32, true, true))
         };
         Self::from_inner(inner)
+    }
+}
+
+impl std::fmt::Display for IntSpan {
+    /// Writes the value as MEOS writes it, which `FromStr` reads, its floats with 15 decimal
+    /// digits or the precision of the format, as `{:.3}` states.
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        crate::utils::write_meos_text(f, |digits, size| unsafe {
+            meos_sys::span_out(self.inner(), digits, size)
+        })
     }
 }
 

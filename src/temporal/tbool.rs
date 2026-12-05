@@ -1,6 +1,5 @@
 use crate::utils::take_meos_string;
 use std::{
-    ffi::CString,
     fmt::Debug,
     hash::Hash,
     ops::{BitAnd, BitOr},
@@ -12,7 +11,7 @@ use chrono::{DateTime, TimeZone};
 
 use crate::{
     collections::{
-        base::{impl_collection, Collection, Span, SpanSet},
+        base::{impl_collection_of_time_span, Collection, Span, SpanSet},
         datetime::{TsTzSpan, TsTzSpanSet},
     },
     errors::ParseError,
@@ -49,7 +48,7 @@ macro_rules! impl_tbool_traits {
     ($type:ty) => {
         paste::paste! {
             impl Collection for $type {
-                impl_collection!(tnumber, bool);
+                impl_collection_of_time_span!(bool);
 
                 fn contains(&self, content: &Self::Type) -> bool {
                     let result = unsafe { meos_call!(meos_sys::ever_eq_tbool_bool(self.inner(), *content)) };
@@ -65,7 +64,6 @@ macro_rules! impl_tbool_traits {
                 type TSS = TBoolSequenceSet;
                 type TBB = TsTzSpan;
                 type Enum = TBool;
-                type TBoolType = $type;
 
                 impl_always_and_ever_value_equality_functions!(bool);
                 fn from_inner_as_temporal(inner: *mut meos_sys::Temporal) -> Self {
@@ -127,25 +125,41 @@ macro_rules! impl_tbool_traits {
                         None
                     }
                 }
-                /// Not implemented for `tbool` types
-                fn at_values(&self, _: &[<Self as Collection>::Type]) -> Option<Self::Enum> { unimplemented!("Not implemented for `tbool` types") }
+                fn at_values(&self, values: &[<Self as Collection>::Type]) -> Option<Self::Enum> {
+                    // MEOS has no set of booleans: the restriction is to the one value of `values`,
+                    // or to every value when it holds both
+                    match (values.contains(&true), values.contains(&false)) {
+                        (true, true) => Some(factory::<Self::Enum>(unsafe { meos_call!(meos_sys::temporal_copy(self.inner())) })),
+                        (true, false) => self.at_value(&true),
+                        (false, true) => self.at_value(&false),
+                        (false, false) => None,
+                    }
+                }
 
-                fn minus_value(&self, value: Self::Type) -> Option<Self::Enum> {
+                fn minus_value(&self, value: &Self::Type) -> Option<Self::Enum> {
                     factory_or_none::<Self::Enum>(unsafe {
-                        meos_call!(meos_sys::tbool_minus_value(self.inner(), value))
+                        meos_call!(meos_sys::tbool_minus_value(self.inner(), *value))
                     })
                 }
-                /// Not implemented for `tbool` types
-                fn minus_values(&self, _: &[<Self as Collection>::Type]) -> Option<Self::Enum> { unimplemented!("Not implemented for `tbool` types") }
+                fn minus_values(&self, values: &[<Self as Collection>::Type]) -> Option<Self::Enum> {
+                    // MEOS has no set of booleans: the restriction is to every value but the one of
+                    // `values`, or to none when it holds both
+                    match (values.contains(&true), values.contains(&false)) {
+                        (true, true) => None,
+                        (true, false) => self.minus_value(&true),
+                        (false, true) => self.minus_value(&false),
+                        (false, false) => Some(factory::<Self::Enum>(unsafe { meos_call!(meos_sys::temporal_copy(self.inner())) })),
+                    }
+                }
 
-                fn temporal_equal_value(&self, value: &Self::Type) -> Self {
-                    Self::from_inner_as_temporal(unsafe {
+                fn temporal_eq_value(&self, value: &Self::Type) -> TBool {
+                    factory::<TBool>(unsafe {
                         meos_call!(meos_sys::teq_tbool_bool(self.inner(), *value))
                     })
                 }
 
-                fn temporal_not_equal_value(&self, value: &Self::Type) -> Self {
-                    Self::from_inner_as_temporal(unsafe {
+                fn temporal_ne_value(&self, value: &Self::Type) -> TBool {
+                    factory::<TBool>(unsafe {
                         meos_call!(meos_sys::tne_tbool_bool(self.inner(), *value))
                     })
                 }
@@ -210,9 +224,9 @@ impl MeosEnum for TBool {
         Self::SequenceSet(TBoolSequenceSet::from_inner(inner))
     }
 
-    fn from_mfjson(mfjson: &str) -> Self {
-        let cstr = CString::new(mfjson).unwrap();
-        factory::<Self>(unsafe { meos_call!(meos_sys::tbool_from_mfjson(cstr.as_ptr())) })
+    fn from_mfjson(mfjson: &str) -> Result<Self, crate::ParseError> {
+        crate::read_text(mfjson, |text| unsafe { meos_sys::tbool_from_mfjson(text) })
+            .map(factory::<Self>)
     }
 }
 
@@ -380,7 +394,7 @@ impl TryFrom<TBool> for TBoolInstant {
         if let TBool::Instant(new_value) = value {
             Ok(new_value)
         } else {
-            Err(ParseError)
+            Err(ParseError::new("The temporal value is not an instant"))
         }
     }
 }
@@ -391,7 +405,7 @@ impl TryFrom<TBool> for TBoolSequence {
         if let TBool::Sequence(new_value) = value {
             Ok(new_value)
         } else {
-            Err(ParseError)
+            Err(ParseError::new("The temporal value is not a sequence"))
         }
     }
 }
@@ -402,13 +416,13 @@ impl TryFrom<TBool> for TBoolSequenceSet {
         if let TBool::SequenceSet(new_value) = value {
             Ok(new_value)
         } else {
-            Err(ParseError)
+            Err(ParseError::new("The temporal value is not a sequence set"))
         }
     }
 }
 
 impl Collection for TBool {
-    impl_collection!(tnumber, bool);
+    impl_collection_of_time_span!(bool);
 
     fn contains(&self, content: &Self::Type) -> bool {
         let result = unsafe { meos_call!(meos_sys::ever_eq_tbool_bool(self.inner(), *content)) };
@@ -423,7 +437,6 @@ impl Temporal for TBool {
     type TSS = TBoolSequenceSet;
     type TBB = TsTzSpan;
     type Enum = TBool;
-    type TBoolType = TBool;
 
     impl_always_and_ever_value_equality_functions!(bool);
     fn from_inner_as_temporal(inner: *mut meos_sys::Temporal) -> Self {
@@ -484,26 +497,38 @@ impl Temporal for TBool {
             Some(factory::<Self::Enum>(result))
         }
     }
-    /// Not implemented for `tbool` types
-    fn at_values(&self, _: &[Self::Type]) -> Option<Self::Enum> {
-        unimplemented!("Not implemented for `tbool` types")
+    fn at_values(&self, values: &[Self::Type]) -> Option<Self::Enum> {
+        // MEOS has no set of booleans: the restriction is to the one value of `values`, or to
+        // every value when it holds both
+        match (values.contains(&true), values.contains(&false)) {
+            (true, true) => Some(self.clone()),
+            (true, false) => self.at_value(&true),
+            (false, true) => self.at_value(&false),
+            (false, false) => None,
+        }
     }
 
-    fn minus_value(&self, value: Self::Type) -> Option<Self::Enum> {
+    fn minus_value(&self, value: &Self::Type) -> Option<Self::Enum> {
         factory_or_none::<Self::Enum>(unsafe {
-            meos_call!(meos_sys::tbool_minus_value(self.inner(), value))
+            meos_call!(meos_sys::tbool_minus_value(self.inner(), *value))
         })
     }
-    /// Not implemented for `tbool` types
-    fn minus_values(&self, _: &[Self::Type]) -> Option<Self::Enum> {
-        unimplemented!("Not implemented for `tbool` types")
+    fn minus_values(&self, values: &[Self::Type]) -> Option<Self::Enum> {
+        // MEOS has no set of booleans: the restriction is to every value but the one of `values`,
+        // or to none when it holds both
+        match (values.contains(&true), values.contains(&false)) {
+            (true, true) => None,
+            (true, false) => self.minus_value(&true),
+            (false, true) => self.minus_value(&false),
+            (false, false) => Some(self.clone()),
+        }
     }
 
-    fn temporal_equal_value(&self, value: &Self::Type) -> Self {
+    fn temporal_eq_value(&self, value: &Self::Type) -> Self {
         Self::from_inner_as_temporal(unsafe { meos_call!(meos_sys::teq_tbool_bool(self.inner(), *value)) })
     }
 
-    fn temporal_not_equal_value(&self, value: &Self::Type) -> Self {
+    fn temporal_ne_value(&self, value: &Self::Type) -> Self {
         Self::from_inner_as_temporal(unsafe { meos_call!(meos_sys::tne_tbool_bool(self.inner(), *value)) })
     }
 }
@@ -598,8 +623,8 @@ mod tests {
         let mut values = tbool.values();
         values.sort_unstable();
         assert_eq!(values, [false, true]);
-        assert_eq!(tbool.ever_equal_than_value(false), Some(true));
-        assert_eq!(tbool.always_equal_than_value(true), Some(false));
+        assert_eq!(tbool.ever_eq_value(&false), Some(true));
+        assert_eq!(tbool.always_eq_value(&true), Some(false));
     }
 
     #[test]
@@ -635,10 +660,43 @@ mod tests {
         meos_initialize();
         meos_initialize_timezone("UTC");
         let tbool: TBool = "t@2001-01-01".parse().unwrap();
-        assert_eq!(tbool.minus_value(true), None);
+        assert_eq!(tbool.minus_value(&true), None);
         let TBool::Instant(instant) = tbool else {
             unreachable!("the text is an instant")
         };
-        assert_eq!(instant.minus_value(true), None);
+        assert_eq!(instant.minus_value(&true), None);
+    }
+
+    #[test]
+    fn temporal_booleans_compare_their_time_spans_as_their_bounding_boxes() {
+        meos_initialize();
+        meos_initialize_timezone("UTC");
+        let early: TBool = "[t@2001-01-01, f@2001-01-02]".parse().unwrap();
+        let late: TBool = "[t@2001-01-03, f@2001-01-04]".parse().unwrap();
+        assert!(!early.overlaps(&late));
+        assert!(early.is_left(&late));
+        assert!(early.is_over_or_left(&late));
+        assert!(!early.is_right(&late));
+        assert!(!early.is_over_or_right(&late));
+        assert!(!early.is_adjacent(&late));
+        assert!(!early.is_contained_in(&late));
+        assert!(late.is_right(&early));
+    }
+
+    #[test]
+    fn a_temporal_boolean_restricts_to_a_set_of_booleans() {
+        meos_initialize();
+        meos_initialize_timezone("UTC");
+        let tbool: TBool = "[t@2001-01-01, f@2001-01-02]".parse().unwrap();
+        assert_eq!(tbool.at_values(&[true]), tbool.at_value(&true));
+        assert_eq!(tbool.at_values(&[false, true]), Some(tbool.clone()));
+        assert_eq!(tbool.at_values(&[]), None);
+        assert_eq!(tbool.minus_values(&[true]), tbool.minus_value(&true));
+        assert_eq!(tbool.minus_values(&[true, false]), None);
+        assert_eq!(tbool.minus_values(&[]), Some(tbool.clone()));
+        let TBool::Sequence(sequence) = tbool.clone() else {
+            unreachable!("the text is a sequence")
+        };
+        assert_eq!(sequence.at_values(&[true, false]), Some(tbool));
     }
 }

@@ -57,6 +57,24 @@ pub(crate) unsafe fn take_meos_string(string: *mut std::ffi::c_char, size: usize
     owned
 }
 
+/// The decimal digits `Display` writes the floats of a value with, unless the format states a
+/// precision, as `{:.3}` does: the default of `PyMEOS`'s `as_text`.
+const DISPLAY_DECIMAL_DIGITS: usize = 15;
+
+/// Writes a value as the text MEOS writes it, for its `Display`: `out` is the MEOS output
+/// function of its type, called with the number of decimal digits and the size it states.
+pub(crate) fn write_meos_text(
+    f: &mut std::fmt::Formatter<'_>,
+    out: impl FnOnce(i32, *mut usize) -> *mut std::ffi::c_char,
+) -> std::fmt::Result {
+    let digits = i32::try_from(f.precision().unwrap_or(DISPLAY_DECIMAL_DIGITS))
+        .map_err(|_| std::fmt::Error)?;
+    let mut size = 0;
+    let text = meos_call!(out(digits, &raw mut size));
+    let text = unsafe { take_meos_string(text, size) }.ok_or(std::fmt::Error)?;
+    f.write_str(&text)
+}
+
 /// A value MEOS allocated, freed when dropped: the argument the crate builds for a MEOS
 /// call, or a result it reads before letting go of it.
 pub(crate) struct Owned<T>(std::ptr::NonNull<T>);
@@ -72,13 +90,6 @@ impl<T> Owned<T> {
 
     pub(crate) fn as_ptr(&self) -> *mut T {
         self.0.as_ptr()
-    }
-
-    /// Gives up ownership without freeing, for a caller that frees the value itself.
-    pub(crate) fn into_raw(self) -> *mut T {
-        let ptr = self.0.as_ptr();
-        std::mem::forget(self);
-        ptr
     }
 }
 

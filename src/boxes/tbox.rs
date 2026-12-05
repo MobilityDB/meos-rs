@@ -1,5 +1,5 @@
 use crate::utils::take_meos_string;
-use std::{cmp, ffi::CString, fmt::Debug, ptr};
+use std::{cmp, fmt::Debug, ptr};
 
 use crate::temporal::Temporal;
 use chrono::{DateTime, TimeDelta, TimeZone, Utc};
@@ -25,16 +25,14 @@ pub struct TBox {
 }
 
 impl MeosBox for TBox {
-    fn from_wkb(wkb: &[u8]) -> Self {
-        unsafe { Self::from_inner(meos_call!(meos_sys::tbox_from_wkb(wkb.as_ptr(), wkb.len()))) }
+    fn from_wkb(wkb: &[u8]) -> Result<Self, ParseError> {
+        crate::read_with(|| unsafe { meos_sys::tbox_from_wkb(wkb.as_ptr(), wkb.len()) })
+            .map(Self::from_inner)
     }
 
-    fn from_hexwkb(hexwkb: &[u8]) -> Self {
-        let c_hexwkb = CString::new(hexwkb).unwrap();
-        unsafe {
-            let inner = meos_call!(meos_sys::tbox_from_hexwkb(c_hexwkb.as_ptr()));
-            Self::from_inner(inner)
-        }
+    fn from_hexwkb(hexwkb: &str) -> Result<Self, ParseError> {
+        crate::read_text(hexwkb, |text| unsafe { meos_sys::tbox_from_hexwkb(text) })
+            .map(Self::from_inner)
     }
 
     fn from_temporal_span(value: TsTzSpan) -> Self {
@@ -735,6 +733,16 @@ impl cmp::PartialEq for TBox {
 
 impl cmp::Eq for TBox {}
 
+impl std::fmt::Display for TBox {
+    /// Writes the value as MEOS writes it, which `FromStr` reads, its floats with 15 decimal
+    /// digits or the precision of the format, as `{:.3}` states.
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        crate::utils::write_meos_text(f, |digits, size| unsafe {
+            meos_sys::tbox_out(self.inner(), digits, size)
+        })
+    }
+}
+
 impl Debug for TBox {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         let mut size = 0;
@@ -749,6 +757,10 @@ impl Clone for TBox {
         unsafe { Self::from_inner(meos_call!(meos_sys::tbox_copy(self.inner()))) }
     }
 }
+
+// SAFETY: as for a temporal value (`impl_simple_traits_for_temporal!`): one block MEOS
+// allocated, with no reference to the thread that made it.
+unsafe impl Send for TBox {}
 
 impl Drop for TBox {
     fn drop(&mut self) {
@@ -787,9 +799,6 @@ impl std::str::FromStr for TBox {
     /// assert_eq!(temporal_span, TsTzSpan::from_str("[2020-06-01, 2020-06-05]").unwrap());
     /// ```
     fn from_str(string: &str) -> Result<Self, Self::Err> {
-        CString::new(string).map_err(|_| ParseError).map(|string| {
-            let inner = unsafe { meos_call!(meos_sys::tbox_in(string.as_ptr())) };
-            Self::from_inner(inner)
-        })
+        crate::read_text(string, |text| unsafe { meos_sys::tbox_in(text) }).map(Self::from_inner)
     }
 }

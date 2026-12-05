@@ -5,7 +5,7 @@ use crate::{
     factory,
     temporal::{
         interpolation::TInterpolation,
-        tbool::{TBool, TBoolInstant, TBoolSequence, TBoolSequenceSet},
+        tbool::TBool,
         temporal::{
             impl_always_and_ever_value_equality_functions, impl_simple_traits_for_temporal,
             SimplifiableTemporal, Temporal,
@@ -19,11 +19,11 @@ use crate::{
 };
 use chrono::{DateTime, TimeZone};
 use geos::Geometry;
-use std::{ffi::CString, hash::Hash, mem, ptr, str::FromStr};
+use std::{hash::Hash, mem, ptr, str::FromStr};
 
 use super::tgeo::{
-    create_geogset, create_geomset, geometry_to_gserialized, geometry_to_gserialized_geog,
-    impl_tgeo_type, impl_tpoint_traits, take_geometry, TGeoTrait,
+    create_geogset, create_geomset, impl_tgeo_type, impl_tpoint_traits, take_geometry,
+    to_gserialized, TGeoTrait,
 };
 use super::tgeogpoint::TGeogPoint;
 

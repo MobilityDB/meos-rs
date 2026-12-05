@@ -1,5 +1,5 @@
 use crate::utils::take_meos_string;
-use std::ffi::{c_void, CString};
+use std::ffi::c_void;
 use std::ptr;
 
 use chrono::DateTime;
@@ -20,6 +20,10 @@ use crate::utils::from_owned_interval;
 pub struct TsTzSpanSet {
     _inner: ptr::NonNull<meos_sys::SpanSet>,
 }
+
+// SAFETY: as for a temporal value (`impl_simple_traits_for_temporal!`): one block MEOS
+// allocated, with no reference to the thread that made it.
+unsafe impl Send for TsTzSpanSet {}
 
 impl Drop for TsTzSpanSet {
     fn drop(&mut self) {
@@ -49,8 +53,10 @@ impl SpanSet for TsTzSpanSet {
         }
     }
 
-    fn width(&self, _ignore_gaps: bool) -> Self::Type {
-        unimplemented!("Not implemented for date")
+    fn width(&self, ignore_gaps: bool) -> Self::SubsetType {
+        crate::utils::from_owned_interval(unsafe {
+            meos_call!(meos_sys::tstzspanset_duration(self.inner(), ignore_gaps))
+        })
     }
 
     /// Return a new `TsTzSpanSet` with the lower and upper bounds shifted by `delta`.
@@ -271,16 +277,24 @@ impl Hash for TsTzSpanSet {
 impl std::str::FromStr for TsTzSpanSet {
     type Err = ParseError;
     fn from_str(string: &str) -> Result<Self, Self::Err> {
-        CString::new(string).map_err(|_| ParseError).map(|string| {
-            let inner = unsafe { meos_call!(meos_sys::tstzspanset_in(string.as_ptr())) };
-            Self::from_inner(inner)
-        })
+        crate::read_text(string, |text| unsafe { meos_sys::tstzspanset_in(text) })
+            .map(Self::from_inner)
     }
 }
 
 impl std::cmp::PartialEq for TsTzSpanSet {
     fn eq(&self, other: &Self) -> bool {
         unsafe { meos_call!(meos_sys::spanset_eq(self.inner(), other.inner())) }
+    }
+}
+
+impl std::fmt::Display for TsTzSpanSet {
+    /// Writes the value as MEOS writes it, which `FromStr` reads, its floats with 15 decimal
+    /// digits or the precision of the format, as `{:.3}` states.
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        crate::utils::write_meos_text(f, |digits, size| unsafe {
+            meos_sys::spanset_out(self.inner(), digits, size)
+        })
     }
 }
 

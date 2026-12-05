@@ -11,13 +11,12 @@ use chrono::{DateTime, TimeZone};
 
 use crate::{
     collections::{
-        base::{Collection, Span, SpanSet},
+        base::{impl_collection_of_time_span, Collection, Span, SpanSet},
         datetime::{TsTzSpan, TsTzSpanSet},
     },
     errors::ParseError,
     factory, factory_or_none, impl_from_str,
     temporal::{
-        tbool::{TBoolInstant, TBoolSequence, TBoolSequenceSet},
         temporal::{
             impl_always_and_ever_value_equality_functions, impl_ordered_temporal_functions,
             impl_simple_traits_for_temporal, OrderedTemporal, Temporal,
@@ -82,39 +81,11 @@ macro_rules! impl_ttext_traits {
     ($type:ty, $temporal_type:ident) => {
         paste::paste! {
             impl Collection for $type {
-                type Type = String;
+                impl_collection_of_time_span!(String);
 
                 fn contains(&self, content: &Self::Type) -> bool {
                     let result = unsafe { meos_call!(meos_sys::ever_eq_ttext_text(self.inner(), to_ctext(content).as_ptr())) };
                     result == 1
-                }
-
-                fn is_contained_in(&self, _: &Self) -> bool {
-                    unimplemented!("Not implemented for `ttext` types")
-                }
-
-                fn overlaps(&self, _: &Self) -> bool {
-                    unimplemented!("Not implemented for `ttext` types")
-                }
-
-                fn is_left(&self, _: &Self) -> bool {
-                    unimplemented!("Not implemented for `ttext` types")
-                }
-
-                fn is_over_or_left(&self, _: &Self) -> bool {
-                    unimplemented!("Not implemented for `ttext` types")
-                }
-
-                fn is_over_or_right(&self, _: &Self) -> bool {
-                    unimplemented!("Not implemented for `ttext` types")
-                }
-
-                fn is_right(&self, _: &Self) -> bool {
-                    unimplemented!("Not implemented for `ttext` types")
-                }
-
-                fn is_adjacent(&self, _: &Self) -> bool {
-                    unimplemented!("Not implemented for `ttext` types")
                 }
             }
 
@@ -139,7 +110,6 @@ macro_rules! impl_ttext_traits {
                 type TSS = TTextSequenceSet;
                 type TBB = TsTzSpan;
                 type Enum = TText;
-                type TBoolType = [<TBool $temporal_type>];
 
                 impl_always_and_ever_value_equality_functions!(text, to_ctext);
                 fn from_inner_as_temporal(inner: *mut meos_sys::Temporal) -> Self {
@@ -217,9 +187,9 @@ macro_rules! impl_ttext_traits {
                     }
                 }
 
-                fn minus_value(&self, value: Self::Type) -> Option<Self::Enum> {
+                fn minus_value(&self, value: &Self::Type) -> Option<Self::Enum> {
                     factory_or_none::<Self::Enum>(unsafe {
-                        meos_call!(meos_sys::ttext_minus_value(self.inner(), to_ctext(&value).as_ptr()))
+                        meos_call!(meos_sys::ttext_minus_value(self.inner(), to_ctext(value).as_ptr()))
                     })
                 }
 
@@ -230,14 +200,14 @@ macro_rules! impl_ttext_traits {
                     })
                 }
 
-                fn temporal_equal_value(&self, value: &Self::Type) -> Self::TBoolType {
-                    Self::TBoolType::from_inner_as_temporal(unsafe {
+                fn temporal_eq_value(&self, value: &Self::Type) -> TBool {
+                    factory::<TBool>(unsafe {
                         meos_call!(meos_sys::teq_ttext_text(self.inner(), to_ctext(value).as_ptr()))
                     })
                 }
 
-                fn temporal_not_equal_value(&self, value: &Self::Type) -> Self::TBoolType {
-                    Self::TBoolType::from_inner_as_temporal(unsafe {
+                fn temporal_ne_value(&self, value: &Self::Type) -> TBool {
+                    factory::<TBool>(unsafe {
                         meos_call!(meos_sys::tne_ttext_text(self.inner(), to_ctext(value).as_ptr()))
                     })
                 }
@@ -268,9 +238,9 @@ impl MeosEnum for TText {
         Self::SequenceSet(TTextSequenceSet::from_inner(inner))
     }
 
-    fn from_mfjson(mfjson: &str) -> Self {
-        let cstr = CString::new(mfjson).unwrap();
-        factory::<Self>(unsafe { meos_call!(meos_sys::ttext_from_mfjson(cstr.as_ptr())) })
+    fn from_mfjson(mfjson: &str) -> Result<Self, crate::ParseError> {
+        crate::read_text(mfjson, |text| unsafe { meos_sys::ttext_from_mfjson(text) })
+            .map(factory::<Self>)
     }
 }
 
@@ -443,7 +413,7 @@ impl TryFrom<TText> for TTextInstant {
         if let TText::Instant(new_value) = value {
             Ok(new_value)
         } else {
-            Err(ParseError)
+            Err(ParseError::new("The temporal value is not an instant"))
         }
     }
 }
@@ -454,7 +424,7 @@ impl TryFrom<TText> for TTextSequence {
         if let TText::Sequence(new_value) = value {
             Ok(new_value)
         } else {
-            Err(ParseError)
+            Err(ParseError::new("The temporal value is not a sequence"))
         }
     }
 }
@@ -465,13 +435,13 @@ impl TryFrom<TText> for TTextSequenceSet {
         if let TText::SequenceSet(new_value) = value {
             Ok(new_value)
         } else {
-            Err(ParseError)
+            Err(ParseError::new("The temporal value is not a sequence set"))
         }
     }
 }
 
 impl Collection for TText {
-    type Type = String;
+    impl_collection_of_time_span!(String);
 
     fn contains(&self, content: &Self::Type) -> bool {
         let result = unsafe {
@@ -481,34 +451,6 @@ impl Collection for TText {
             ))
         };
         result == 1
-    }
-
-    fn is_contained_in(&self, _: &Self) -> bool {
-        unimplemented!("Not implemented for `ttext` types")
-    }
-
-    fn overlaps(&self, _: &Self) -> bool {
-        unimplemented!("Not implemented for `ttext` types")
-    }
-
-    fn is_left(&self, _: &Self) -> bool {
-        unimplemented!("Not implemented for `ttext` types")
-    }
-
-    fn is_over_or_left(&self, _: &Self) -> bool {
-        unimplemented!("Not implemented for `ttext` types")
-    }
-
-    fn is_over_or_right(&self, _: &Self) -> bool {
-        unimplemented!("Not implemented for `ttext` types")
-    }
-
-    fn is_right(&self, _: &Self) -> bool {
-        unimplemented!("Not implemented for `ttext` types")
-    }
-
-    fn is_adjacent(&self, _: &Self) -> bool {
-        unimplemented!("Not implemented for `ttext` types")
     }
 }
 
@@ -532,7 +474,6 @@ impl Temporal for TText {
     type TSS = TTextSequenceSet;
     type TBB = TsTzSpan;
     type Enum = TText;
-    type TBoolType = TBool;
 
     impl_always_and_ever_value_equality_functions!(text, to_ctext);
     fn from_inner_as_temporal(inner: *mut meos_sys::Temporal) -> Self {
@@ -617,11 +558,11 @@ impl Temporal for TText {
         }
     }
 
-    fn minus_value(&self, value: Self::Type) -> Option<Self::Enum> {
+    fn minus_value(&self, value: &Self::Type) -> Option<Self::Enum> {
         factory_or_none::<Self::Enum>(unsafe {
             meos_call!(meos_sys::ttext_minus_value(
                 self.inner(),
-                to_ctext(&value).as_ptr()
+                to_ctext(value).as_ptr()
             ))
         })
     }
@@ -633,8 +574,8 @@ impl Temporal for TText {
         })
     }
 
-    fn temporal_equal_value(&self, value: &Self::Type) -> Self::TBoolType {
-        Self::TBoolType::from_inner_as_temporal(unsafe {
+    fn temporal_eq_value(&self, value: &Self::Type) -> TBool {
+        factory::<TBool>(unsafe {
             meos_call!(meos_sys::teq_ttext_text(
                 self.inner(),
                 to_ctext(value).as_ptr()
@@ -642,8 +583,8 @@ impl Temporal for TText {
         })
     }
 
-    fn temporal_not_equal_value(&self, value: &Self::Type) -> Self::TBoolType {
-        Self::TBoolType::from_inner_as_temporal(unsafe {
+    fn temporal_ne_value(&self, value: &Self::Type) -> TBool {
+        factory::<TBool>(unsafe {
             meos_call!(meos_sys::tne_ttext_text(
                 self.inner(),
                 to_ctext(value).as_ptr()
@@ -722,14 +663,14 @@ mod tests {
         meos_initialize_timezone("UTC");
         let ttext: TText = "{\"a\"@2001-01-01, \"b\"@2001-01-02}".parse().unwrap();
         let b = || "b".to_owned();
-        assert_eq!(ttext.ever_equal_than_value(b()), Some(true));
-        assert_eq!(ttext.always_equal_than_value(b()), Some(false));
-        assert_eq!(ttext.ever_less_than_value(b()), Some(true));
-        assert_eq!(ttext.always_greater_than_value(b()), Some(false));
+        assert_eq!(ttext.ever_eq_value(&b()), Some(true));
+        assert_eq!(ttext.always_eq_value(&b()), Some(false));
+        assert_eq!(ttext.ever_lt_value(&b()), Some(true));
+        assert_eq!(ttext.always_gt_value(&b()), Some(false));
         assert!(Collection::contains(&ttext, &"a".to_owned()));
         let at_b: TBool = "{f@2001-01-01, t@2001-01-02}".parse().unwrap();
-        assert_eq!(ttext.temporal_equal_value(&b()), at_b);
-        assert_eq!(ttext.temporal_greater_than_value(&"a".to_owned()), at_b);
+        assert_eq!(ttext.temporal_eq_value(&b()), at_b);
+        assert_eq!(ttext.temporal_gt_value(&"a".to_owned()), at_b);
     }
 
     #[test]
@@ -743,7 +684,7 @@ mod tests {
         let at: TText = "{\"a\"@2001-01-01, \"a\"@2001-01-03}".parse().unwrap();
         let minus: TText = "{\"b\"@2001-01-02}".parse().unwrap();
         assert_eq!(ttext.at_value(&a()), Some(at.clone()));
-        assert_eq!(ttext.minus_value(a()), Some(minus.clone()));
+        assert_eq!(ttext.minus_value(&a()), Some(minus.clone()));
         assert_eq!(ttext.at_values(&[a()]), Some(at));
         assert_eq!(ttext.minus_values(&[a()]), Some(minus));
     }
@@ -753,10 +694,10 @@ mod tests {
         meos_initialize();
         meos_initialize_timezone("UTC");
         let ttext: TText = "\"a\"@2001-01-01".parse().unwrap();
-        assert_eq!(ttext.minus_value("a".to_owned()), None);
+        assert_eq!(ttext.minus_value(&"a".to_owned()), None);
         assert_eq!(ttext.minus_values(&["a".to_owned()]), None);
         let instant = TTextInstant::from_value_and_timestamp("a".to_owned(), day(1));
-        assert_eq!(instant.minus_value("a".to_owned()), None);
+        assert_eq!(instant.minus_value(&"a".to_owned()), None);
     }
 
     #[test]
@@ -771,5 +712,27 @@ mod tests {
         let span: TsTzSpan = "[2001-01-01, 2001-01-02]".parse().unwrap();
         let sequence = TTextSequence::from_value_and_tstz_span::<chrono::Utc>("a", &span);
         assert_eq!(sequence.start_value(), "a");
+    }
+
+    #[test]
+    fn temporal_texts_compare_their_time_spans_as_their_bounding_boxes() {
+        meos_initialize();
+        meos_initialize_timezone("UTC");
+        // The time span of `early` ends where the one of `late` starts, without the instant.
+        let early: TText = "[AAA@2001-01-01, AAA@2001-01-02)".parse().unwrap();
+        let late: TText = "[AAA@2001-01-02, BBB@2001-01-03]".parse().unwrap();
+        assert!(!early.overlaps(&late));
+        assert!(early.is_adjacent(&late));
+        assert!(early.is_left(&late));
+        assert!(early.is_over_or_left(&late));
+        assert!(!early.is_right(&late));
+        assert!(!early.is_contained_in(&late));
+        let TText::Sequence(sequence) = early else {
+            unreachable!("the text is a sequence")
+        };
+        let TText::Sequence(other) = late else {
+            unreachable!("the text is a sequence")
+        };
+        assert!(sequence.is_adjacent(&other));
     }
 }
