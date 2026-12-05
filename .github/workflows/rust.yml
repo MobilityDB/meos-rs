@@ -153,15 +153,20 @@ jobs:
 
     # The pinned bindgen over the installed headers, keeping the catalog's names, must write
     # the committed FFI: a MEOS change the FFI has not taken surfaces here.
+    # Where tools/refresh.conf's CATALOG_DEST stages it, which regenerate.sh and
+    # check_drift.py read
+    - name: Stage the catalog
+      run: cp "${{ steps.provision.outputs.catalog-path }}" sys/meos-idl.json
+
     - name: Regenerate the FFI with bindgen
-      run: bash sys/regenerate.sh "${{ steps.provision.outputs.libmeos-prefix }}" "${{ steps.provision.outputs.catalog-path }}"
+      run: bash sys/regenerate.sh "${{ steps.provision.outputs.libmeos-prefix }}"
 
     - name: Assert the committed FFI is bindgen's output
       run: git diff --exit-code sys/prebuilt-bindings/meos.rs sys/wrapper.h sys/allowlist.txt
 
     # Every bound function is a catalog function of the same arity.
     - name: Check the FFI against the catalog
-      run: python3 sys/check_drift.py "${{ steps.provision.outputs.catalog-path }}" sys/prebuilt-bindings/meos.rs
+      run: python3 sys/check_drift.py
 
   test-bundled:
     name: Test (bundled MEOS)
