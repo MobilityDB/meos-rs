@@ -830,7 +830,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Insert a bounding box into the RTree index"]
-    pub fn rtree_insert(rtree: *mut RTree, box_: *mut ::std::os::raw::c_void, id: int64) -> bool;
+    pub fn rtree_insert(rtree: *mut RTree, bbox: *mut ::std::os::raw::c_void, id: int64) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Build an RTree from all of its entries at once"]
@@ -980,7 +980,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Insert a bounding box into an in-memory space-partitioning index"]
-    pub fn sptree_insert(sptree: *mut SPTree, box_: *mut ::std::os::raw::c_void, id: int64)
+    pub fn sptree_insert(sptree: *mut SPTree, bbox: *mut ::std::os::raw::c_void, id: int64)
     -> bool;
 }
 unsafe extern "C" {
@@ -4223,14 +4223,14 @@ unsafe extern "C" {
 unsafe extern "C" {
     #[doc = " Return the ASCII hex-encoded Well-Known Binary (HexWKB) representation of a temporal box"]
     pub fn tbox_as_hexwkb(
-        box_: *const TBox,
+        bbox: *const TBox,
         variant: u8,
         size_out: *mut usize,
     ) -> *mut ::std::os::raw::c_char;
 }
 unsafe extern "C" {
     #[doc = " Return the Well-Known Binary (WKB) representation of a temporal box"]
-    pub fn tbox_as_wkb(box_: *const TBox, variant: u8, size_out: *mut usize) -> *mut u8;
+    pub fn tbox_as_wkb(bbox: *const TBox, variant: u8, size_out: *mut usize) -> *mut u8;
 }
 unsafe extern "C" {
     #[doc = " Return a temporal box from its ASCII hex-encoded Well-Known Binary (WKB) representation"]
@@ -4247,7 +4247,7 @@ unsafe extern "C" {
 unsafe extern "C" {
     #[doc = " Return the Well-Known Text (WKT) representation of a temporal box"]
     pub fn tbox_out(
-        box_: *const TBox,
+        bbox: *const TBox,
         maxdd: ::std::os::raw::c_int,
         size_out: *mut usize,
     ) -> *mut ::std::os::raw::c_char;
@@ -4286,7 +4286,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return a copy of a temporal box"]
-    pub fn tbox_copy(box_: *const TBox) -> *mut TBox;
+    pub fn tbox_copy(bbox: *const TBox) -> *mut TBox;
 }
 unsafe extern "C" {
     #[doc = " Return a temporal box from a number span and a timestamptz span"]
@@ -4318,19 +4318,19 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Convert a temporal box into an integer span"]
-    pub fn tbox_to_intspan(box_: *const TBox) -> *mut Span;
+    pub fn tbox_to_intspan(bbox: *const TBox) -> *mut Span;
 }
 unsafe extern "C" {
     #[doc = " Convert a temporal box into a big integer span"]
-    pub fn tbox_to_bigintspan(box_: *const TBox) -> *mut Span;
+    pub fn tbox_to_bigintspan(bbox: *const TBox) -> *mut Span;
 }
 unsafe extern "C" {
     #[doc = " Convert a temporal box into a float span"]
-    pub fn tbox_to_floatspan(box_: *const TBox) -> *mut Span;
+    pub fn tbox_to_floatspan(bbox: *const TBox) -> *mut Span;
 }
 unsafe extern "C" {
     #[doc = " Convert a temporal box into a timestamptz span"]
-    pub fn tbox_to_tstzspan(box_: *const TBox) -> *mut Span;
+    pub fn tbox_to_tstzspan(bbox: *const TBox) -> *mut Span;
 }
 unsafe extern "C" {
     #[doc = " Convert a timestamptz into a temporal box"]
@@ -4338,152 +4338,152 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the 32-bit hash of a temporal box"]
-    pub fn tbox_hash(box_: *const TBox) -> uint32;
+    pub fn tbox_hash(bbox: *const TBox) -> uint32;
 }
 unsafe extern "C" {
     #[doc = " Return the 64-bit hash of a temporal box using a seed"]
-    pub fn tbox_hash_extended(box_: *const TBox, seed: uint64) -> uint64;
+    pub fn tbox_hash_extended(bbox: *const TBox, seed: uint64) -> uint64;
 }
 unsafe extern "C" {
     #[doc = " Return true if a temporal box has time dimension"]
-    pub fn tbox_hast(box_: *const TBox) -> bool;
+    pub fn tbox_hast(bbox: *const TBox) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if a temporal box has value dimension"]
-    pub fn tbox_hasx(box_: *const TBox) -> bool;
+    pub fn tbox_hasx(bbox: *const TBox) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return in the last argument the maximum T value of a temporal box"]
-    pub fn tbox_tmax(box_: *const TBox, result: *mut TimestampTz) -> bool;
+    pub fn tbox_tmax(bbox: *const TBox, result: *mut TimestampTz) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return in the last argument whether the maximum T value of a temporal box is inclusive"]
-    pub fn tbox_tmax_inc(box_: *const TBox, result: *mut bool) -> bool;
+    pub fn tbox_tmax_inc(bbox: *const TBox, result: *mut bool) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return in the last argument the minimum T value of a temporal box"]
-    pub fn tbox_tmin(box_: *const TBox, result: *mut TimestampTz) -> bool;
+    pub fn tbox_tmin(bbox: *const TBox, result: *mut TimestampTz) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return in the last argument whether the minimum T value of a temporal box is inclusive"]
-    pub fn tbox_tmin_inc(box_: *const TBox, result: *mut bool) -> bool;
+    pub fn tbox_tmin_inc(bbox: *const TBox, result: *mut bool) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return in the last argument the maximum X value of a temporal box as a double"]
-    pub fn tbox_xmax(box_: *const TBox, result: *mut f64) -> bool;
+    pub fn tbox_xmax(bbox: *const TBox, result: *mut f64) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return in the last argument whether the maximum X value of a temporal box is inclusive"]
-    pub fn tbox_xmax_inc(box_: *const TBox, result: *mut bool) -> bool;
+    pub fn tbox_xmax_inc(bbox: *const TBox, result: *mut bool) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return in the last argument the minimum X value of a temporal box as a double"]
-    pub fn tbox_xmin(box_: *const TBox, result: *mut f64) -> bool;
+    pub fn tbox_xmin(bbox: *const TBox, result: *mut f64) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return in the last argument whether the minimum X value of a temporal box is inclusive"]
-    pub fn tbox_xmin_inc(box_: *const TBox, result: *mut bool) -> bool;
+    pub fn tbox_xmin_inc(bbox: *const TBox, result: *mut bool) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return in the last argument the maximum X value of a temporal box"]
-    pub fn tboxfloat_xmax(box_: *const TBox, result: *mut f64) -> bool;
+    pub fn tboxfloat_xmax(bbox: *const TBox, result: *mut f64) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return in the last argument the minimum X value of a temporal box"]
-    pub fn tboxfloat_xmin(box_: *const TBox, result: *mut f64) -> bool;
+    pub fn tboxfloat_xmin(bbox: *const TBox, result: *mut f64) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return in the last argument the maximum X value of a temporal box"]
-    pub fn tboxint_xmax(box_: *const TBox, result: *mut ::std::os::raw::c_int) -> bool;
+    pub fn tboxint_xmax(bbox: *const TBox, result: *mut ::std::os::raw::c_int) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return in the last argument the maximum X value of a temporal box"]
-    pub fn tboxbigint_xmax(box_: *const TBox, result: *mut int64) -> bool;
+    pub fn tboxbigint_xmax(bbox: *const TBox, result: *mut int64) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return in the last argument the minimum X value of a temporal box"]
-    pub fn tboxint_xmin(box_: *const TBox, result: *mut ::std::os::raw::c_int) -> bool;
+    pub fn tboxint_xmin(bbox: *const TBox, result: *mut ::std::os::raw::c_int) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return in the last argument the minimum X value of a temporal box"]
-    pub fn tboxbigint_xmin(box_: *const TBox, result: *mut int64) -> bool;
+    pub fn tboxbigint_xmin(bbox: *const TBox, result: *mut int64) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return a temporal box with the value span expanded/decreased by a double"]
-    pub fn tfloatbox_expand(box_: *const TBox, d: f64) -> *mut TBox;
+    pub fn tfloatbox_expand(bbox: *const TBox, d: f64) -> *mut TBox;
 }
 unsafe extern "C" {
     #[doc = " Return a temporal box with the value span expanded/decreased by an integer"]
-    pub fn tintbox_expand(box_: *const TBox, i: ::std::os::raw::c_int) -> *mut TBox;
+    pub fn tintbox_expand(bbox: *const TBox, i: ::std::os::raw::c_int) -> *mut TBox;
 }
 unsafe extern "C" {
     #[doc = " Return a temporal box with the time span expanded/decreased by an interval"]
-    pub fn tbox_expand_time(box_: *const TBox, interv: *const Interval) -> *mut TBox;
+    pub fn tbox_expand_time(bbox: *const TBox, interv: *const Interval) -> *mut TBox;
 }
 unsafe extern "C" {
     #[doc = " Return a temporal box with the precision of the value span set to a number of decimal places"]
-    pub fn tbox_round(box_: *const TBox, maxdd: ::std::os::raw::c_int) -> *mut TBox;
+    pub fn tbox_round(bbox: *const TBox, maxdd: ::std::os::raw::c_int) -> *mut TBox;
 }
 unsafe extern "C" {
     #[doc = " Return a temporal float box with the value span scaled to a width"]
-    pub fn tfloatbox_scale_value(box_: *const TBox, width: f64) -> *mut TBox;
+    pub fn tfloatbox_scale_value(bbox: *const TBox, width: f64) -> *mut TBox;
 }
 unsafe extern "C" {
     #[doc = " Return a temporal float box with the value span shifted by a value and scaled to a width"]
-    pub fn tfloatbox_shift_scale_value(box_: *const TBox, shift: f64, width: f64) -> *mut TBox;
+    pub fn tfloatbox_shift_scale_value(bbox: *const TBox, shift: f64, width: f64) -> *mut TBox;
 }
 unsafe extern "C" {
     #[doc = " Return a temporal float box with the value span shifted by a value"]
-    pub fn tfloatbox_shift_value(box_: *const TBox, shift: f64) -> *mut TBox;
+    pub fn tfloatbox_shift_value(bbox: *const TBox, shift: f64) -> *mut TBox;
 }
 unsafe extern "C" {
     #[doc = " Return a temporal integer box with the value span scaled to a width"]
-    pub fn tintbox_scale_value(box_: *const TBox, width: ::std::os::raw::c_int) -> *mut TBox;
+    pub fn tintbox_scale_value(bbox: *const TBox, width: ::std::os::raw::c_int) -> *mut TBox;
 }
 unsafe extern "C" {
     #[doc = " Return a temporal integer box with the value span shifted by a value and scaled to a width"]
     pub fn tintbox_shift_scale_value(
-        box_: *const TBox,
+        bbox: *const TBox,
         shift: ::std::os::raw::c_int,
         width: ::std::os::raw::c_int,
     ) -> *mut TBox;
 }
 unsafe extern "C" {
     #[doc = " Return a temporal integer box with the value span shifted by a value"]
-    pub fn tintbox_shift_value(box_: *const TBox, shift: ::std::os::raw::c_int) -> *mut TBox;
+    pub fn tintbox_shift_value(bbox: *const TBox, shift: ::std::os::raw::c_int) -> *mut TBox;
 }
 unsafe extern "C" {
     #[doc = " Return a temporal box with the time span scaled by an interval"]
-    pub fn tbox_scale_time(box_: *const TBox, duration: *const Interval) -> *mut TBox;
+    pub fn tbox_scale_time(bbox: *const TBox, duration: *const Interval) -> *mut TBox;
 }
 unsafe extern "C" {
     #[doc = " Return a temporal box with the time span shifted and scaled by two intervals"]
     pub fn tbox_shift_scale_time(
-        box_: *const TBox,
+        bbox: *const TBox,
         shift: *const Interval,
         duration: *const Interval,
     ) -> *mut TBox;
 }
 unsafe extern "C" {
     #[doc = " Return a temporal box with the time span shifted by an interval"]
-    pub fn tbox_shift_time(box_: *const TBox, shift: *const Interval) -> *mut TBox;
+    pub fn tbox_shift_time(bbox: *const TBox, shift: *const Interval) -> *mut TBox;
 }
 unsafe extern "C" {
     #[doc = " Return a temporal box with the value span expanded/decreased by a big integer"]
-    pub fn tbigintbox_expand(box_: *const TBox, i: int64) -> *mut TBox;
+    pub fn tbigintbox_expand(bbox: *const TBox, i: int64) -> *mut TBox;
 }
 unsafe extern "C" {
     #[doc = " Return a temporal big integer box with the value span scaled to a width"]
-    pub fn tbigintbox_scale_value(box_: *const TBox, width: int64) -> *mut TBox;
+    pub fn tbigintbox_scale_value(bbox: *const TBox, width: int64) -> *mut TBox;
 }
 unsafe extern "C" {
     #[doc = " Return a temporal big integer box with the value span shifted by a value and scaled to a width"]
-    pub fn tbigintbox_shift_scale_value(box_: *const TBox, shift: int64, width: int64)
+    pub fn tbigintbox_shift_scale_value(bbox: *const TBox, shift: int64, width: int64)
     -> *mut TBox;
 }
 unsafe extern "C" {
     #[doc = " Return a temporal big integer box with the value span shifted by a value"]
-    pub fn tbigintbox_shift_value(box_: *const TBox, shift: int64) -> *mut TBox;
+    pub fn tbigintbox_shift_value(bbox: *const TBox, shift: int64) -> *mut TBox;
 }
 unsafe extern "C" {
     #[doc = " Return the union of two temporal boxes"]
@@ -4547,147 +4547,147 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if the box of a number span and a temporal box are adjacent"]
-    pub fn adjacent_numspan_tbox(s: *const Span, box_: *const TBox) -> bool;
+    pub fn adjacent_numspan_tbox(s: *const Span, bbox: *const TBox) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if a temporal box and the box of a number span are adjacent"]
-    pub fn adjacent_tbox_numspan(box_: *const TBox, s: *const Span) -> bool;
+    pub fn adjacent_tbox_numspan(bbox: *const TBox, s: *const Span) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if a temporal box and the box of a timestamptz span are adjacent"]
-    pub fn adjacent_tbox_tstzspan(box_: *const TBox, s: *const Span) -> bool;
+    pub fn adjacent_tbox_tstzspan(bbox: *const TBox, s: *const Span) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the box of a timestamptz span and a temporal box are adjacent"]
-    pub fn adjacent_tstzspan_tbox(s: *const Span, box_: *const TBox) -> bool;
+    pub fn adjacent_tstzspan_tbox(s: *const Span, bbox: *const TBox) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the box of a number span is contained in a temporal box"]
-    pub fn contained_numspan_tbox(s: *const Span, box_: *const TBox) -> bool;
+    pub fn contained_numspan_tbox(s: *const Span, bbox: *const TBox) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if a temporal box is contained in the box of a number span"]
-    pub fn contained_tbox_numspan(box_: *const TBox, s: *const Span) -> bool;
+    pub fn contained_tbox_numspan(bbox: *const TBox, s: *const Span) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if a temporal box is contained in the box of a timestamptz span"]
-    pub fn contained_tbox_tstzspan(box_: *const TBox, s: *const Span) -> bool;
+    pub fn contained_tbox_tstzspan(bbox: *const TBox, s: *const Span) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the box of a timestamptz span is contained in a temporal box"]
-    pub fn contained_tstzspan_tbox(s: *const Span, box_: *const TBox) -> bool;
+    pub fn contained_tstzspan_tbox(s: *const Span, bbox: *const TBox) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the box of a number span contains a temporal box"]
-    pub fn contains_numspan_tbox(s: *const Span, box_: *const TBox) -> bool;
+    pub fn contains_numspan_tbox(s: *const Span, bbox: *const TBox) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if a temporal box contains the box of a number span"]
-    pub fn contains_tbox_numspan(box_: *const TBox, s: *const Span) -> bool;
+    pub fn contains_tbox_numspan(bbox: *const TBox, s: *const Span) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if a temporal box contains the box of a timestamptz span"]
-    pub fn contains_tbox_tstzspan(box_: *const TBox, s: *const Span) -> bool;
+    pub fn contains_tbox_tstzspan(bbox: *const TBox, s: *const Span) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the box of a timestamptz span contains a temporal box"]
-    pub fn contains_tstzspan_tbox(s: *const Span, box_: *const TBox) -> bool;
+    pub fn contains_tstzspan_tbox(s: *const Span, bbox: *const TBox) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the box of a number span and a temporal box overlap"]
-    pub fn overlaps_numspan_tbox(s: *const Span, box_: *const TBox) -> bool;
+    pub fn overlaps_numspan_tbox(s: *const Span, bbox: *const TBox) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if a temporal box and the box of a number span overlap"]
-    pub fn overlaps_tbox_numspan(box_: *const TBox, s: *const Span) -> bool;
+    pub fn overlaps_tbox_numspan(bbox: *const TBox, s: *const Span) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if a temporal box and the box of a timestamptz span overlap"]
-    pub fn overlaps_tbox_tstzspan(box_: *const TBox, s: *const Span) -> bool;
+    pub fn overlaps_tbox_tstzspan(bbox: *const TBox, s: *const Span) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the box of a timestamptz span and a temporal box overlap"]
-    pub fn overlaps_tstzspan_tbox(s: *const Span, box_: *const TBox) -> bool;
+    pub fn overlaps_tstzspan_tbox(s: *const Span, bbox: *const TBox) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the box of a number span and a temporal box are equal in the common dimensions"]
-    pub fn same_numspan_tbox(s: *const Span, box_: *const TBox) -> bool;
+    pub fn same_numspan_tbox(s: *const Span, bbox: *const TBox) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if a temporal box and the box of a number span are equal in the common dimensions"]
-    pub fn same_tbox_numspan(box_: *const TBox, s: *const Span) -> bool;
+    pub fn same_tbox_numspan(bbox: *const TBox, s: *const Span) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if a temporal box and the box of a timestamptz span are equal in the common dimensions"]
-    pub fn same_tbox_tstzspan(box_: *const TBox, s: *const Span) -> bool;
+    pub fn same_tbox_tstzspan(bbox: *const TBox, s: *const Span) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the box of a timestamptz span and a temporal box are equal in the common dimensions"]
-    pub fn same_tstzspan_tbox(s: *const Span, box_: *const TBox) -> bool;
+    pub fn same_tstzspan_tbox(s: *const Span, bbox: *const TBox) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if a temporal box is after the box of a timestamptz span"]
-    pub fn after_tbox_tstzspan(box_: *const TBox, s: *const Span) -> bool;
+    pub fn after_tbox_tstzspan(bbox: *const TBox, s: *const Span) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the box of a timestamptz span is after a temporal box"]
-    pub fn after_tstzspan_tbox(s: *const Span, box_: *const TBox) -> bool;
+    pub fn after_tstzspan_tbox(s: *const Span, bbox: *const TBox) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if a temporal box is before the box of a timestamptz span"]
-    pub fn before_tbox_tstzspan(box_: *const TBox, s: *const Span) -> bool;
+    pub fn before_tbox_tstzspan(bbox: *const TBox, s: *const Span) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the box of a timestamptz span is before a temporal box"]
-    pub fn before_tstzspan_tbox(s: *const Span, box_: *const TBox) -> bool;
+    pub fn before_tstzspan_tbox(s: *const Span, bbox: *const TBox) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the box of a number span is to the left of a temporal box"]
-    pub fn left_numspan_tbox(s: *const Span, box_: *const TBox) -> bool;
+    pub fn left_numspan_tbox(s: *const Span, bbox: *const TBox) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if a temporal box is to the left of the box of a number span"]
-    pub fn left_tbox_numspan(box_: *const TBox, s: *const Span) -> bool;
+    pub fn left_tbox_numspan(bbox: *const TBox, s: *const Span) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if a temporal box is not before the box of a timestamptz span"]
-    pub fn overafter_tbox_tstzspan(box_: *const TBox, s: *const Span) -> bool;
+    pub fn overafter_tbox_tstzspan(bbox: *const TBox, s: *const Span) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the box of a timestamptz span is not before a temporal box"]
-    pub fn overafter_tstzspan_tbox(s: *const Span, box_: *const TBox) -> bool;
+    pub fn overafter_tstzspan_tbox(s: *const Span, bbox: *const TBox) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if a temporal box is not after the box of a timestamptz span"]
-    pub fn overbefore_tbox_tstzspan(box_: *const TBox, s: *const Span) -> bool;
+    pub fn overbefore_tbox_tstzspan(bbox: *const TBox, s: *const Span) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the box of a timestamptz span is not after a temporal box"]
-    pub fn overbefore_tstzspan_tbox(s: *const Span, box_: *const TBox) -> bool;
+    pub fn overbefore_tstzspan_tbox(s: *const Span, bbox: *const TBox) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the box of a number span does not extend to the right of a temporal box"]
-    pub fn overleft_numspan_tbox(s: *const Span, box_: *const TBox) -> bool;
+    pub fn overleft_numspan_tbox(s: *const Span, bbox: *const TBox) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if a temporal box does not extend to the right of the box of a number span"]
-    pub fn overleft_tbox_numspan(box_: *const TBox, s: *const Span) -> bool;
+    pub fn overleft_tbox_numspan(bbox: *const TBox, s: *const Span) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the box of a number span does not extend to the left of a temporal box"]
-    pub fn overright_numspan_tbox(s: *const Span, box_: *const TBox) -> bool;
+    pub fn overright_numspan_tbox(s: *const Span, bbox: *const TBox) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if a temporal box does not extend to the left of the box of a number span"]
-    pub fn overright_tbox_numspan(box_: *const TBox, s: *const Span) -> bool;
+    pub fn overright_tbox_numspan(bbox: *const TBox, s: *const Span) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the box of a number span is to the right of a temporal box"]
-    pub fn right_numspan_tbox(s: *const Span, box_: *const TBox) -> bool;
+    pub fn right_numspan_tbox(s: *const Span, bbox: *const TBox) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if a temporal box is to the right of the box of a number span"]
-    pub fn right_tbox_numspan(box_: *const TBox, s: *const Span) -> bool;
+    pub fn right_tbox_numspan(bbox: *const TBox, s: *const Span) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return -1, 0, or 1 depending on whether the first temporal box is less than, equal to, or greater than the second one"]
@@ -4719,7 +4719,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the sort key of a temporal box, the bytes whose unsigned byte order is the order of #tbox_cmp and whose byte equality is #tbox_eq"]
-    pub fn tbox_sortkey(box_: *const TBox, size: *mut usize) -> *mut u8;
+    pub fn tbox_sortkey(bbox: *const TBox, size: *mut usize) -> *mut u8;
 }
 unsafe extern "C" {
     #[doc = " Return a temporal boolean from its MF-JSON representation"]
@@ -5433,7 +5433,7 @@ unsafe extern "C" {
     #[doc = " Return the occurrence of a temporal value at an origin"]
     pub fn temporal_occurrence(
         temp: *const Temporal,
-        ref_: TimestampTz,
+        reference: TimestampTz,
         origin: TimestampTz,
     ) -> *mut Temporal;
 }
@@ -5441,7 +5441,7 @@ unsafe extern "C" {
     #[doc = " Return the origins at which the occurrence of a temporal value meets a period"]
     pub fn temporal_occurrence_origins(
         temp: *const Temporal,
-        ref_: TimestampTz,
+        reference: TimestampTz,
         origins: *const Set,
         s: *const Span,
     ) -> *mut Set;
@@ -5450,7 +5450,7 @@ unsafe extern "C" {
     #[doc = " Return the occurrences of a temporal value that meet a period, with their origins"]
     pub fn temporal_occurrences(
         temp: *const Temporal,
-        ref_: TimestampTz,
+        reference: TimestampTz,
         origins: *const Set,
         s: *const Span,
         occ_origins: *mut *mut TimestampTz,
@@ -5747,7 +5747,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return a temporal number restricted to a temporal box"]
-    pub fn tnumber_at_tbox(temp: *const Temporal, box_: *const TBox) -> *mut Temporal;
+    pub fn tnumber_at_tbox(temp: *const Temporal, bbox: *const TBox) -> *mut Temporal;
 }
 unsafe extern "C" {
     #[doc = " Return a temporal value restricted to the complement of a span of base values"]
@@ -5759,7 +5759,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return a temporal number restricted to the complement of a temporal box"]
-    pub fn tnumber_minus_tbox(temp: *const Temporal, box_: *const TBox) -> *mut Temporal;
+    pub fn tnumber_minus_tbox(temp: *const Temporal, bbox: *const TBox) -> *mut Temporal;
 }
 unsafe extern "C" {
     #[doc = " Return a temporal text restricted to a text"]
@@ -6090,7 +6090,7 @@ unsafe extern "C" {
 unsafe extern "C" {
     #[doc = " Return 1 if a temporal number always lies in a temporal box, 0 if not, and -1 on error"]
     pub fn always_overlaps_tbox_tnumber(
-        box_: *const TBox,
+        bbox: *const TBox,
         temp: *const Temporal,
     ) -> ::std::os::raw::c_int;
 }
@@ -6112,7 +6112,7 @@ unsafe extern "C" {
     #[doc = " Return 1 if a temporal number always lies in a temporal box, 0 if not, and -1 on error"]
     pub fn always_overlaps_tnumber_tbox(
         temp: *const Temporal,
-        box_: *const TBox,
+        bbox: *const TBox,
     ) -> ::std::os::raw::c_int;
 }
 unsafe extern "C" {
@@ -6411,7 +6411,7 @@ unsafe extern "C" {
 unsafe extern "C" {
     #[doc = " Return 1 if a temporal number ever lies in a temporal box, 0 if not, and -1 on error"]
     pub fn ever_overlaps_tbox_tnumber(
-        box_: *const TBox,
+        bbox: *const TBox,
         temp: *const Temporal,
     ) -> ::std::os::raw::c_int;
 }
@@ -6433,7 +6433,7 @@ unsafe extern "C" {
     #[doc = " Return 1 if a temporal number ever lies in a temporal box, 0 if not, and -1 on error"]
     pub fn ever_overlaps_tnumber_tbox(
         temp: *const Temporal,
-        box_: *const TBox,
+        bbox: *const TBox,
     ) -> ::std::os::raw::c_int;
 }
 unsafe extern "C" {
@@ -6769,7 +6769,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a temporal box and the bounding box of a temporal number are adjacent"]
-    pub fn adjacent_tbox_tnumber(box_: *const TBox, temp: *const Temporal) -> bool;
+    pub fn adjacent_tbox_tnumber(bbox: *const TBox, temp: *const Temporal) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the time spans of two temporal values are adjacent"]
@@ -6785,7 +6785,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if the bounding box of a temporal number and a temporal box are adjacent"]
-    pub fn adjacent_tnumber_tbox(temp: *const Temporal, box_: *const TBox) -> bool;
+    pub fn adjacent_tnumber_tbox(temp: *const Temporal, bbox: *const TBox) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the bounding boxes of two temporal numbers are adjacent"]
@@ -6801,7 +6801,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a temporal box is contained in the bounding box of a temporal number"]
-    pub fn contained_tbox_tnumber(box_: *const TBox, temp: *const Temporal) -> bool;
+    pub fn contained_tbox_tnumber(bbox: *const TBox, temp: *const Temporal) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the time span of the first temporal value is contained in the one of the second temporal value"]
@@ -6817,7 +6817,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if the bounding box of a temporal number is contained in a temporal box"]
-    pub fn contained_tnumber_tbox(temp: *const Temporal, box_: *const TBox) -> bool;
+    pub fn contained_tnumber_tbox(temp: *const Temporal, bbox: *const TBox) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the bounding box of the first temporal number is contained in the one of the second temporal number"]
@@ -6833,7 +6833,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a temporal box contains the bounding box of a temporal number"]
-    pub fn contains_tbox_tnumber(box_: *const TBox, temp: *const Temporal) -> bool;
+    pub fn contains_tbox_tnumber(bbox: *const TBox, temp: *const Temporal) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the time span of a temporal value contains a timestamptz span"]
@@ -6849,7 +6849,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if the bounding box of a temporal number contains a temporal box"]
-    pub fn contains_tnumber_tbox(temp: *const Temporal, box_: *const TBox) -> bool;
+    pub fn contains_tnumber_tbox(temp: *const Temporal, bbox: *const TBox) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the bounding box of the first temporal number contains the one of the second temporal number"]
@@ -6865,7 +6865,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a temporal box and the bounding box of a temporal number overlap"]
-    pub fn overlaps_tbox_tnumber(box_: *const TBox, temp: *const Temporal) -> bool;
+    pub fn overlaps_tbox_tnumber(bbox: *const TBox, temp: *const Temporal) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the time spans of two temporal values overlap"]
@@ -6885,7 +6885,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if the bounding box of a temporal number and a temporal box overlap"]
-    pub fn overlaps_tnumber_tbox(temp: *const Temporal, box_: *const TBox) -> bool;
+    pub fn overlaps_tnumber_tbox(temp: *const Temporal, bbox: *const TBox) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the bounding boxes of two temporal numbers overlap"]
@@ -6901,7 +6901,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a temporal box and the bounding box of a temporal number are equal in the common dimensions"]
-    pub fn same_tbox_tnumber(box_: *const TBox, temp: *const Temporal) -> bool;
+    pub fn same_tbox_tnumber(bbox: *const TBox, temp: *const Temporal) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the time spans of two temporal values are equal"]
@@ -6917,7 +6917,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if the bounding box of a temporal number and a temporal box are equal in the common dimensions"]
-    pub fn same_tnumber_tbox(temp: *const Temporal, box_: *const TBox) -> bool;
+    pub fn same_tnumber_tbox(temp: *const Temporal, bbox: *const TBox) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the bounding boxes of two temporal numbers are equal"]
@@ -6929,7 +6929,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a temporal box is after a temporal number"]
-    pub fn after_tbox_tnumber(box_: *const TBox, temp: *const Temporal) -> bool;
+    pub fn after_tbox_tnumber(bbox: *const TBox, temp: *const Temporal) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if a temporal value is after a timestamptz span"]
@@ -6941,7 +6941,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a temporal number is after a temporal box"]
-    pub fn after_tnumber_tbox(temp: *const Temporal, box_: *const TBox) -> bool;
+    pub fn after_tnumber_tbox(temp: *const Temporal, bbox: *const TBox) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the first temporal number is after the second one"]
@@ -6953,7 +6953,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a temporal box is before a temporal number"]
-    pub fn before_tbox_tnumber(box_: *const TBox, temp: *const Temporal) -> bool;
+    pub fn before_tbox_tnumber(bbox: *const TBox, temp: *const Temporal) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if a temporal value is before a timestamptz span"]
@@ -6965,7 +6965,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a temporal number is before a temporal box"]
-    pub fn before_tnumber_tbox(temp: *const Temporal, box_: *const TBox) -> bool;
+    pub fn before_tnumber_tbox(temp: *const Temporal, bbox: *const TBox) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the first temporal number is before the second one"]
@@ -6977,7 +6977,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a temporal box is to the left of a temporal number"]
-    pub fn left_tbox_tnumber(box_: *const TBox, temp: *const Temporal) -> bool;
+    pub fn left_tbox_tnumber(bbox: *const TBox, temp: *const Temporal) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if a number span is to the left of a temporal number"]
@@ -6989,7 +6989,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a temporal number is to the left of a temporal box"]
-    pub fn left_tnumber_tbox(temp: *const Temporal, box_: *const TBox) -> bool;
+    pub fn left_tnumber_tbox(temp: *const Temporal, bbox: *const TBox) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the first temporal number is to the left of the second one"]
@@ -6997,7 +6997,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a temporal box is not before a temporal number"]
-    pub fn overafter_tbox_tnumber(box_: *const TBox, temp: *const Temporal) -> bool;
+    pub fn overafter_tbox_tnumber(bbox: *const TBox, temp: *const Temporal) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if a temporal value is not before a timestamptz span"]
@@ -7009,7 +7009,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a temporal number is not before a temporal box"]
-    pub fn overafter_tnumber_tbox(temp: *const Temporal, box_: *const TBox) -> bool;
+    pub fn overafter_tnumber_tbox(temp: *const Temporal, bbox: *const TBox) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the first temporal number is not before the second one"]
@@ -7021,7 +7021,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a temporal box is not after a temporal number"]
-    pub fn overbefore_tbox_tnumber(box_: *const TBox, temp: *const Temporal) -> bool;
+    pub fn overbefore_tbox_tnumber(bbox: *const TBox, temp: *const Temporal) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if a temporal value is not after a timestamptz span"]
@@ -7033,7 +7033,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a temporal number is not after a temporal box"]
-    pub fn overbefore_tnumber_tbox(temp: *const Temporal, box_: *const TBox) -> bool;
+    pub fn overbefore_tnumber_tbox(temp: *const Temporal, bbox: *const TBox) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the first temporal number is not after the second one"]
@@ -7049,7 +7049,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a temporal box does not extend to the right of a temporal number"]
-    pub fn overleft_tbox_tnumber(box_: *const TBox, temp: *const Temporal) -> bool;
+    pub fn overleft_tbox_tnumber(bbox: *const TBox, temp: *const Temporal) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if a temporal number does not extend to the right of a number span"]
@@ -7057,7 +7057,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a temporal number does not extend to the right of a temporal box"]
-    pub fn overleft_tnumber_tbox(temp: *const Temporal, box_: *const TBox) -> bool;
+    pub fn overleft_tnumber_tbox(temp: *const Temporal, bbox: *const TBox) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the first temporal number does not extend to the right of the second one"]
@@ -7069,7 +7069,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a temporal box does not extend to the left of a temporal number"]
-    pub fn overright_tbox_tnumber(box_: *const TBox, temp: *const Temporal) -> bool;
+    pub fn overright_tbox_tnumber(bbox: *const TBox, temp: *const Temporal) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if a temporal number does not extend to the left of a number span"]
@@ -7077,7 +7077,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a temporal number does not extend to the left of a temporal box"]
-    pub fn overright_tnumber_tbox(temp: *const Temporal, box_: *const TBox) -> bool;
+    pub fn overright_tnumber_tbox(temp: *const Temporal, bbox: *const TBox) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the first temporal number does not extend to the left of the second one"]
@@ -7089,7 +7089,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a temporal box is to the right of a temporal number"]
-    pub fn right_tbox_tnumber(box_: *const TBox, temp: *const Temporal) -> bool;
+    pub fn right_tbox_tnumber(bbox: *const TBox, temp: *const Temporal) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if a temporal number is to the right of a number span"]
@@ -7097,7 +7097,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a temporal number is to the right of a temporal box"]
-    pub fn right_tnumber_tbox(temp: *const Temporal, box_: *const TBox) -> bool;
+    pub fn right_tnumber_tbox(temp: *const Temporal, bbox: *const TBox) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the first temporal number is to the right of the second one"]
@@ -7348,7 +7348,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the nearest approach distance between a big integer span and a temporal box, the distance of the box of the span to the box"]
-    pub fn nad_bigintspan_tbox(s: *const Span, box_: *const TBox) -> int64;
+    pub fn nad_bigintspan_tbox(s: *const Span, bbox: *const TBox) -> int64;
 }
 unsafe extern "C" {
     #[doc = " Return the nearest approach distance between the temporal boxes"]
@@ -7356,11 +7356,11 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the nearest approach distance between a float span and a temporal box, the distance of the box of the span to the box"]
-    pub fn nad_floatspan_tbox(s: *const Span, box_: *const TBox) -> f64;
+    pub fn nad_floatspan_tbox(s: *const Span, bbox: *const TBox) -> f64;
 }
 unsafe extern "C" {
     #[doc = " Return the nearest approach distance between an integer span and a temporal box, the distance of the box of the span to the box"]
-    pub fn nad_intspan_tbox(s: *const Span, box_: *const TBox) -> ::std::os::raw::c_int;
+    pub fn nad_intspan_tbox(s: *const Span, bbox: *const TBox) -> ::std::os::raw::c_int;
 }
 unsafe extern "C" {
     #[doc = " Return the nearest approach distance between a temporal number and a number"]
@@ -7376,7 +7376,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the nearest approach distance between a temporal float and a temporal box"]
-    pub fn nad_tfloat_tbox(temp: *const Temporal, box_: *const TBox) -> f64;
+    pub fn nad_tfloat_tbox(temp: *const Temporal, bbox: *const TBox) -> f64;
 }
 unsafe extern "C" {
     #[doc = " Return the nearest approach distance between a temporal number and a number"]
@@ -7388,7 +7388,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the nearest approach distance between a temporal big integer and a temporal box"]
-    pub fn nad_tbigint_tbox(temp: *const Temporal, box_: *const TBox) -> int64;
+    pub fn nad_tbigint_tbox(temp: *const Temporal, bbox: *const TBox) -> int64;
 }
 unsafe extern "C" {
     #[doc = " Return the nearest approach distance between two temporal big integers"]
@@ -7404,7 +7404,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the nearest approach distance between a temporal integer and a temporal box"]
-    pub fn nad_tint_tbox(temp: *const Temporal, box_: *const TBox) -> ::std::os::raw::c_int;
+    pub fn nad_tint_tbox(temp: *const Temporal, bbox: *const TBox) -> ::std::os::raw::c_int;
 }
 unsafe extern "C" {
     #[doc = " Return the nearest approach distance between two temporal integers"]
@@ -7603,7 +7603,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Transition function for temporal extent aggregate of temporal boxes"]
-    pub fn tbox_extent_transfn(state: *mut TBox, box_: *const TBox) -> *mut TBox;
+    pub fn tbox_extent_transfn(state: *mut TBox, bbox: *const TBox) -> *mut TBox;
 }
 unsafe extern "C" {
     #[doc = " Transition function for temporal extent aggregate of temporal numbers"]
@@ -7663,18 +7663,14 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return a temporal float/point simplified using the Douglas-Peucker line simplification algorithm"]
-    pub fn temporal_simplify_dp(
-        temp: *const Temporal,
-        dist: f64,
-        synchronized: bool,
-    ) -> *mut Temporal;
+    pub fn temporal_simplify_dp(temp: *const Temporal, dist: f64, syncdist: bool) -> *mut Temporal;
 }
 unsafe extern "C" {
     #[doc = " Return a temporal float/point simplified using a single-pass Douglas-Peucker line simplification algorithm"]
     pub fn temporal_simplify_max_dist(
         temp: *const Temporal,
         dist: f64,
-        synchronized: bool,
+        syncdist: bool,
     ) -> *mut Temporal;
 }
 unsafe extern "C" {
@@ -7922,7 +7918,7 @@ unsafe extern "C" {
 unsafe extern "C" {
     #[doc = " Return the time tiles of a temporal big integer box"]
     pub fn tbigintbox_time_tiles(
-        box_: *const TBox,
+        bbox: *const TBox,
         duration: *const Interval,
         torigin: TimestampTz,
         border_inc: bool,
@@ -7932,7 +7928,7 @@ unsafe extern "C" {
 unsafe extern "C" {
     #[doc = " Return the value tiles of a temporal big integer box"]
     pub fn tbigintbox_value_tiles(
-        box_: *const TBox,
+        bbox: *const TBox,
         vsize: int64,
         vorigin: int64,
         border_inc: bool,
@@ -7942,7 +7938,7 @@ unsafe extern "C" {
 unsafe extern "C" {
     #[doc = " Return the tiles of a temporal big integer box"]
     pub fn tbigintbox_value_time_tiles(
-        box_: *const TBox,
+        bbox: *const TBox,
         vsize: int64,
         duration: *const Interval,
         vorigin: int64,
@@ -7977,7 +7973,7 @@ unsafe extern "C" {
 unsafe extern "C" {
     #[doc = " Return the time tiles of a temporal box"]
     pub fn tbox_time_tiles(
-        box_: *const TBox,
+        bbox: *const TBox,
         duration: *const Interval,
         torigin: TimestampTz,
         border_inc: bool,
@@ -8054,7 +8050,7 @@ unsafe extern "C" {
 unsafe extern "C" {
     #[doc = " Return the time tiles of a temporal float box"]
     pub fn tfloatbox_time_tiles(
-        box_: *const TBox,
+        bbox: *const TBox,
         duration: *const Interval,
         torigin: TimestampTz,
         border_inc: bool,
@@ -8064,7 +8060,7 @@ unsafe extern "C" {
 unsafe extern "C" {
     #[doc = " Return the value tiles of a temporal float box"]
     pub fn tfloatbox_value_tiles(
-        box_: *const TBox,
+        bbox: *const TBox,
         vsize: f64,
         vorigin: f64,
         border_inc: bool,
@@ -8074,7 +8070,7 @@ unsafe extern "C" {
 unsafe extern "C" {
     #[doc = " Return the tiles of a temporal float box"]
     pub fn tfloatbox_value_time_tiles(
-        box_: *const TBox,
+        bbox: *const TBox,
         vsize: f64,
         duration: *const Interval,
         vorigin: f64,
@@ -8153,7 +8149,7 @@ unsafe extern "C" {
 unsafe extern "C" {
     #[doc = " Return the time tiles of a temporal integer box"]
     pub fn tintbox_time_tiles(
-        box_: *const TBox,
+        bbox: *const TBox,
         duration: *const Interval,
         torigin: TimestampTz,
         border_inc: bool,
@@ -8163,7 +8159,7 @@ unsafe extern "C" {
 unsafe extern "C" {
     #[doc = " Return the value tiles of a temporal integer box"]
     pub fn tintbox_value_tiles(
-        box_: *const TBox,
+        bbox: *const TBox,
         vsize: ::std::os::raw::c_int,
         vorigin: ::std::os::raw::c_int,
         border_inc: bool,
@@ -8173,7 +8169,7 @@ unsafe extern "C" {
 unsafe extern "C" {
     #[doc = " Return the tiles of a temporal integer box"]
     pub fn tintbox_value_time_tiles(
-        box_: *const TBox,
+        bbox: *const TBox,
         vsize: ::std::os::raw::c_int,
         duration: *const Interval,
         vorigin: ::std::os::raw::c_int,
@@ -8847,7 +8843,7 @@ unsafe extern "C" {
 unsafe extern "C" {
     #[doc = " Return the string representation of a PostGIS BOX3D"]
     pub fn box3d_out(
-        box_: *const BOX3D,
+        bbox: *const BOX3D,
         maxdd: ::std::os::raw::c_int,
         size_out: *mut usize,
     ) -> *mut ::std::os::raw::c_char;
@@ -8875,18 +8871,14 @@ unsafe extern "C" {
 unsafe extern "C" {
     #[doc = " Return the string representation of a PostGIS GBOX"]
     pub fn gbox_out(
-        box_: *const GBOX,
+        bbox: *const GBOX,
         maxdd: ::std::os::raw::c_int,
         size_out: *mut usize,
     ) -> *mut ::std::os::raw::c_char;
 }
 unsafe extern "C" {
     #[doc = " Return the Extended Well-Known Binary (EWKB) representation of a geometry/geography"]
-    pub fn geo_as_ewkb(
-        gs: *const GSERIALIZED,
-        endian: *const ::std::os::raw::c_char,
-        size: *mut usize,
-    ) -> *mut u8;
+    pub fn geo_as_ewkb(gs: *const GSERIALIZED, variant: u8, size: *mut usize) -> *mut u8;
 }
 unsafe extern "C" {
     #[doc = " Return the Extended Well-Known Text (EWKT) representation of an array of geometries/geographies"]
@@ -8926,7 +8918,7 @@ unsafe extern "C" {
     #[doc = " Return the ASCII hex-encoded Extended Well-Known Binary (HexEWKB) representation of a geometry/geography"]
     pub fn geo_as_hexewkb(
         gs: *const GSERIALIZED,
-        endian: *const ::std::os::raw::c_char,
+        variant: u8,
         size_out: *mut usize,
     ) -> *mut ::std::os::raw::c_char;
 }
@@ -8934,7 +8926,7 @@ unsafe extern "C" {
     #[doc = " Return the ASCII hex-encoded Well-Known Binary (HexWKB) representation of a geometry/geography"]
     pub fn geo_as_hexwkb(
         gs: *const GSERIALIZED,
-        endian: *const ::std::os::raw::c_char,
+        variant: u8,
         size_out: *mut usize,
     ) -> *mut ::std::os::raw::c_char;
 }
@@ -8948,11 +8940,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the Well-Known Binary (WKB) representation of a geometry/geography"]
-    pub fn geo_as_wkb(
-        gs: *const GSERIALIZED,
-        endian: *const ::std::os::raw::c_char,
-        size: *mut usize,
-    ) -> *mut u8;
+    pub fn geo_as_wkb(gs: *const GSERIALIZED, variant: u8, size: *mut usize) -> *mut u8;
 }
 unsafe extern "C" {
     #[doc = " Return a geometry/geography from its EWKB representation"]
@@ -9060,7 +9048,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Global constant array containing the geometry type strings"]
-    pub fn geo_typename(type_: ::std::os::raw::c_int) -> *const ::std::os::raw::c_char;
+    pub fn geo_typename(geotype: ::std::os::raw::c_int) -> *const ::std::os::raw::c_char;
 }
 unsafe extern "C" {
     #[doc = " Return in the last argument the azimuth of a segment defined by two points"]
@@ -9250,7 +9238,7 @@ unsafe extern "C" {
     pub fn geom_buffer(
         gs: *const GSERIALIZED,
         size: f64,
-        params: *const ::std::os::raw::c_char,
+        options: *const ::std::os::raw::c_char,
     ) -> *mut GSERIALIZED;
 }
 unsafe extern "C" {
@@ -9333,7 +9321,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return a subline from a line"]
-    pub fn line_substring(gs: *const GSERIALIZED, from: f64, to: f64) -> *mut GSERIALIZED;
+    pub fn line_substring(gs: *const GSERIALIZED, origin: f64, to: f64) -> *mut GSERIALIZED;
 }
 unsafe extern "C" {
     #[doc = " Return true if two geographies are within a distance"]
@@ -9633,12 +9621,12 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the Extended Well-Known Binary (EWKB) representation of a spatiotemporal box"]
-    pub fn stbox_as_ewkb(box_: *const STBox, variant: u8, size_out: *mut usize) -> *mut u8;
+    pub fn stbox_as_ewkb(bbox: *const STBox, variant: u8, size_out: *mut usize) -> *mut u8;
 }
 unsafe extern "C" {
     #[doc = " Return the ASCII hex-encoded Extended Well-Known Binary (HexEWKB) representation of a spatiotemporal box"]
     pub fn stbox_as_hexewkb(
-        box_: *const STBox,
+        bbox: *const STBox,
         variant: u8,
         size_out: *mut usize,
     ) -> *mut ::std::os::raw::c_char;
@@ -9646,7 +9634,7 @@ unsafe extern "C" {
 unsafe extern "C" {
     #[doc = " Return the ASCII hex-encoded Well-Known Binary (HexWKB) representation of a spatiotemporal box"]
     pub fn stbox_as_hexwkb(
-        box_: *const STBox,
+        bbox: *const STBox,
         variant: u8,
         size_out: *mut usize,
     ) -> *mut ::std::os::raw::c_char;
@@ -9654,14 +9642,14 @@ unsafe extern "C" {
 unsafe extern "C" {
     #[doc = " Return the Well-Known Text (WKT) representation of a spatiotemporal box, its text without its SRID, as #tspatial_as_text writes a spatiotemporal value"]
     pub fn stbox_as_text(
-        box_: *const STBox,
+        bbox: *const STBox,
         maxdd: ::std::os::raw::c_int,
         size_out: *mut usize,
     ) -> *mut ::std::os::raw::c_char;
 }
 unsafe extern "C" {
     #[doc = " Return the Well-Known Binary (WKB) representation of a spatiotemporal box"]
-    pub fn stbox_as_wkb(box_: *const STBox, variant: u8, size_out: *mut usize) -> *mut u8;
+    pub fn stbox_as_wkb(bbox: *const STBox, variant: u8, size_out: *mut usize) -> *mut u8;
 }
 unsafe extern "C" {
     #[doc = " Return a spatiotemporal box from its ASCII hex-encoded Well-Known Binary (WKB) representation"]
@@ -9678,7 +9666,7 @@ unsafe extern "C" {
 unsafe extern "C" {
     #[doc = " Return the Extended Well-Known Text (EWKT) representation of a spatiotemporal box, its text prefixed with its SRID"]
     pub fn stbox_out(
-        box_: *const STBox,
+        bbox: *const STBox,
         maxdd: ::std::os::raw::c_int,
         size_out: *mut usize,
     ) -> *mut ::std::os::raw::c_char;
@@ -9693,7 +9681,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return a copy of a spatiotemporal box"]
-    pub fn stbox_copy(box_: *const STBox) -> *mut STBox;
+    pub fn stbox_copy(bbox: *const STBox) -> *mut STBox;
 }
 unsafe extern "C" {
     #[doc = " Return a spatiotemporal box from the arguments"]
@@ -9721,27 +9709,27 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Convert a spatiotemporal box into a `BOX3D`"]
-    pub fn stbox_to_box3d(box_: *const STBox) -> *mut BOX3D;
+    pub fn stbox_to_box3d(bbox: *const STBox) -> *mut BOX3D;
 }
 unsafe extern "C" {
     #[doc = " Convert a spatiotemporal box into a `GBOX`"]
-    pub fn stbox_to_gbox(box_: *const STBox) -> *mut GBOX;
+    pub fn stbox_to_gbox(bbox: *const STBox) -> *mut GBOX;
 }
 unsafe extern "C" {
     #[doc = " Return a spatiotemporal box converted as a geometry/geography"]
-    pub fn stbox_to_geo(box_: *const STBox) -> *mut GSERIALIZED;
+    pub fn stbox_to_geo(bbox: *const STBox) -> *mut GSERIALIZED;
 }
 unsafe extern "C" {
     #[doc = " Convert a spatiotemporal box, planar or geodetic, into a geometry"]
-    pub fn stbox_to_geom(box_: *const STBox) -> *mut GSERIALIZED;
+    pub fn stbox_to_geom(bbox: *const STBox) -> *mut GSERIALIZED;
 }
 unsafe extern "C" {
     #[doc = " Convert a spatiotemporal box, planar or geodetic, into a geography"]
-    pub fn stbox_to_geog(box_: *const STBox) -> *mut GSERIALIZED;
+    pub fn stbox_to_geog(bbox: *const STBox) -> *mut GSERIALIZED;
 }
 unsafe extern "C" {
     #[doc = " Convert a spatiotemporal box into a timestamptz span"]
-    pub fn stbox_to_tstzspan(box_: *const STBox) -> *mut Span;
+    pub fn stbox_to_tstzspan(bbox: *const STBox) -> *mut Span;
 }
 unsafe extern "C" {
     #[doc = " Convert a timestamptz into a spatiotemporal box"]
@@ -9761,115 +9749,115 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the area of a spatiotemporal box"]
-    pub fn stbox_area(box_: *const STBox, spheroid: bool) -> f64;
+    pub fn stbox_area(bbox: *const STBox, spheroid: bool) -> f64;
 }
 unsafe extern "C" {
     #[doc = " Return the 32-bit hash value of a spatiotemporal box"]
-    pub fn stbox_hash(box_: *const STBox) -> uint32;
+    pub fn stbox_hash(bbox: *const STBox) -> uint32;
 }
 unsafe extern "C" {
     #[doc = " Return the 64-bit hash of a spatiotemporal box using a seed"]
-    pub fn stbox_hash_extended(box_: *const STBox, seed: uint64) -> uint64;
+    pub fn stbox_hash_extended(bbox: *const STBox, seed: uint64) -> uint64;
 }
 unsafe extern "C" {
     #[doc = " Return true if a spatiotemporal box has time dimension"]
-    pub fn stbox_hast(box_: *const STBox) -> bool;
+    pub fn stbox_hast(bbox: *const STBox) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if a spatiotemporal box has value dimension"]
-    pub fn stbox_hasx(box_: *const STBox) -> bool;
+    pub fn stbox_hasx(bbox: *const STBox) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if a spatiotemporal box has Z dimension"]
-    pub fn stbox_hasz(box_: *const STBox) -> bool;
+    pub fn stbox_hasz(bbox: *const STBox) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if a spatiotemporal box is geodetic"]
-    pub fn stbox_isgeodetic(box_: *const STBox) -> bool;
+    pub fn stbox_isgeodetic(bbox: *const STBox) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return the permieter of the spatiotemporal box"]
-    pub fn stbox_perimeter(box_: *const STBox, spheroid: bool) -> f64;
+    pub fn stbox_perimeter(bbox: *const STBox, spheroid: bool) -> f64;
 }
 unsafe extern "C" {
     #[doc = " Return in the last argument the maximum T value of a spatiotemporal box"]
-    pub fn stbox_tmax(box_: *const STBox, result: *mut TimestampTz) -> bool;
+    pub fn stbox_tmax(bbox: *const STBox, result: *mut TimestampTz) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return in the last argument whether the maximum T value of a spatiotemporal box is inclusive"]
-    pub fn stbox_tmax_inc(box_: *const STBox, result: *mut bool) -> bool;
+    pub fn stbox_tmax_inc(bbox: *const STBox, result: *mut bool) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return in the last argument the minimum T value of a spatiotemporal box"]
-    pub fn stbox_tmin(box_: *const STBox, result: *mut TimestampTz) -> bool;
+    pub fn stbox_tmin(bbox: *const STBox, result: *mut TimestampTz) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return in the last argument whether the maximum T value of a spatiotemporal box is inclusive"]
-    pub fn stbox_tmin_inc(box_: *const STBox, result: *mut bool) -> bool;
+    pub fn stbox_tmin_inc(bbox: *const STBox, result: *mut bool) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return the volume of a 3D spatiotemporal box"]
-    pub fn stbox_volume(box_: *const STBox) -> f64;
+    pub fn stbox_volume(bbox: *const STBox) -> f64;
 }
 unsafe extern "C" {
     #[doc = " Return in the last argument the maximum X value of a spatiotemporal box"]
-    pub fn stbox_xmax(box_: *const STBox, result: *mut f64) -> bool;
+    pub fn stbox_xmax(bbox: *const STBox, result: *mut f64) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return in the last argument the minimum X value of a spatiotemporal box"]
-    pub fn stbox_xmin(box_: *const STBox, result: *mut f64) -> bool;
+    pub fn stbox_xmin(bbox: *const STBox, result: *mut f64) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return in the last argument the maximum Y value of a spatiotemporal box"]
-    pub fn stbox_ymax(box_: *const STBox, result: *mut f64) -> bool;
+    pub fn stbox_ymax(bbox: *const STBox, result: *mut f64) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return in the last argument the minimum Y value of a spatiotemporal box"]
-    pub fn stbox_ymin(box_: *const STBox, result: *mut f64) -> bool;
+    pub fn stbox_ymin(bbox: *const STBox, result: *mut f64) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return in the last argument the maximum Z value of a spatiotemporal box"]
-    pub fn stbox_zmax(box_: *const STBox, result: *mut f64) -> bool;
+    pub fn stbox_zmax(bbox: *const STBox, result: *mut f64) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return in the last argument the minimum Z value of a spatiotemporal box"]
-    pub fn stbox_zmin(box_: *const STBox, result: *mut f64) -> bool;
+    pub fn stbox_zmin(bbox: *const STBox, result: *mut f64) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return a spatiotemporal box with the space bounds expanded/decreased by a double"]
-    pub fn stbox_expand_space(box_: *const STBox, d: f64) -> *mut STBox;
+    pub fn stbox_expand_space(bbox: *const STBox, d: f64) -> *mut STBox;
 }
 unsafe extern "C" {
     #[doc = " Return a spatiotemporal box with the time span expanded/decreased by an interval"]
-    pub fn stbox_expand_time(box_: *const STBox, interv: *const Interval) -> *mut STBox;
+    pub fn stbox_expand_time(bbox: *const STBox, interv: *const Interval) -> *mut STBox;
 }
 unsafe extern "C" {
     #[doc = " Return a spatiotemporal box with only the space dimension"]
-    pub fn stbox_get_space(box_: *const STBox) -> *mut STBox;
+    pub fn stbox_get_space(bbox: *const STBox) -> *mut STBox;
 }
 unsafe extern "C" {
     #[doc = " Return a spatiotemporal box split with respect to its space bounds in four quadrants (2D) or eight octants (3D)"]
-    pub fn stbox_quad_split(box_: *const STBox, count: *mut ::std::os::raw::c_int) -> *mut STBox;
+    pub fn stbox_quad_split(bbox: *const STBox, count: *mut ::std::os::raw::c_int) -> *mut STBox;
 }
 unsafe extern "C" {
     #[doc = " Return a spatiotemporal box with the precision of the coordinates set to a number of decimal places"]
-    pub fn stbox_round(box_: *const STBox, maxdd: ::std::os::raw::c_int) -> *mut STBox;
+    pub fn stbox_round(bbox: *const STBox, maxdd: ::std::os::raw::c_int) -> *mut STBox;
 }
 unsafe extern "C" {
     #[doc = " Return a spatiotemporal box with the time span scaled by an interval"]
-    pub fn stbox_scale_time(box_: *const STBox, duration: *const Interval) -> *mut STBox;
+    pub fn stbox_scale_time(bbox: *const STBox, duration: *const Interval) -> *mut STBox;
 }
 unsafe extern "C" {
     #[doc = " Return a spatiotemporal box with the time span shifted and scaled by two intervals"]
     pub fn stbox_shift_scale_time(
-        box_: *const STBox,
+        bbox: *const STBox,
         shift: *const Interval,
         duration: *const Interval,
     ) -> *mut STBox;
 }
 unsafe extern "C" {
     #[doc = " Return a spatiotemporal box with the time span shifted by an interval"]
-    pub fn stbox_shift_time(box_: *const STBox, shift: *const Interval) -> *mut STBox;
+    pub fn stbox_shift_time(bbox: *const STBox, shift: *const Interval) -> *mut STBox;
 }
 unsafe extern "C" {
     #[doc = " Return an array of spatiotemporal boxes with the precision of the coordinates set to a number of decimal places"]
@@ -9881,20 +9869,20 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return a spatiotemporal box with the coordinates set to an SRID"]
-    pub fn stbox_set_srid(box_: *const STBox, srid: i32) -> *mut STBox;
+    pub fn stbox_set_srid(bbox: *const STBox, srid: i32) -> *mut STBox;
 }
 unsafe extern "C" {
     #[doc = " Return the SRID of a spatiotemporal box"]
-    pub fn stbox_srid(box_: *const STBox) -> i32;
+    pub fn stbox_srid(bbox: *const STBox) -> i32;
 }
 unsafe extern "C" {
     #[doc = " Return a spatiotemporal box transformed to another SRID"]
-    pub fn stbox_transform(box_: *const STBox, srid: i32) -> *mut STBox;
+    pub fn stbox_transform(bbox: *const STBox, srid: i32) -> *mut STBox;
 }
 unsafe extern "C" {
     #[doc = " Return a spatiotemporal box transformed to another SRID using a pipeline"]
     pub fn stbox_transform_pipeline(
-        box_: *const STBox,
+        bbox: *const STBox,
         pipelinestr: *const ::std::os::raw::c_char,
         srid: i32,
         is_forward: bool,
@@ -10022,7 +10010,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the sort key of a spatiotemporal box, the bytes whose unsigned byte order is the order of #stbox_cmp and whose byte equality is #stbox_eq"]
-    pub fn stbox_sortkey(box_: *const STBox, size: *mut usize) -> *mut u8;
+    pub fn stbox_sortkey(bbox: *const STBox, size: *mut usize) -> *mut u8;
 }
 unsafe extern "C" {
     #[doc = " Return a temporal geography point from its MF-JSON representation"]
@@ -10174,11 +10162,11 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Convert a `BOX3D` into a spatiotemporal box"]
-    pub fn box3d_to_stbox(box_: *const BOX3D) -> *mut STBox;
+    pub fn box3d_to_stbox(bbox: *const BOX3D) -> *mut STBox;
 }
 unsafe extern "C" {
     #[doc = " Convert a `GBOX` into a spatiotemporal box"]
-    pub fn gbox_to_stbox(box_: *const GBOX) -> *mut STBox;
+    pub fn gbox_to_stbox(bbox: *const GBOX) -> *mut STBox;
 }
 unsafe extern "C" {
     #[doc = " Return a geometry/geography with M measure encoding timestamps transformed to a temporal point"]
@@ -10509,7 +10497,7 @@ unsafe extern "C" {
     #[doc = " Return a temporal geo restricted to a spatiotemporal box"]
     pub fn tgeo_at_stbox(
         temp: *const Temporal,
-        box_: *const STBox,
+        bbox: *const STBox,
         border_inc: bool,
     ) -> *mut Temporal;
 }
@@ -10525,7 +10513,7 @@ unsafe extern "C" {
     #[doc = " Return a temporal geo restricted to the complement of a spatiotemporal box"]
     pub fn tgeo_minus_stbox(
         temp: *const Temporal,
-        box_: *const STBox,
+        bbox: *const STBox,
         border_inc: bool,
     ) -> *mut Temporal;
 }
@@ -10586,7 +10574,7 @@ unsafe extern "C" {
 unsafe extern "C" {
     #[doc = " Return 1 if a temporal geo always lies in a spatiotemporal box, 0 if not, and -1 on error"]
     pub fn always_overlaps_stbox_tgeo(
-        box_: *const STBox,
+        bbox: *const STBox,
         temp: *const Temporal,
     ) -> ::std::os::raw::c_int;
 }
@@ -10594,7 +10582,7 @@ unsafe extern "C" {
     #[doc = " Return 1 if a temporal geo always lies in a spatiotemporal box, 0 if not, and -1 on error"]
     pub fn always_overlaps_tgeo_stbox(
         temp: *const Temporal,
-        box_: *const STBox,
+        bbox: *const STBox,
     ) -> ::std::os::raw::c_int;
 }
 unsafe extern "C" {
@@ -10641,7 +10629,7 @@ unsafe extern "C" {
 unsafe extern "C" {
     #[doc = " Return 1 if a temporal geo ever lies in a spatiotemporal box, 0 if not, and -1 on error"]
     pub fn ever_overlaps_stbox_tgeo(
-        box_: *const STBox,
+        bbox: *const STBox,
         temp: *const Temporal,
     ) -> ::std::os::raw::c_int;
 }
@@ -10649,7 +10637,7 @@ unsafe extern "C" {
     #[doc = " Return 1 if a temporal geo ever lies in a spatiotemporal box, 0 if not, and -1 on error"]
     pub fn ever_overlaps_tgeo_stbox(
         temp: *const Temporal,
-        box_: *const STBox,
+        bbox: *const STBox,
     ) -> ::std::os::raw::c_int;
 }
 unsafe extern "C" {
@@ -10760,11 +10748,11 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a spatiotemporal box and the spatiotemporal box of a spatiotemporal value are adjacent"]
-    pub fn adjacent_stbox_tspatial(box_: *const STBox, temp: *const Temporal) -> bool;
+    pub fn adjacent_stbox_tspatial(bbox: *const STBox, temp: *const Temporal) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the spatiotemporal box of a spatiotemporal value and a spatiotemporal box are adjacent"]
-    pub fn adjacent_tspatial_stbox(temp: *const Temporal, box_: *const STBox) -> bool;
+    pub fn adjacent_tspatial_stbox(temp: *const Temporal, bbox: *const STBox) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the spatiotemporal boxes of two spatiotemporal values are adjacent"]
@@ -10772,11 +10760,11 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a spatiotemporal box is contained in the spatiotemporal box of a spatiotemporal value"]
-    pub fn contained_stbox_tspatial(box_: *const STBox, temp: *const Temporal) -> bool;
+    pub fn contained_stbox_tspatial(bbox: *const STBox, temp: *const Temporal) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the spatiotemporal box of a spatiotemporal value is contained in the spatiotemporal box"]
-    pub fn contained_tspatial_stbox(temp: *const Temporal, box_: *const STBox) -> bool;
+    pub fn contained_tspatial_stbox(temp: *const Temporal, bbox: *const STBox) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the spatiotemporal box of the first spatiotemporal value is contained in the one of the second spatiotemporal value"]
@@ -10784,11 +10772,11 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a spatiotemporal box contains the one of a temporal point"]
-    pub fn contains_stbox_tspatial(box_: *const STBox, temp: *const Temporal) -> bool;
+    pub fn contains_stbox_tspatial(bbox: *const STBox, temp: *const Temporal) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the spatiotemporal box of a spatiotemporal value contains a spatiotemporal box"]
-    pub fn contains_tspatial_stbox(temp: *const Temporal, box_: *const STBox) -> bool;
+    pub fn contains_tspatial_stbox(temp: *const Temporal, bbox: *const STBox) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the spatiotemporal box of the first spatiotemporal value contains the one of the second spatiotemporal value"]
@@ -10796,11 +10784,11 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a spatiotemporal box and the spatiotemporal box of a spatiotemporal value overlap"]
-    pub fn overlaps_stbox_tspatial(box_: *const STBox, temp: *const Temporal) -> bool;
+    pub fn overlaps_stbox_tspatial(bbox: *const STBox, temp: *const Temporal) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the spatiotemporal box of a spatiotemporal value and a spatiotemporal box overlap"]
-    pub fn overlaps_tspatial_stbox(temp: *const Temporal, box_: *const STBox) -> bool;
+    pub fn overlaps_tspatial_stbox(temp: *const Temporal, bbox: *const STBox) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the spatiotemporal boxes of two spatiotemporal values overlap"]
@@ -10808,11 +10796,11 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a spatiotemporal box and the spatiotemporal box of a spatiotemporal value are equal in the common dimensions"]
-    pub fn same_stbox_tspatial(box_: *const STBox, temp: *const Temporal) -> bool;
+    pub fn same_stbox_tspatial(bbox: *const STBox, temp: *const Temporal) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the spatiotemporal box of a spatiotemporal value and a spatiotemporal box are equal in the common dimensions"]
-    pub fn same_tspatial_stbox(temp: *const Temporal, box_: *const STBox) -> bool;
+    pub fn same_tspatial_stbox(temp: *const Temporal, bbox: *const STBox) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the spatiotemporal boxes of two spatiotemporal values are equal in the common dimensions"]
@@ -10820,11 +10808,11 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a spatiotemporal box is above a spatiotemporal value"]
-    pub fn above_stbox_tspatial(box_: *const STBox, temp: *const Temporal) -> bool;
+    pub fn above_stbox_tspatial(bbox: *const STBox, temp: *const Temporal) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if a spatiotemporal value is above a spatiotemporal box"]
-    pub fn above_tspatial_stbox(temp: *const Temporal, box_: *const STBox) -> bool;
+    pub fn above_tspatial_stbox(temp: *const Temporal, bbox: *const STBox) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the first spatiotemporal value is above the second one"]
@@ -10832,11 +10820,11 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a spatiotemporal box is after a spatiotemporal value"]
-    pub fn after_stbox_tspatial(box_: *const STBox, temp: *const Temporal) -> bool;
+    pub fn after_stbox_tspatial(bbox: *const STBox, temp: *const Temporal) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if a spatiotemporal value is after a spatiotemporal box"]
-    pub fn after_tspatial_stbox(temp: *const Temporal, box_: *const STBox) -> bool;
+    pub fn after_tspatial_stbox(temp: *const Temporal, bbox: *const STBox) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the first spatiotemporal value is after the second one"]
@@ -10844,11 +10832,11 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a spatiotemporal box is at the back of a temporal point"]
-    pub fn back_stbox_tspatial(box_: *const STBox, temp: *const Temporal) -> bool;
+    pub fn back_stbox_tspatial(bbox: *const STBox, temp: *const Temporal) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if a spatiotemporal value is at the back of a spatiotemporal box"]
-    pub fn back_tspatial_stbox(temp: *const Temporal, box_: *const STBox) -> bool;
+    pub fn back_tspatial_stbox(temp: *const Temporal, bbox: *const STBox) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the first spatiotemporal value is at the back of the second one"]
@@ -10856,11 +10844,11 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a spatiotemporal box is before a spatiotemporal value"]
-    pub fn before_stbox_tspatial(box_: *const STBox, temp: *const Temporal) -> bool;
+    pub fn before_stbox_tspatial(bbox: *const STBox, temp: *const Temporal) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if a spatiotemporal value is before a spatiotemporal box"]
-    pub fn before_tspatial_stbox(temp: *const Temporal, box_: *const STBox) -> bool;
+    pub fn before_tspatial_stbox(temp: *const Temporal, bbox: *const STBox) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the first spatiotemporal value is before the second one"]
@@ -10868,11 +10856,11 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a spatiotemporal box is below a spatiotemporal value"]
-    pub fn below_stbox_tspatial(box_: *const STBox, temp: *const Temporal) -> bool;
+    pub fn below_stbox_tspatial(bbox: *const STBox, temp: *const Temporal) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if a spatiotemporal value is below a spatiotemporal box"]
-    pub fn below_tspatial_stbox(temp: *const Temporal, box_: *const STBox) -> bool;
+    pub fn below_tspatial_stbox(temp: *const Temporal, bbox: *const STBox) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the first spatiotemporal value is below the second one"]
@@ -10880,11 +10868,11 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a spatiotemporal box is in front of a spatiotemporal value"]
-    pub fn front_stbox_tspatial(box_: *const STBox, temp: *const Temporal) -> bool;
+    pub fn front_stbox_tspatial(bbox: *const STBox, temp: *const Temporal) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if a spatiotemporal value is in front of a spatiotemporal box"]
-    pub fn front_tspatial_stbox(temp: *const Temporal, box_: *const STBox) -> bool;
+    pub fn front_tspatial_stbox(temp: *const Temporal, bbox: *const STBox) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the first spatiotemporal value is in front of the second one"]
@@ -10892,11 +10880,11 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Position operators for temporal geometry points"]
-    pub fn left_stbox_tspatial(box_: *const STBox, temp: *const Temporal) -> bool;
+    pub fn left_stbox_tspatial(bbox: *const STBox, temp: *const Temporal) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if a spatiotemporal value is to the left of a spatiotemporal box"]
-    pub fn left_tspatial_stbox(temp: *const Temporal, box_: *const STBox) -> bool;
+    pub fn left_tspatial_stbox(temp: *const Temporal, bbox: *const STBox) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the first spatiotemporal value is to the left of the second one"]
@@ -10904,11 +10892,11 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a spatiotemporal box does not extend below a temporal point"]
-    pub fn overabove_stbox_tspatial(box_: *const STBox, temp: *const Temporal) -> bool;
+    pub fn overabove_stbox_tspatial(bbox: *const STBox, temp: *const Temporal) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if a spatiotemporal value does not extend below a spatiotemporal box"]
-    pub fn overabove_tspatial_stbox(temp: *const Temporal, box_: *const STBox) -> bool;
+    pub fn overabove_tspatial_stbox(temp: *const Temporal, bbox: *const STBox) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the first spatiotemporal value does not extend below the second one"]
@@ -10916,11 +10904,11 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a spatiotemporal box is not before a spatiotemporal value"]
-    pub fn overafter_stbox_tspatial(box_: *const STBox, temp: *const Temporal) -> bool;
+    pub fn overafter_stbox_tspatial(bbox: *const STBox, temp: *const Temporal) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if a spatiotemporal value is not before a spatiotemporal box"]
-    pub fn overafter_tspatial_stbox(temp: *const Temporal, box_: *const STBox) -> bool;
+    pub fn overafter_tspatial_stbox(temp: *const Temporal, bbox: *const STBox) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the first spatiotemporal value is not before the second one"]
@@ -10928,11 +10916,11 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a spatiotemporal box does not extend to the front of a spatiotemporal value"]
-    pub fn overback_stbox_tspatial(box_: *const STBox, temp: *const Temporal) -> bool;
+    pub fn overback_stbox_tspatial(bbox: *const STBox, temp: *const Temporal) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if a spatiotemporal value does not extend to the front of a spatiotemporal box"]
-    pub fn overback_tspatial_stbox(temp: *const Temporal, box_: *const STBox) -> bool;
+    pub fn overback_tspatial_stbox(temp: *const Temporal, bbox: *const STBox) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the first spatiotemporal value does not extend to the front of the second one"]
@@ -10940,11 +10928,11 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a spatiotemporal box is not after a spatiotemporal value"]
-    pub fn overbefore_stbox_tspatial(box_: *const STBox, temp: *const Temporal) -> bool;
+    pub fn overbefore_stbox_tspatial(bbox: *const STBox, temp: *const Temporal) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if a spatiotemporal value is not after a spatiotemporal box"]
-    pub fn overbefore_tspatial_stbox(temp: *const Temporal, box_: *const STBox) -> bool;
+    pub fn overbefore_tspatial_stbox(temp: *const Temporal, bbox: *const STBox) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the first spatiotemporal value is not after the second one"]
@@ -10952,11 +10940,11 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a spatiotemporal box does not extend above a temporal point"]
-    pub fn overbelow_stbox_tspatial(box_: *const STBox, temp: *const Temporal) -> bool;
+    pub fn overbelow_stbox_tspatial(bbox: *const STBox, temp: *const Temporal) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if a spatiotemporal value does not extend above a spatiotemporal box"]
-    pub fn overbelow_tspatial_stbox(temp: *const Temporal, box_: *const STBox) -> bool;
+    pub fn overbelow_tspatial_stbox(temp: *const Temporal, bbox: *const STBox) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the first spatiotemporal value does not extend above the second one"]
@@ -10964,11 +10952,11 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a spatiotemporal box does not extend to the back of a spatiotemporal value"]
-    pub fn overfront_stbox_tspatial(box_: *const STBox, temp: *const Temporal) -> bool;
+    pub fn overfront_stbox_tspatial(bbox: *const STBox, temp: *const Temporal) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if a spatiotemporal value does not extend to the back of a spatiotemporal box"]
-    pub fn overfront_tspatial_stbox(temp: *const Temporal, box_: *const STBox) -> bool;
+    pub fn overfront_tspatial_stbox(temp: *const Temporal, bbox: *const STBox) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the first spatiotemporal value does not extend to the back of the second one"]
@@ -10976,11 +10964,11 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a spatiotemporal box does not extend to the right of a spatiotemporal value"]
-    pub fn overleft_stbox_tspatial(box_: *const STBox, temp: *const Temporal) -> bool;
+    pub fn overleft_stbox_tspatial(bbox: *const STBox, temp: *const Temporal) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if a spatiotemporal value does not extend to the right of a spatiotemporal box"]
-    pub fn overleft_tspatial_stbox(temp: *const Temporal, box_: *const STBox) -> bool;
+    pub fn overleft_tspatial_stbox(temp: *const Temporal, bbox: *const STBox) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the first spatiotemporal value does not extend to the right of the second one"]
@@ -10988,11 +10976,11 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a spatiotemporal box does not extend to the left of a spatiotemporal value"]
-    pub fn overright_stbox_tspatial(box_: *const STBox, temp: *const Temporal) -> bool;
+    pub fn overright_stbox_tspatial(bbox: *const STBox, temp: *const Temporal) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if a spatiotemporal value does not extend to the left of a spatiotemporal box"]
-    pub fn overright_tspatial_stbox(temp: *const Temporal, box_: *const STBox) -> bool;
+    pub fn overright_tspatial_stbox(temp: *const Temporal, bbox: *const STBox) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the first spatiotemporal value does not extend to the left of the second one"]
@@ -11000,11 +10988,11 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a spatiotemporal box is to the right of a temporal point"]
-    pub fn right_stbox_tspatial(box_: *const STBox, temp: *const Temporal) -> bool;
+    pub fn right_stbox_tspatial(bbox: *const STBox, temp: *const Temporal) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if a spatiotemporal value is to the right of a spatiotemporal box"]
-    pub fn right_tspatial_stbox(temp: *const Temporal, box_: *const STBox) -> bool;
+    pub fn right_tspatial_stbox(temp: *const Temporal, bbox: *const STBox) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the first spatiotemporal value is to the right of the second one"]
@@ -11591,7 +11579,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the nearest approach distance between a spatiotemporal box and a geometry/geography"]
-    pub fn nad_stbox_geo(box_: *const STBox, gs: *const GSERIALIZED, spheroid: bool) -> f64;
+    pub fn nad_stbox_geo(bbox: *const STBox, gs: *const GSERIALIZED, spheroid: bool) -> f64;
 }
 unsafe extern "C" {
     #[doc = " Return the nearest approach distance between two spatiotemporal boxes"]
@@ -11607,7 +11595,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the nearest approach distance between a temporal geo and a spatiotemporal box"]
-    pub fn nad_tgeo_stbox(temp: *const Temporal, box_: *const STBox, spheroid: bool) -> f64;
+    pub fn nad_tgeo_stbox(temp: *const Temporal, bbox: *const STBox, spheroid: bool) -> f64;
 }
 unsafe extern "C" {
     #[doc = " Return the nearest approach distance between two temporal geos"]
@@ -11672,7 +11660,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Transition function for temporal extent aggregate of spatiotemporal boxes"]
-    pub fn stbox_extent_transfn(state: *mut STBox, box_: *const STBox) -> *mut STBox;
+    pub fn stbox_extent_transfn(state: *mut STBox, bbox: *const STBox) -> *mut STBox;
 }
 unsafe extern "C" {
     #[doc = " Transition function for temporal extent aggregation of spatiotemporal values"]
@@ -12728,11 +12716,11 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the distance between a circular buffer and a spatiotemporal box"]
-    pub fn distance_cbuffer_stbox(cb: *const Cbuffer, box_: *const STBox) -> f64;
+    pub fn distance_cbuffer_stbox(cb: *const Cbuffer, bbox: *const STBox) -> f64;
 }
 unsafe extern "C" {
     #[doc = " Return the nearest approach distance between a circular buffer and a spatiotemporal box"]
-    pub fn nad_cbuffer_stbox(cb: *const Cbuffer, box_: *const STBox) -> f64;
+    pub fn nad_cbuffer_stbox(cb: *const Cbuffer, bbox: *const STBox) -> f64;
 }
 unsafe extern "C" {
     #[doc = " Return -1, 0, or 1 depending on whether the first buffer is less than, equal to, or greater than the second one"]
@@ -12983,7 +12971,7 @@ unsafe extern "C" {
     #[doc = " Return a temporal circular buffer restricted to a spatiotemporal box"]
     pub fn tcbuffer_at_stbox(
         temp: *const Temporal,
-        box_: *const STBox,
+        bbox: *const STBox,
         border_inc: bool,
     ) -> *mut Temporal;
 }
@@ -12999,7 +12987,7 @@ unsafe extern "C" {
     #[doc = " Return a temporal circular buffer restricted to the complement of a geometry"]
     pub fn tcbuffer_minus_stbox(
         temp: *const Temporal,
-        box_: *const STBox,
+        bbox: *const STBox,
         border_inc: bool,
     ) -> *mut Temporal;
 }
@@ -13028,7 +13016,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the nearest approach distance of a temporal circular buffer and a spatiotemporal box"]
-    pub fn nad_tcbuffer_stbox(temp: *const Temporal, box_: *const STBox) -> f64;
+    pub fn nad_tcbuffer_stbox(temp: *const Temporal, bbox: *const STBox) -> f64;
 }
 unsafe extern "C" {
     #[doc = " Return the nearest approach distance of two temporal circular buffers"]
@@ -13129,7 +13117,7 @@ unsafe extern "C" {
 unsafe extern "C" {
     #[doc = " Return 1 if a temporal circular buffer always lies in a spatiotemporal box, 0 if not, and -1 on error"]
     pub fn always_overlaps_stbox_tcbuffer(
-        box_: *const STBox,
+        bbox: *const STBox,
         temp: *const Temporal,
     ) -> ::std::os::raw::c_int;
 }
@@ -13137,7 +13125,7 @@ unsafe extern "C" {
     #[doc = " Return 1 if a temporal circular buffer always lies in a spatiotemporal box, 0 if not, and -1 on error"]
     pub fn always_overlaps_tcbuffer_stbox(
         temp: *const Temporal,
-        box_: *const STBox,
+        bbox: *const STBox,
     ) -> ::std::os::raw::c_int;
 }
 unsafe extern "C" {
@@ -13192,7 +13180,7 @@ unsafe extern "C" {
 unsafe extern "C" {
     #[doc = " Return 1 if a temporal circular buffer ever lies in a spatiotemporal box, 0 if not, and -1 on error"]
     pub fn ever_overlaps_stbox_tcbuffer(
-        box_: *const STBox,
+        bbox: *const STBox,
         temp: *const Temporal,
     ) -> ::std::os::raw::c_int;
 }
@@ -13200,7 +13188,7 @@ unsafe extern "C" {
     #[doc = " Return 1 if a temporal circular buffer ever lies in a spatiotemporal box, 0 if not, and -1 on error"]
     pub fn ever_overlaps_tcbuffer_stbox(
         temp: *const Temporal,
-        box_: *const STBox,
+        bbox: *const STBox,
     ) -> ::std::os::raw::c_int;
 }
 unsafe extern "C" {
@@ -13843,7 +13831,7 @@ unsafe extern "C" {
     #[doc = " Return a temporal cell restricted to a spatiotemporal box, the times at which its cell shares a point with the box"]
     pub fn tcellindex_at_stbox(
         temp: *const Temporal,
-        box_: *const STBox,
+        bbox: *const STBox,
         border_inc: bool,
     ) -> *mut Temporal;
 }
@@ -13851,7 +13839,7 @@ unsafe extern "C" {
     #[doc = " Return a temporal cell restricted to the complement of a spatiotemporal box, the times at which its cell shares no point with the box"]
     pub fn tcellindex_minus_stbox(
         temp: *const Temporal,
-        box_: *const STBox,
+        bbox: *const STBox,
         border_inc: bool,
     ) -> *mut Temporal;
 }
@@ -13859,27 +13847,27 @@ unsafe extern "C" {
     #[doc = " Return 1 if a temporal cell ever lies in a spatiotemporal box, 0 if not, and -1 on error"]
     pub fn ever_overlaps_tcellindex_stbox(
         temp: *const Temporal,
-        box_: *const STBox,
+        bbox: *const STBox,
     ) -> ::std::os::raw::c_int;
 }
 unsafe extern "C" {
     #[doc = " Return 1 if a temporal cell always lies in a spatiotemporal box, 0 if not, and -1 on error"]
     pub fn always_overlaps_tcellindex_stbox(
         temp: *const Temporal,
-        box_: *const STBox,
+        bbox: *const STBox,
     ) -> ::std::os::raw::c_int;
 }
 unsafe extern "C" {
     #[doc = " Return 1 if a temporal cell ever lies in a spatiotemporal box, 0 if not, and -1 on error, as #ever_overlaps_stbox_tpose answers it for a temporal pose"]
     pub fn ever_overlaps_stbox_tcellindex(
-        box_: *const STBox,
+        bbox: *const STBox,
         temp: *const Temporal,
     ) -> ::std::os::raw::c_int;
 }
 unsafe extern "C" {
     #[doc = " Return 1 if a temporal cell always lies in a spatiotemporal box, 0 if not, and -1 on error, as #always_overlaps_stbox_tpose answers it for a temporal pose"]
     pub fn always_overlaps_stbox_tcellindex(
-        box_: *const STBox,
+        bbox: *const STBox,
         temp: *const Temporal,
     ) -> ::std::os::raw::c_int;
 }
@@ -14428,8 +14416,22 @@ unsafe extern "C" {
     ) -> ::std::os::raw::c_int;
 }
 unsafe extern "C" {
+    #[doc = " Return true if a temporal H3 cell is always equal to a cell of an H3 cell set"]
+    pub fn always_eq_h3indexset_th3index(
+        cells: *const Set,
+        th3idx: *const Temporal,
+    ) -> ::std::os::raw::c_int;
+}
+unsafe extern "C" {
     #[doc = " Return true if a temporal H3 cell is ever equal to a cell of an H3 cell set"]
     pub fn ever_eq_th3index_h3indexset(
+        th3idx: *const Temporal,
+        cells: *const Set,
+    ) -> ::std::os::raw::c_int;
+}
+unsafe extern "C" {
+    #[doc = " Return true if a temporal H3 cell is always equal to a cell of an H3 cell set"]
+    pub fn always_eq_th3index_h3indexset(
         th3idx: *const Temporal,
         cells: *const Set,
     ) -> ::std::os::raw::c_int;
@@ -14669,7 +14671,7 @@ unsafe extern "C" {
     #[doc = " Input of temporal types in WKT, MF-JSON, WKB, EWKB, and HexWKB representation"]
     pub fn basetype_in(
         str_: *const ::std::os::raw::c_char,
-        type_: MeosType,
+        basetype: MeosType,
         end: bool,
         result: *mut Datum,
     ) -> bool;
@@ -14980,7 +14982,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return a temporal box with the value span expanded/decreased by a value"]
-    pub fn tbox_expand_value(box_: *const TBox, value: Datum, basetyp: MeosType) -> *mut TBox;
+    pub fn tbox_expand_value(bbox: *const TBox, value: Datum, basetyp: MeosType) -> *mut TBox;
 }
 unsafe extern "C" {
     #[doc = " Return the concatenation of a text set and a set (internal function)"]
@@ -15187,7 +15189,7 @@ unsafe extern "C" {
     pub fn index_op_is_valid(
         bboxtype: MeosType,
         op: IndexSearchOp,
-        box_: *const ::std::os::raw::c_void,
+        bbox: *const ::std::os::raw::c_void,
         query: *const ::std::os::raw::c_void,
     ) -> bool;
 }
@@ -15196,7 +15198,7 @@ unsafe extern "C" {
     pub fn index_op_apply(
         bboxtype: MeosType,
         op: IndexSearchOp,
-        box_: *const ::std::os::raw::c_void,
+        bbox: *const ::std::os::raw::c_void,
         query: *const ::std::os::raw::c_void,
     ) -> bool;
 }
@@ -15205,7 +15207,7 @@ unsafe extern "C" {
     pub fn index_query_project(
         bboxtype: MeosType,
         query: *const ::std::os::raw::c_void,
-        box_: *const ::std::os::raw::c_void,
+        bbox: *const ::std::os::raw::c_void,
         result: *mut ::std::os::raw::c_void,
     );
 }
@@ -15213,7 +15215,7 @@ unsafe extern "C" {
     #[doc = " Return true if the nearest approach distance of a stored box and a query raises no error"]
     pub fn index_distance_is_valid(
         bboxtype: MeosType,
-        box_: *const ::std::os::raw::c_void,
+        bbox: *const ::std::os::raw::c_void,
         query: *const ::std::os::raw::c_void,
     ) -> bool;
 }
@@ -15221,7 +15223,7 @@ unsafe extern "C" {
     #[doc = " Return the nearest approach distance of a stored box and a query"]
     pub fn index_distance_apply(
         bboxtype: MeosType,
-        box_: *const ::std::os::raw::c_void,
+        bbox: *const ::std::os::raw::c_void,
         query: *const ::std::os::raw::c_void,
     ) -> f64;
 }
@@ -15440,19 +15442,19 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return in the last argument a temporal box constructed from a number span and a timestamptz span"]
-    pub fn tbox_set(s: *const Span, p: *const Span, box_: *mut TBox);
+    pub fn tbox_set(s: *const Span, p: *const Span, bbox: *mut TBox);
 }
 unsafe extern "C" {
     #[doc = " Return in the last argument a temporal box constructed from a float"]
-    pub fn float_set_tbox(d: f64, box_: *mut TBox);
+    pub fn float_set_tbox(d: f64, bbox: *mut TBox);
 }
 unsafe extern "C" {
     #[doc = " Return in the last argument a temporal box constructed from an integer"]
-    pub fn int_set_tbox(i: ::std::os::raw::c_int, box_: *mut TBox);
+    pub fn int_set_tbox(i: ::std::os::raw::c_int, bbox: *mut TBox);
 }
 unsafe extern "C" {
     #[doc = " Return in the last argument a temporal box constructed from a number"]
-    pub fn number_set_tbox(d: Datum, basetype: MeosType, box_: *mut TBox);
+    pub fn number_set_tbox(d: Datum, basetype: MeosType, bbox: *mut TBox);
 }
 unsafe extern "C" {
     #[doc = " Convert a number into a temporal box"]
@@ -15460,28 +15462,28 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return in the last argument a temporal box constructed from a number set"]
-    pub fn numset_set_tbox(s: *const Set, box_: *mut TBox);
+    pub fn numset_set_tbox(s: *const Set, bbox: *mut TBox);
 }
 unsafe extern "C" {
     #[doc = " Return in the last argument a temporal box constructed from a number span"]
-    pub fn numspan_set_tbox(span: *const Span, box_: *mut TBox);
+    pub fn numspan_set_tbox(span: *const Span, bbox: *mut TBox);
 }
 unsafe extern "C" {
     #[doc = " Return in the last argument a temporal box constructed from a timestamptz"]
-    pub fn timestamptz_set_tbox(t: TimestampTz, box_: *mut TBox);
+    pub fn timestamptz_set_tbox(t: TimestampTz, bbox: *mut TBox);
 }
 unsafe extern "C" {
     #[doc = " Return in the last argument a temporal box constructed from a timestamptz set"]
-    pub fn tstzset_set_tbox(s: *const Set, box_: *mut TBox);
+    pub fn tstzset_set_tbox(s: *const Set, bbox: *mut TBox);
 }
 unsafe extern "C" {
     #[doc = " Return in the last argument a temporal box constructed from a timestamptz span"]
-    pub fn tstzspan_set_tbox(s: *const Span, box_: *mut TBox);
+    pub fn tstzspan_set_tbox(s: *const Span, bbox: *mut TBox);
 }
 unsafe extern "C" {
     #[doc = " Return a temporal box with the time span shifted and/or scaled by two intervals"]
     pub fn tbox_shift_scale_time_intl(
-        box_: *const TBox,
+        bbox: *const TBox,
         shift: *const Interval,
         duration: *const Interval,
     ) -> *mut TBox;
@@ -15489,7 +15491,7 @@ unsafe extern "C" {
 unsafe extern "C" {
     #[doc = " Return a temporal box with the value span shifted and/or scaled by the values"]
     pub fn tbox_shift_scale_value(
-        box_: *const TBox,
+        bbox: *const TBox,
         shift: Datum,
         width: Datum,
         hasshift: bool,
@@ -15558,7 +15560,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the sort key of a temporal box"]
-    pub fn tbox_sortkey_intl(box_: *const TBox, size: *mut usize) -> *mut u8;
+    pub fn tbox_sortkey_intl(bbox: *const TBox, size: *mut usize) -> *mut u8;
 }
 unsafe extern "C" {
     #[doc = " Return a temporal boolean instant from its MF-JSON representation"]
@@ -15920,19 +15922,19 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return in the last argument the temporal box of a temporal number"]
-    pub fn tnumber_set_tbox(temp: *const Temporal, box_: *mut TBox);
+    pub fn tnumber_set_tbox(temp: *const Temporal, bbox: *mut TBox);
 }
 unsafe extern "C" {
     #[doc = " Return in the last argument the temporal box of a temporal number instant"]
-    pub fn tnumberinst_set_tbox(inst: *const TInstant, box_: *mut TBox);
+    pub fn tnumberinst_set_tbox(inst: *const TInstant, bbox: *mut TBox);
 }
 unsafe extern "C" {
     #[doc = " Return int the last argument the temporal box of a temporal number sequence"]
-    pub fn tnumberseq_set_tbox(seq: *const TSequence, box_: *mut TBox);
+    pub fn tnumberseq_set_tbox(seq: *const TSequence, bbox: *mut TBox);
 }
 unsafe extern "C" {
     #[doc = " Return in the last argument the temporal box of a temporal number sequence"]
-    pub fn tnumberseqset_set_tbox(ss: *const TSequenceSet, box_: *mut TBox);
+    pub fn tnumberseqset_set_tbox(ss: *const TSequenceSet, bbox: *mut TBox);
 }
 unsafe extern "C" {
     #[doc = " Return in the last argument the time span of a temporal sequence"]
@@ -16175,7 +16177,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return in the last argument the bounding box of a temporal value"]
-    pub fn temporal_set_bbox(temp: *const Temporal, box_: *mut ::std::os::raw::c_void);
+    pub fn temporal_set_bbox(temp: *const Temporal, bbox: *mut ::std::os::raw::c_void);
 }
 unsafe extern "C" {
     #[doc = " Return a pointer to the start instant of a temporal value"]
@@ -16221,7 +16223,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return in the last argument the bounding box of a temporal instant"]
-    pub fn tinstant_set_bbox(inst: *const TInstant, box_: *mut ::std::os::raw::c_void);
+    pub fn tinstant_set_bbox(inst: *const TInstant, bbox: *mut ::std::os::raw::c_void);
 }
 unsafe extern "C" {
     #[doc = " Return the time frame of a temporal instant as a span set"]
@@ -16584,7 +16586,7 @@ unsafe extern "C" {
     #[doc = " Return a subsequence of a temporal sequence specified by two instants"]
     pub fn tsequence_subseq(
         seq: *const TSequence,
-        from: ::std::os::raw::c_int,
+        origin: ::std::os::raw::c_int,
         to: ::std::os::raw::c_int,
         lower_inc: bool,
         upper_inc: bool,
@@ -16796,7 +16798,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return in the last argument the bounding box of a temporal sequence"]
-    pub fn tsequence_set_bbox(seq: *const TSequence, box_: *mut ::std::os::raw::c_void);
+    pub fn tsequence_set_bbox(seq: *const TSequence, bbox: *mut ::std::os::raw::c_void);
 }
 unsafe extern "C" {
     #[doc = " Expand the bounding box of a temporal sequence set with an additional sequence"]
@@ -16804,7 +16806,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return in the last argument the bounding box of a temporal sequence set"]
-    pub fn tsequenceset_set_bbox(ss: *const TSequenceSet, box_: *mut ::std::os::raw::c_void);
+    pub fn tsequenceset_set_bbox(ss: *const TSequenceSet, bbox: *mut ::std::os::raw::c_void);
 }
 unsafe extern "C" {
     #[doc = " Keep the instants of a continuous temporal sequence after or equal to a timestamptz"]
@@ -17348,11 +17350,11 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the nearest approach distance between a temporal number and a temporal box"]
-    pub fn nad_tnumber_tbox(temp: *const Temporal, box_: *const TBox) -> Datum;
+    pub fn nad_tnumber_tbox(temp: *const Temporal, bbox: *const TBox) -> Datum;
 }
 unsafe extern "C" {
     #[doc = " Return the nearest approach distance between a number span and a temporal box, the distance of the box of the span to the box, as #nad_tbox_tbox_intl answers for two boxes"]
-    pub fn nad_numspan_tbox(s: *const Span, box_: *const TBox) -> Datum;
+    pub fn nad_numspan_tbox(s: *const Span, bbox: *const TBox) -> Datum;
 }
 unsafe extern "C" {
     #[doc = " Return the nearest approach distance between a temporal number and a number span, the distance of the temporal number to the box of the span, as #nad_tnumber_tbox answers for a temporal box"]
@@ -17432,7 +17434,7 @@ unsafe extern "C" {
         keys: *mut *mut ::std::os::raw::c_void,
         values: *mut *mut ::std::os::raw::c_void,
         count: ::std::os::raw::c_int,
-        func: datum_func2,
+        aggfunc: datum_func2,
         crossings: bool,
         sktype: SkipListType,
     );
@@ -17443,7 +17445,7 @@ unsafe extern "C" {
         list: *mut SkipList,
         values: *mut *mut ::std::os::raw::c_void,
         count: ::std::os::raw::c_int,
-        func: datum_func2,
+        aggfunc: datum_func2,
         crossings: bool,
     );
 }
@@ -17537,7 +17539,7 @@ unsafe extern "C" {
 unsafe extern "C" {
     #[doc = " Generate a multidimensional grid for temporal numbers"]
     pub fn tbox_value_time_tiles(
-        box_: *const TBox,
+        bbox: *const TBox,
         vsize: Datum,
         duration: *const Interval,
         vorigin: Datum,
@@ -17667,7 +17669,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Set the a spatiotemporal box in the last argument from the `GBOX` and the SRID"]
-    pub fn gbox_set_stbox(box_: *const GBOX, srid: i32, result: *mut STBox);
+    pub fn gbox_set_stbox(bbox: *const GBOX, srid: i32, result: *mut STBox);
 }
 unsafe extern "C" {
     #[doc = " Return in the last argument the spatiotemporal box of a geometry/geography"]
@@ -17695,11 +17697,11 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return in the last argument a `BOX3D` constructed from a spatiotemporal box"]
-    pub fn stbox_set_box3d(box_: *const STBox, result: *mut BOX3D);
+    pub fn stbox_set_box3d(bbox: *const STBox, result: *mut BOX3D);
 }
 unsafe extern "C" {
     #[doc = " Return in the last argument a `GBOX` constructed from a spatiotemporal box"]
-    pub fn stbox_set_gbox(box_: *const STBox, result: *mut GBOX);
+    pub fn stbox_set_gbox(bbox: *const STBox, result: *mut GBOX);
 }
 unsafe extern "C" {
     #[doc = " Return in the last argument a spatiotemporal box constructed from a timestamptz set"]
@@ -17723,12 +17725,12 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Set a spatiotemporal box to another one with the space bounds expanded/decreased by a double"]
-    pub fn stbox_expand_space_set(box_: *const STBox, d: f64, result: *mut STBox) -> bool;
+    pub fn stbox_expand_space_set(bbox: *const STBox, d: f64, result: *mut STBox) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return a spatiotemporal box with the time span shifted and/or scaled by two intervals"]
     pub fn stbox_shift_scale_time_intl(
-        box_: *const STBox,
+        bbox: *const STBox,
         shift: *const Interval,
         duration: *const Interval,
     ) -> *mut STBox;
@@ -17823,11 +17825,11 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return a spatiotemporal box converted as a geometry/geography"]
-    pub fn stbox_geo(box_: *const STBox) -> *mut GSERIALIZED;
+    pub fn stbox_geo(bbox: *const STBox) -> *mut GSERIALIZED;
 }
 unsafe extern "C" {
     #[doc = " Return the sort key of a spatiotemporal box"]
-    pub fn stbox_sortkey_intl(box_: *const STBox, size: *mut usize) -> *mut u8;
+    pub fn stbox_sortkey_intl(bbox: *const STBox, size: *mut usize) -> *mut u8;
 }
 unsafe extern "C" {
     #[doc = " Return a temporal geography point instant from its MF-JSON representation"]
@@ -17992,15 +17994,15 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Bounding box operators for temporal geos"]
-    pub fn tgeoinst_set_stbox(inst: *const TInstant, box_: *mut STBox);
+    pub fn tgeoinst_set_stbox(inst: *const TInstant, bbox: *mut STBox);
 }
 unsafe extern "C" {
     #[doc = " Return in the last argument the spatiotemporal box of a temporal spatial sequence"]
-    pub fn tspatialseq_set_stbox(seq: *const TSequence, box_: *mut STBox);
+    pub fn tspatialseq_set_stbox(seq: *const TSequence, bbox: *mut STBox);
 }
 unsafe extern "C" {
     #[doc = " Return in the last argument the spatiotemporal box of a temporal spatial sequence set"]
-    pub fn tspatialseqset_set_stbox(ss: *const TSequenceSet, box_: *mut STBox);
+    pub fn tspatialseqset_set_stbox(ss: *const TSequenceSet, bbox: *mut STBox);
 }
 unsafe extern "C" {
     #[doc = " Return a temporal point restricted to (the complement of) an elevation span"]
@@ -18030,7 +18032,7 @@ unsafe extern "C" {
     #[doc = " Return a temporal geo restricted to (the complement of) a spatiotemporal box"]
     pub fn tgeo_restrict_stbox(
         temp: *const Temporal,
-        box_: *const STBox,
+        bbox: *const STBox,
         border_inc: bool,
         atfunc: bool,
     ) -> *mut Temporal;
@@ -18047,7 +18049,7 @@ unsafe extern "C" {
     #[doc = " Return a temporal geo instant restricted to (the complement of) a spatiotemporal box"]
     pub fn tgeoinst_restrict_stbox(
         inst: *const TInstant,
-        box_: *const STBox,
+        bbox: *const STBox,
         border_inc: bool,
         atfunc: bool,
     ) -> *mut TInstant;
@@ -18064,7 +18066,7 @@ unsafe extern "C" {
     #[doc = " Return a temporal geo sequence restricted to (the complement of) a spatiotemporal box"]
     pub fn tgeoseq_restrict_stbox(
         seq: *const TSequence,
-        box_: *const STBox,
+        bbox: *const STBox,
         border_inc: bool,
         atfunc: bool,
     ) -> *mut Temporal;
@@ -18081,7 +18083,7 @@ unsafe extern "C" {
     #[doc = " Return a temporal geo sequence set restricted to (the complement of) a spatiotemporal box"]
     pub fn tgeoseqset_restrict_stbox(
         ss: *const TSequenceSet,
-        box_: *const STBox,
+        bbox: *const STBox,
         border_inc: bool,
         atfunc: bool,
     ) -> *mut TSequenceSet;
@@ -19560,7 +19562,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Basic functions for temporal JSONB"]
-    pub fn nullhandletype_name(type_: nullHandleType) -> *const ::std::os::raw::c_char;
+    pub fn nullhandletype_name(handletype: nullHandleType) -> *const ::std::os::raw::c_char;
 }
 unsafe extern "C" {
     #[doc = " Return the handling of a SQL NULL corresponding to its name"]
@@ -20586,7 +20588,7 @@ unsafe extern "C" {
     #[doc = " Return a temporal network point restricted to a geometry"]
     pub fn tnpoint_at_stbox(
         temp: *const Temporal,
-        box_: *const STBox,
+        bbox: *const STBox,
         border_inc: bool,
     ) -> *mut Temporal;
 }
@@ -20606,7 +20608,7 @@ unsafe extern "C" {
     #[doc = " Return a temporal point restricted to (the complement of) a geometry"]
     pub fn tnpoint_minus_stbox(
         temp: *const Temporal,
-        box_: *const STBox,
+        bbox: *const STBox,
         border_inc: bool,
     ) -> *mut Temporal;
 }
@@ -20635,7 +20637,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the nearest approach distance of a temporal network point and a spatiotemporal box"]
-    pub fn nad_tnpoint_stbox(temp: *const Temporal, box_: *const STBox) -> f64;
+    pub fn nad_tnpoint_stbox(temp: *const Temporal, bbox: *const STBox) -> f64;
 }
 unsafe extern "C" {
     #[doc = " Return the nearest approach distance of two temporal network points"]
@@ -20723,7 +20725,7 @@ unsafe extern "C" {
 unsafe extern "C" {
     #[doc = " Return 1 if a temporal network point always lies in a spatiotemporal box, 0 if not, and -1 on error"]
     pub fn always_overlaps_stbox_tnpoint(
-        box_: *const STBox,
+        bbox: *const STBox,
         temp: *const Temporal,
     ) -> ::std::os::raw::c_int;
 }
@@ -20731,7 +20733,7 @@ unsafe extern "C" {
     #[doc = " Return 1 if a temporal network point always lies in a spatiotemporal box, 0 if not, and -1 on error"]
     pub fn always_overlaps_tnpoint_stbox(
         temp: *const Temporal,
-        box_: *const STBox,
+        bbox: *const STBox,
     ) -> ::std::os::raw::c_int;
 }
 unsafe extern "C" {
@@ -20786,7 +20788,7 @@ unsafe extern "C" {
 unsafe extern "C" {
     #[doc = " Return 1 if a temporal network point ever lies in a spatiotemporal box, 0 if not, and -1 on error"]
     pub fn ever_overlaps_stbox_tnpoint(
-        box_: *const STBox,
+        bbox: *const STBox,
         temp: *const Temporal,
     ) -> ::std::os::raw::c_int;
 }
@@ -20794,7 +20796,7 @@ unsafe extern "C" {
     #[doc = " Return 1 if a temporal network point ever lies in a spatiotemporal box, 0 if not, and -1 on error"]
     pub fn ever_overlaps_tnpoint_stbox(
         temp: *const Temporal,
-        box_: *const STBox,
+        bbox: *const STBox,
     ) -> ::std::os::raw::c_int;
 }
 unsafe extern "C" {
@@ -20964,22 +20966,22 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the X coordinate of a pcpoint"]
-    pub fn pcpoint_get_x(pt: *const Pcpoint, out: *mut f64) -> bool;
+    pub fn pcpoint_get_x(pt: *const Pcpoint, output: *mut f64) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return the Y coordinate of a pcpoint"]
-    pub fn pcpoint_get_y(pt: *const Pcpoint, out: *mut f64) -> bool;
+    pub fn pcpoint_get_y(pt: *const Pcpoint, output: *mut f64) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return the Z coordinate of a pcpoint"]
-    pub fn pcpoint_get_z(pt: *const Pcpoint, out: *mut f64) -> bool;
+    pub fn pcpoint_get_z(pt: *const Pcpoint, output: *mut f64) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return any named dimension of a pcpoint"]
     pub fn pcpoint_get_dim(
         pt: *const Pcpoint,
         name: *const ::std::os::raw::c_char,
-        out: *mut f64,
+        output: *mut f64,
     ) -> bool;
 }
 unsafe extern "C" {
@@ -21391,12 +21393,12 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the Extended Well-Known Binary (EWKB) representation of a point cloud box"]
-    pub fn tpcbox_as_ewkb(box_: *const TPCBox, variant: u8, size_out: *mut usize) -> *mut u8;
+    pub fn tpcbox_as_ewkb(bbox: *const TPCBox, variant: u8, size_out: *mut usize) -> *mut u8;
 }
 unsafe extern "C" {
     #[doc = " Return the ASCII hex-encoded Extended Well-Known Binary (HexEWKB) representation of a point cloud box"]
     pub fn tpcbox_as_hexewkb(
-        box_: *const TPCBox,
+        bbox: *const TPCBox,
         variant: u8,
         size_out: *mut usize,
     ) -> *mut ::std::os::raw::c_char;
@@ -21404,14 +21406,14 @@ unsafe extern "C" {
 unsafe extern "C" {
     #[doc = " Return the ASCII hex-encoded Well-Known Binary (HexWKB) representation of a TPCBox"]
     pub fn tpcbox_as_hexwkb(
-        box_: *const TPCBox,
+        bbox: *const TPCBox,
         variant: u8,
         size_out: *mut usize,
     ) -> *mut ::std::os::raw::c_char;
 }
 unsafe extern "C" {
     #[doc = " Return the Well-Known Binary (WKB) representation of a TPCBox"]
-    pub fn tpcbox_as_wkb(box_: *const TPCBox, variant: u8, size_out: *mut usize) -> *mut u8;
+    pub fn tpcbox_as_wkb(bbox: *const TPCBox, variant: u8, size_out: *mut usize) -> *mut u8;
 }
 unsafe extern "C" {
     #[doc = " Return a TPCBox from its ASCII hex-encoded Well-Known Binary (HexWKB) representation"]
@@ -21424,7 +21426,7 @@ unsafe extern "C" {
 unsafe extern "C" {
     #[doc = " Return the Well-Known Text (WKT) representation of a TPCBox, its text without its SRID, as #stbox_as_text writes a spatiotemporal box"]
     pub fn tpcbox_as_text(
-        box_: *const TPCBox,
+        bbox: *const TPCBox,
         maxdd: ::std::os::raw::c_int,
         size_out: *mut usize,
     ) -> *mut ::std::os::raw::c_char;
@@ -21436,7 +21438,7 @@ unsafe extern "C" {
 unsafe extern "C" {
     #[doc = " Return the Extended Well-Known Text (EWKT) representation of a TPCBox, its text prefixed with its SRID"]
     pub fn tpcbox_out(
-        box_: *const TPCBox,
+        bbox: *const TPCBox,
         maxdd: ::std::os::raw::c_int,
         size_out: *mut usize,
     ) -> *mut ::std::os::raw::c_char;
@@ -21459,7 +21461,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return a palloc'd copy of a TPCBox"]
-    pub fn tpcbox_copy(box_: *const TPCBox) -> *mut TPCBox;
+    pub fn tpcbox_copy(bbox: *const TPCBox) -> *mut TPCBox;
 }
 unsafe extern "C" {
     #[doc = " Return the spatial bounding box of a pcpatch as a TPCBox"]
@@ -21522,79 +21524,79 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return @p true if a TPCBox has its X dimension set"]
-    pub fn tpcbox_hasx(box_: *const TPCBox) -> bool;
+    pub fn tpcbox_hasx(bbox: *const TPCBox) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return @p true if a TPCBox has its Z dimension set"]
-    pub fn tpcbox_hasz(box_: *const TPCBox) -> bool;
+    pub fn tpcbox_hasz(bbox: *const TPCBox) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return @p true if a TPCBox has its T (time) dimension set"]
-    pub fn tpcbox_hast(box_: *const TPCBox) -> bool;
+    pub fn tpcbox_hast(bbox: *const TPCBox) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return @p true if a TPCBox is in a geographic SRID"]
-    pub fn tpcbox_geodetic(box_: *const TPCBox) -> bool;
+    pub fn tpcbox_geodetic(bbox: *const TPCBox) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return in the last argument the minimum X value of a TPCBox"]
-    pub fn tpcbox_xmin(box_: *const TPCBox, result: *mut f64) -> bool;
+    pub fn tpcbox_xmin(bbox: *const TPCBox, result: *mut f64) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return in the last argument the maximum X value of a TPCBox"]
-    pub fn tpcbox_xmax(box_: *const TPCBox, result: *mut f64) -> bool;
+    pub fn tpcbox_xmax(bbox: *const TPCBox, result: *mut f64) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return in the last argument the minimum Y value of a TPCBox"]
-    pub fn tpcbox_ymin(box_: *const TPCBox, result: *mut f64) -> bool;
+    pub fn tpcbox_ymin(bbox: *const TPCBox, result: *mut f64) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return in the last argument the maximum Y value of a TPCBox"]
-    pub fn tpcbox_ymax(box_: *const TPCBox, result: *mut f64) -> bool;
+    pub fn tpcbox_ymax(bbox: *const TPCBox, result: *mut f64) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return in the last argument the minimum Z value of a TPCBox"]
-    pub fn tpcbox_zmin(box_: *const TPCBox, result: *mut f64) -> bool;
+    pub fn tpcbox_zmin(bbox: *const TPCBox, result: *mut f64) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return in the last argument the maximum Z value of a TPCBox"]
-    pub fn tpcbox_zmax(box_: *const TPCBox, result: *mut f64) -> bool;
+    pub fn tpcbox_zmax(bbox: *const TPCBox, result: *mut f64) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return in the last argument the minimum T value of a TPCBox"]
-    pub fn tpcbox_tmin(box_: *const TPCBox, result: *mut TimestampTz) -> bool;
+    pub fn tpcbox_tmin(bbox: *const TPCBox, result: *mut TimestampTz) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return in the last argument whether the minimum T value of a TPCBox is inclusive"]
-    pub fn tpcbox_tmin_inc(box_: *const TPCBox, result: *mut bool) -> bool;
+    pub fn tpcbox_tmin_inc(bbox: *const TPCBox, result: *mut bool) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return in the last argument the maximum T value of a TPCBox"]
-    pub fn tpcbox_tmax(box_: *const TPCBox, result: *mut TimestampTz) -> bool;
+    pub fn tpcbox_tmax(bbox: *const TPCBox, result: *mut TimestampTz) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return in the last argument whether the maximum T value of a TPCBox is inclusive"]
-    pub fn tpcbox_tmax_inc(box_: *const TPCBox, result: *mut bool) -> bool;
+    pub fn tpcbox_tmax_inc(bbox: *const TPCBox, result: *mut bool) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return the SRID of a TPCBox"]
-    pub fn tpcbox_srid(box_: *const TPCBox) -> i32;
+    pub fn tpcbox_srid(bbox: *const TPCBox) -> i32;
 }
 unsafe extern "C" {
     #[doc = " Return the pgPointCloud schema id (pcid) of a TPCBox"]
-    pub fn tpcbox_pcid(box_: *const TPCBox) -> u32;
+    pub fn tpcbox_pcid(bbox: *const TPCBox) -> u32;
 }
 unsafe extern "C" {
     #[doc = " Project a TPCBox to a STBox by dropping the pcid"]
-    pub fn tpcbox_to_stbox(box_: *const TPCBox) -> *mut STBox;
+    pub fn tpcbox_to_stbox(bbox: *const TPCBox) -> *mut STBox;
 }
 unsafe extern "C" {
     #[doc = " Return a tpcbox with coordinate bounds rounded to a given number of decimal digits"]
-    pub fn tpcbox_round(box_: *const TPCBox, maxdd: ::std::os::raw::c_int) -> *mut TPCBox;
+    pub fn tpcbox_round(bbox: *const TPCBox, maxdd: ::std::os::raw::c_int) -> *mut TPCBox;
 }
 unsafe extern "C" {
     #[doc = " Return a TPCBox transformed into the schema of another pcid, which states the target SRID"]
-    pub fn tpcbox_transform(box_: *const TPCBox, pcid: u32) -> *mut TPCBox;
+    pub fn tpcbox_transform(bbox: *const TPCBox, pcid: u32) -> *mut TPCBox;
 }
 unsafe extern "C" {
     #[doc = " Return the union of two TPCBoxes"]
@@ -21650,7 +21652,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the sort key of a point cloud box"]
-    pub fn tpcbox_sortkey(box_: *const TPCBox, size: *mut usize) -> *mut u8;
+    pub fn tpcbox_sortkey(bbox: *const TPCBox, size: *mut usize) -> *mut u8;
 }
 unsafe extern "C" {
     #[doc = " Return @p true if box1 strictly precedes box2 in total order"]
@@ -21804,13 +21806,18 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return a temporal pgpointcloud point sequence from a pgpointcloud point value and a timestamptz span"]
-    pub fn tpcpointseq_from_base_tstzspan(pt: *const Pcpoint, sp: *const Span) -> *mut TSequence;
+    pub fn tpcpointseq_from_base_tstzspan(
+        pt: *const Pcpoint,
+        sp: *const Span,
+        interp: interpType,
+    ) -> *mut TSequence;
 }
 unsafe extern "C" {
     #[doc = " Return a temporal pgpointcloud point sequence set from a pgpointcloud point value and a timestamptz span set"]
     pub fn tpcpointseqset_from_base_tstzspanset(
         pt: *const Pcpoint,
         ss: *const SpanSet,
+        interp: interpType,
     ) -> *mut TSequenceSet;
 }
 unsafe extern "C" {
@@ -21892,7 +21899,7 @@ unsafe extern "C" {
     #[doc = " Return a temporal point cloud point restricted to a point cloud box"]
     pub fn tpcpoint_at_tpcbox(
         temp: *const Temporal,
-        box_: *const TPCBox,
+        bbox: *const TPCBox,
         border_inc: bool,
     ) -> *mut Temporal;
 }
@@ -21900,7 +21907,7 @@ unsafe extern "C" {
     #[doc = " Return a temporal point cloud point restricted to the complement of a point cloud box"]
     pub fn tpcpoint_minus_tpcbox(
         temp: *const Temporal,
-        box_: *const TPCBox,
+        bbox: *const TPCBox,
         border_inc: bool,
     ) -> *mut Temporal;
 }
@@ -21987,7 +21994,7 @@ unsafe extern "C" {
     #[doc = " Return a temporal point cloud patch restricted to a point cloud box"]
     pub fn tpcpatch_at_tpcbox(
         temp: *const Temporal,
-        box_: *const TPCBox,
+        bbox: *const TPCBox,
         border_inc: bool,
     ) -> *mut Temporal;
 }
@@ -21995,7 +22002,7 @@ unsafe extern "C" {
     #[doc = " Return a temporal point cloud patch restricted to the complement of a point cloud box"]
     pub fn tpcpatch_minus_tpcbox(
         temp: *const Temporal,
-        box_: *const TPCBox,
+        bbox: *const TPCBox,
         border_inc: bool,
     ) -> *mut Temporal;
 }
@@ -22003,7 +22010,7 @@ unsafe extern "C" {
     #[doc = " Return a temporal point cloud patch restricted to the points in a point cloud box"]
     pub fn tpcpatch_at_tpcbox_fine(
         temp: *const Temporal,
-        box_: *const TPCBox,
+        bbox: *const TPCBox,
         border_inc: bool,
     ) -> *mut Temporal;
 }
@@ -22011,7 +22018,7 @@ unsafe extern "C" {
     #[doc = " Return a temporal point cloud patch restricted to the points outside a point cloud box"]
     pub fn tpcpatch_minus_tpcbox_fine(
         temp: *const Temporal,
-        box_: *const TPCBox,
+        bbox: *const TPCBox,
         border_inc: bool,
     ) -> *mut Temporal;
 }
@@ -22122,7 +22129,7 @@ unsafe extern "C" {
 unsafe extern "C" {
     #[doc = " Return 1 if a temporal point cloud point ever lies in a point cloud box, 0 if not, and -1 on error"]
     pub fn ever_overlaps_tpcbox_tpcpoint(
-        box_: *const TPCBox,
+        bbox: *const TPCBox,
         temp: *const Temporal,
     ) -> ::std::os::raw::c_int;
 }
@@ -22130,13 +22137,13 @@ unsafe extern "C" {
     #[doc = " Return 1 if a temporal point cloud point ever lies in a point cloud box, 0 if not, and -1 on error"]
     pub fn ever_overlaps_tpcpoint_tpcbox(
         temp: *const Temporal,
-        box_: *const TPCBox,
+        bbox: *const TPCBox,
     ) -> ::std::os::raw::c_int;
 }
 unsafe extern "C" {
     #[doc = " Return 1 if a temporal point cloud point always lies in a point cloud box, 0 if not, and -1 on error"]
     pub fn always_overlaps_tpcbox_tpcpoint(
-        box_: *const TPCBox,
+        bbox: *const TPCBox,
         temp: *const Temporal,
     ) -> ::std::os::raw::c_int;
 }
@@ -22144,7 +22151,7 @@ unsafe extern "C" {
     #[doc = " Return 1 if a temporal point cloud point always lies in a point cloud box, 0 if not, and -1 on error"]
     pub fn always_overlaps_tpcpoint_tpcbox(
         temp: *const Temporal,
-        box_: *const TPCBox,
+        bbox: *const TPCBox,
     ) -> ::std::os::raw::c_int;
 }
 unsafe extern "C" {
@@ -22234,7 +22241,7 @@ unsafe extern "C" {
 unsafe extern "C" {
     #[doc = " Return 1 if a temporal point cloud patch ever lies in a point cloud box, 0 if not, and -1 on error"]
     pub fn ever_overlaps_tpcbox_tpcpatch(
-        box_: *const TPCBox,
+        bbox: *const TPCBox,
         temp: *const Temporal,
     ) -> ::std::os::raw::c_int;
 }
@@ -22242,13 +22249,13 @@ unsafe extern "C" {
     #[doc = " Return 1 if a temporal point cloud patch ever lies in a point cloud box, 0 if not, and -1 on error"]
     pub fn ever_overlaps_tpcpatch_tpcbox(
         temp: *const Temporal,
-        box_: *const TPCBox,
+        bbox: *const TPCBox,
     ) -> ::std::os::raw::c_int;
 }
 unsafe extern "C" {
     #[doc = " Return 1 if a temporal point cloud patch always lies in a point cloud box, 0 if not, and -1 on error"]
     pub fn always_overlaps_tpcbox_tpcpatch(
-        box_: *const TPCBox,
+        bbox: *const TPCBox,
         temp: *const Temporal,
     ) -> ::std::os::raw::c_int;
 }
@@ -22256,7 +22263,7 @@ unsafe extern "C" {
     #[doc = " Return 1 if a temporal point cloud patch always lies in a point cloud box, 0 if not, and -1 on error"]
     pub fn always_overlaps_tpcpatch_tpcbox(
         temp: *const Temporal,
-        box_: *const TPCBox,
+        bbox: *const TPCBox,
     ) -> ::std::os::raw::c_int;
 }
 unsafe extern "C" {
@@ -22293,11 +22300,11 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a point cloud box is adjacent to the point cloud box of a temporal point cloud"]
-    pub fn adjacent_tpcbox_tpointcloud(box_: *const TPCBox, temp: *const Temporal) -> bool;
+    pub fn adjacent_tpcbox_tpointcloud(bbox: *const TPCBox, temp: *const Temporal) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the point cloud box of a temporal point cloud is adjacent to a point cloud box"]
-    pub fn adjacent_tpointcloud_tpcbox(temp: *const Temporal, box_: *const TPCBox) -> bool;
+    pub fn adjacent_tpointcloud_tpcbox(temp: *const Temporal, bbox: *const TPCBox) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the point cloud box of a temporal point cloud is adjacent to the point cloud box of another one"]
@@ -22306,11 +22313,11 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a point cloud box is contained in the point cloud box of a temporal point cloud"]
-    pub fn contained_tpcbox_tpointcloud(box_: *const TPCBox, temp: *const Temporal) -> bool;
+    pub fn contained_tpcbox_tpointcloud(bbox: *const TPCBox, temp: *const Temporal) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the point cloud box of a temporal point cloud is contained in a point cloud box"]
-    pub fn contained_tpointcloud_tpcbox(temp: *const Temporal, box_: *const TPCBox) -> bool;
+    pub fn contained_tpointcloud_tpcbox(temp: *const Temporal, bbox: *const TPCBox) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the point cloud box of a temporal point cloud is contained in the point cloud box of another one"]
@@ -22321,11 +22328,11 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a point cloud box contains the point cloud box of a temporal point cloud"]
-    pub fn contains_tpcbox_tpointcloud(box_: *const TPCBox, temp: *const Temporal) -> bool;
+    pub fn contains_tpcbox_tpointcloud(bbox: *const TPCBox, temp: *const Temporal) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the point cloud box of a temporal point cloud contains a point cloud box"]
-    pub fn contains_tpointcloud_tpcbox(temp: *const Temporal, box_: *const TPCBox) -> bool;
+    pub fn contains_tpointcloud_tpcbox(temp: *const Temporal, bbox: *const TPCBox) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the point cloud box of a temporal point cloud contains the point cloud box of another one"]
@@ -22334,11 +22341,11 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a point cloud box overlaps the point cloud box of a temporal point cloud"]
-    pub fn overlaps_tpcbox_tpointcloud(box_: *const TPCBox, temp: *const Temporal) -> bool;
+    pub fn overlaps_tpcbox_tpointcloud(bbox: *const TPCBox, temp: *const Temporal) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the point cloud box of a temporal point cloud overlaps a point cloud box"]
-    pub fn overlaps_tpointcloud_tpcbox(temp: *const Temporal, box_: *const TPCBox) -> bool;
+    pub fn overlaps_tpointcloud_tpcbox(temp: *const Temporal, bbox: *const TPCBox) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the point cloud box of a temporal point cloud overlaps the point cloud box of another one"]
@@ -22347,11 +22354,11 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a point cloud box is equal in the common dimensions to the point cloud box of a temporal point cloud"]
-    pub fn same_tpcbox_tpointcloud(box_: *const TPCBox, temp: *const Temporal) -> bool;
+    pub fn same_tpcbox_tpointcloud(bbox: *const TPCBox, temp: *const Temporal) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the point cloud box of a temporal point cloud is equal in the common dimensions to a point cloud box"]
-    pub fn same_tpointcloud_tpcbox(temp: *const Temporal, box_: *const TPCBox) -> bool;
+    pub fn same_tpointcloud_tpcbox(temp: *const Temporal, bbox: *const TPCBox) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the point cloud box of a temporal point cloud is equal in the common dimensions to the point cloud box of another one"]
@@ -22359,11 +22366,11 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Position bounding box operators for temporal point clouds"]
-    pub fn left_tpcbox_tpointcloud(box_: *const TPCBox, temp: *const Temporal) -> bool;
+    pub fn left_tpcbox_tpointcloud(bbox: *const TPCBox, temp: *const Temporal) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the point cloud box of a temporal point cloud is to the left of a point cloud box"]
-    pub fn left_tpointcloud_tpcbox(temp: *const Temporal, box_: *const TPCBox) -> bool;
+    pub fn left_tpointcloud_tpcbox(temp: *const Temporal, bbox: *const TPCBox) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the point cloud box of a temporal point cloud is to the left of the one of another temporal point cloud"]
@@ -22371,11 +22378,11 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a point cloud box does not extend to the right of the point cloud box of a temporal point cloud"]
-    pub fn overleft_tpcbox_tpointcloud(box_: *const TPCBox, temp: *const Temporal) -> bool;
+    pub fn overleft_tpcbox_tpointcloud(bbox: *const TPCBox, temp: *const Temporal) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the point cloud box of a temporal point cloud does not extend to the right of a point cloud box"]
-    pub fn overleft_tpointcloud_tpcbox(temp: *const Temporal, box_: *const TPCBox) -> bool;
+    pub fn overleft_tpointcloud_tpcbox(temp: *const Temporal, bbox: *const TPCBox) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the point cloud box of a temporal point cloud does not extend to the right of the one of another temporal point cloud"]
@@ -22384,11 +22391,11 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a point cloud box is to the right of the point cloud box of a temporal point cloud"]
-    pub fn right_tpcbox_tpointcloud(box_: *const TPCBox, temp: *const Temporal) -> bool;
+    pub fn right_tpcbox_tpointcloud(bbox: *const TPCBox, temp: *const Temporal) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the point cloud box of a temporal point cloud is to the right of a point cloud box"]
-    pub fn right_tpointcloud_tpcbox(temp: *const Temporal, box_: *const TPCBox) -> bool;
+    pub fn right_tpointcloud_tpcbox(temp: *const Temporal, bbox: *const TPCBox) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the point cloud box of a temporal point cloud is to the right of the one of another temporal point cloud"]
@@ -22396,11 +22403,11 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a point cloud box does not extend to the left of the point cloud box of a temporal point cloud"]
-    pub fn overright_tpcbox_tpointcloud(box_: *const TPCBox, temp: *const Temporal) -> bool;
+    pub fn overright_tpcbox_tpointcloud(bbox: *const TPCBox, temp: *const Temporal) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the point cloud box of a temporal point cloud does not extend to the left of a point cloud box"]
-    pub fn overright_tpointcloud_tpcbox(temp: *const Temporal, box_: *const TPCBox) -> bool;
+    pub fn overright_tpointcloud_tpcbox(temp: *const Temporal, bbox: *const TPCBox) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the point cloud box of a temporal point cloud does not extend to the left of the one of another temporal point cloud"]
@@ -22411,11 +22418,11 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a point cloud box is below the point cloud box of a temporal point cloud"]
-    pub fn below_tpcbox_tpointcloud(box_: *const TPCBox, temp: *const Temporal) -> bool;
+    pub fn below_tpcbox_tpointcloud(bbox: *const TPCBox, temp: *const Temporal) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the point cloud box of a temporal point cloud is below a point cloud box"]
-    pub fn below_tpointcloud_tpcbox(temp: *const Temporal, box_: *const TPCBox) -> bool;
+    pub fn below_tpointcloud_tpcbox(temp: *const Temporal, bbox: *const TPCBox) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the point cloud box of a temporal point cloud is below the one of another temporal point cloud"]
@@ -22423,11 +22430,11 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a point cloud box does not extend above the point cloud box of a temporal point cloud"]
-    pub fn overbelow_tpcbox_tpointcloud(box_: *const TPCBox, temp: *const Temporal) -> bool;
+    pub fn overbelow_tpcbox_tpointcloud(bbox: *const TPCBox, temp: *const Temporal) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the point cloud box of a temporal point cloud does not extend above a point cloud box"]
-    pub fn overbelow_tpointcloud_tpcbox(temp: *const Temporal, box_: *const TPCBox) -> bool;
+    pub fn overbelow_tpointcloud_tpcbox(temp: *const Temporal, bbox: *const TPCBox) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the point cloud box of a temporal point cloud does not extend above the one of another temporal point cloud"]
@@ -22438,11 +22445,11 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a point cloud box is above the point cloud box of a temporal point cloud"]
-    pub fn above_tpcbox_tpointcloud(box_: *const TPCBox, temp: *const Temporal) -> bool;
+    pub fn above_tpcbox_tpointcloud(bbox: *const TPCBox, temp: *const Temporal) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the point cloud box of a temporal point cloud is above a point cloud box"]
-    pub fn above_tpointcloud_tpcbox(temp: *const Temporal, box_: *const TPCBox) -> bool;
+    pub fn above_tpointcloud_tpcbox(temp: *const Temporal, bbox: *const TPCBox) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the point cloud box of a temporal point cloud is above the one of another temporal point cloud"]
@@ -22450,11 +22457,11 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a point cloud box does not extend below the point cloud box of a temporal point cloud"]
-    pub fn overabove_tpcbox_tpointcloud(box_: *const TPCBox, temp: *const Temporal) -> bool;
+    pub fn overabove_tpcbox_tpointcloud(bbox: *const TPCBox, temp: *const Temporal) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the point cloud box of a temporal point cloud does not extend below a point cloud box"]
-    pub fn overabove_tpointcloud_tpcbox(temp: *const Temporal, box_: *const TPCBox) -> bool;
+    pub fn overabove_tpointcloud_tpcbox(temp: *const Temporal, bbox: *const TPCBox) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the point cloud box of a temporal point cloud does not extend below the one of another temporal point cloud"]
@@ -22465,11 +22472,11 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a point cloud box is in front of the point cloud box of a temporal point cloud"]
-    pub fn front_tpcbox_tpointcloud(box_: *const TPCBox, temp: *const Temporal) -> bool;
+    pub fn front_tpcbox_tpointcloud(bbox: *const TPCBox, temp: *const Temporal) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the point cloud box of a temporal point cloud is in front of a point cloud box"]
-    pub fn front_tpointcloud_tpcbox(temp: *const Temporal, box_: *const TPCBox) -> bool;
+    pub fn front_tpointcloud_tpcbox(temp: *const Temporal, bbox: *const TPCBox) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the point cloud box of a temporal point cloud is in front of the one of another temporal point cloud"]
@@ -22477,11 +22484,11 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a point cloud box does not extend to the back of the point cloud box of a temporal point cloud"]
-    pub fn overfront_tpcbox_tpointcloud(box_: *const TPCBox, temp: *const Temporal) -> bool;
+    pub fn overfront_tpcbox_tpointcloud(bbox: *const TPCBox, temp: *const Temporal) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the point cloud box of a temporal point cloud does not extend to the back of a point cloud box"]
-    pub fn overfront_tpointcloud_tpcbox(temp: *const Temporal, box_: *const TPCBox) -> bool;
+    pub fn overfront_tpointcloud_tpcbox(temp: *const Temporal, bbox: *const TPCBox) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the point cloud box of a temporal point cloud does not extend to the back of the one of another temporal point cloud"]
@@ -22492,11 +22499,11 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a point cloud box is at the back of the point cloud box of a temporal point cloud"]
-    pub fn back_tpcbox_tpointcloud(box_: *const TPCBox, temp: *const Temporal) -> bool;
+    pub fn back_tpcbox_tpointcloud(bbox: *const TPCBox, temp: *const Temporal) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the point cloud box of a temporal point cloud is at the back of a point cloud box"]
-    pub fn back_tpointcloud_tpcbox(temp: *const Temporal, box_: *const TPCBox) -> bool;
+    pub fn back_tpointcloud_tpcbox(temp: *const Temporal, bbox: *const TPCBox) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the point cloud box of a temporal point cloud is at the back of the one of another temporal point cloud"]
@@ -22504,11 +22511,11 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a point cloud box does not extend to the front of the point cloud box of a temporal point cloud"]
-    pub fn overback_tpcbox_tpointcloud(box_: *const TPCBox, temp: *const Temporal) -> bool;
+    pub fn overback_tpcbox_tpointcloud(bbox: *const TPCBox, temp: *const Temporal) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the point cloud box of a temporal point cloud does not extend to the front of a point cloud box"]
-    pub fn overback_tpointcloud_tpcbox(temp: *const Temporal, box_: *const TPCBox) -> bool;
+    pub fn overback_tpointcloud_tpcbox(temp: *const Temporal, bbox: *const TPCBox) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the point cloud box of a temporal point cloud does not extend to the front of the one of another temporal point cloud"]
@@ -22517,11 +22524,11 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a point cloud box is before the point cloud box of a temporal point cloud"]
-    pub fn before_tpcbox_tpointcloud(box_: *const TPCBox, temp: *const Temporal) -> bool;
+    pub fn before_tpcbox_tpointcloud(bbox: *const TPCBox, temp: *const Temporal) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the point cloud box of a temporal point cloud is before a point cloud box"]
-    pub fn before_tpointcloud_tpcbox(temp: *const Temporal, box_: *const TPCBox) -> bool;
+    pub fn before_tpointcloud_tpcbox(temp: *const Temporal, bbox: *const TPCBox) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the point cloud box of a temporal point cloud is before the one of another temporal point cloud"]
@@ -22529,11 +22536,11 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a point cloud box is not after the point cloud box of a temporal point cloud"]
-    pub fn overbefore_tpcbox_tpointcloud(box_: *const TPCBox, temp: *const Temporal) -> bool;
+    pub fn overbefore_tpcbox_tpointcloud(bbox: *const TPCBox, temp: *const Temporal) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the point cloud box of a temporal point cloud is not after a point cloud box"]
-    pub fn overbefore_tpointcloud_tpcbox(temp: *const Temporal, box_: *const TPCBox) -> bool;
+    pub fn overbefore_tpointcloud_tpcbox(temp: *const Temporal, bbox: *const TPCBox) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the point cloud box of a temporal point cloud is not after the one of another temporal point cloud"]
@@ -22544,11 +22551,11 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a point cloud box is after the point cloud box of a temporal point cloud"]
-    pub fn after_tpcbox_tpointcloud(box_: *const TPCBox, temp: *const Temporal) -> bool;
+    pub fn after_tpcbox_tpointcloud(bbox: *const TPCBox, temp: *const Temporal) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the point cloud box of a temporal point cloud is after a point cloud box"]
-    pub fn after_tpointcloud_tpcbox(temp: *const Temporal, box_: *const TPCBox) -> bool;
+    pub fn after_tpointcloud_tpcbox(temp: *const Temporal, bbox: *const TPCBox) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the point cloud box of a temporal point cloud is after the one of another temporal point cloud"]
@@ -22556,11 +22563,11 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a point cloud box is not before the point cloud box of a temporal point cloud"]
-    pub fn overafter_tpcbox_tpointcloud(box_: *const TPCBox, temp: *const Temporal) -> bool;
+    pub fn overafter_tpcbox_tpointcloud(bbox: *const TPCBox, temp: *const Temporal) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the point cloud box of a temporal point cloud is not before a point cloud box"]
-    pub fn overafter_tpointcloud_tpcbox(temp: *const Temporal, box_: *const TPCBox) -> bool;
+    pub fn overafter_tpointcloud_tpcbox(temp: *const Temporal, bbox: *const TPCBox) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the point cloud box of a temporal point cloud is not before the one of another temporal point cloud"]
@@ -22575,7 +22582,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the nearest-approach distance between a temporal pointcloud value and a TPCBox"]
-    pub fn nad_tpointcloud_tpcbox(temp: *const Temporal, box_: *const TPCBox) -> f64;
+    pub fn nad_tpointcloud_tpcbox(temp: *const Temporal, bbox: *const TPCBox) -> f64;
 }
 unsafe extern "C" {
     #[doc = " Return the nearest-approach distance between two temporal pointcloud values"]
@@ -22587,7 +22594,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Transition function for temporal extent aggregate of temporal point cloud boxes"]
-    pub fn tpcbox_extent_transfn(state: *mut TPCBox, box_: *const TPCBox) -> *mut TPCBox;
+    pub fn tpcbox_extent_transfn(state: *mut TPCBox, bbox: *const TPCBox) -> *mut TPCBox;
 }
 unsafe extern "C" {
     #[doc = " Transition function for the temporal sum of the density of temporal pgpointcloud patches"]
@@ -22598,11 +22605,11 @@ unsafe extern "C" {
     pub fn tpcpatch_tnpoints_transfn(state: *mut SkipList, temp: *const Temporal) -> *mut SkipList;
 }
 unsafe extern "C" {
-    #[doc = " Return true if the tpcpoint instant position intersects the geometry"]
+    #[doc = " Return true if a temporal point cloud point ever intersects a geometry"]
     pub fn eintersects_tpcpoint_geo(temp: *const Temporal, gs: *const GSERIALIZED) -> bool;
 }
 unsafe extern "C" {
-    #[doc = " Return the nearest-approach distance between a tpcpoint instant and a geometry"]
+    #[doc = " Return the nearest-approach distance between a temporal point cloud point and a geometry"]
     pub fn nad_tpcpoint_geo(temp: *const Temporal, gs: *const GSERIALIZED) -> f64;
 }
 #[repr(C)]
@@ -22999,7 +23006,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the distance between a pose and a spatiotemporal box"]
-    pub fn distance_pose_stbox(pose: *const Pose, box_: *const STBox) -> f64;
+    pub fn distance_pose_stbox(pose: *const Pose, bbox: *const STBox) -> f64;
 }
 unsafe extern "C" {
     #[doc = " Return -1, 0, or 1 depending on whether the first pose is less than, equal to, or greater than the second one"]
@@ -23232,7 +23239,7 @@ unsafe extern "C" {
     #[doc = " Return a temporal pose restricted to a geometry"]
     pub fn tpose_at_stbox(
         temp: *const Temporal,
-        box_: *const STBox,
+        bbox: *const STBox,
         border_inc: bool,
     ) -> *mut Temporal;
 }
@@ -23256,7 +23263,7 @@ unsafe extern "C" {
     #[doc = " Return a temporal point restricted to (the complement of) a geometry"]
     pub fn tpose_minus_stbox(
         temp: *const Temporal,
-        box_: *const STBox,
+        bbox: *const STBox,
         border_inc: bool,
     ) -> *mut Temporal;
 }
@@ -23282,7 +23289,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the nearest approach distance of a temporal pose and a spatiotemporal box"]
-    pub fn nad_tpose_stbox(temp: *const Temporal, box_: *const STBox) -> f64;
+    pub fn nad_tpose_stbox(temp: *const Temporal, bbox: *const STBox) -> f64;
 }
 unsafe extern "C" {
     #[doc = " Return the nearest approach distance of two temporal poses"]
@@ -23351,7 +23358,7 @@ unsafe extern "C" {
 unsafe extern "C" {
     #[doc = " Return 1 if a temporal pose always lies in a spatiotemporal box, 0 if not, and -1 on error"]
     pub fn always_overlaps_stbox_tpose(
-        box_: *const STBox,
+        bbox: *const STBox,
         temp: *const Temporal,
     ) -> ::std::os::raw::c_int;
 }
@@ -23359,7 +23366,7 @@ unsafe extern "C" {
     #[doc = " Return 1 if a temporal pose always lies in a spatiotemporal box, 0 if not, and -1 on error"]
     pub fn always_overlaps_tpose_stbox(
         temp: *const Temporal,
-        box_: *const STBox,
+        bbox: *const STBox,
     ) -> ::std::os::raw::c_int;
 }
 unsafe extern "C" {
@@ -23402,7 +23409,7 @@ unsafe extern "C" {
 unsafe extern "C" {
     #[doc = " Return 1 if a temporal pose ever lies in a spatiotemporal box, 0 if not, and -1 on error"]
     pub fn ever_overlaps_stbox_tpose(
-        box_: *const STBox,
+        bbox: *const STBox,
         temp: *const Temporal,
     ) -> ::std::os::raw::c_int;
 }
@@ -23410,7 +23417,7 @@ unsafe extern "C" {
     #[doc = " Return 1 if a temporal pose ever lies in a spatiotemporal box, 0 if not, and -1 on error"]
     pub fn ever_overlaps_tpose_stbox(
         temp: *const Temporal,
-        box_: *const STBox,
+        bbox: *const STBox,
     ) -> ::std::os::raw::c_int;
 }
 unsafe extern "C" {
@@ -23680,7 +23687,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the distance between a pose chain and a spatiotemporal box"]
-    pub fn distance_posechain_stbox(pc: *const PoseChain, box_: *const STBox) -> f64;
+    pub fn distance_posechain_stbox(pc: *const PoseChain, bbox: *const STBox) -> f64;
 }
 unsafe extern "C" {
     #[doc = " Functions for pose chain sets"]
@@ -23885,7 +23892,7 @@ unsafe extern "C" {
     #[doc = " Return a temporal pose chain restricted to a spatiotemporal box, the times at which one of its joints lies in the box"]
     pub fn tposechain_at_stbox(
         temp: *const Temporal,
-        box_: *const STBox,
+        bbox: *const STBox,
         border_inc: bool,
     ) -> *mut Temporal;
 }
@@ -23897,7 +23904,7 @@ unsafe extern "C" {
     #[doc = " Return a temporal pose chain restricted to the complement of a spatiotemporal box, the times at which none of its joints lies in the box"]
     pub fn tposechain_minus_stbox(
         temp: *const Temporal,
-        box_: *const STBox,
+        bbox: *const STBox,
         border_inc: bool,
     ) -> *mut Temporal;
 }
@@ -23934,7 +23941,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the nearest approach distance of a temporal pose chain and a spatiotemporal box, as #nad_tpose_stbox answers it for its composed pose"]
-    pub fn nad_tposechain_stbox(temp: *const Temporal, box_: *const STBox) -> f64;
+    pub fn nad_tposechain_stbox(temp: *const Temporal, bbox: *const STBox) -> f64;
 }
 unsafe extern "C" {
     #[doc = " Return the nearest approach distance of two temporal pose chains, as #nad_tpose_tpose answers it for their composed poses"]
@@ -24021,7 +24028,7 @@ unsafe extern "C" {
 unsafe extern "C" {
     #[doc = " Return 1 if a temporal pose chain always lies in a spatiotemporal box, one of its joints lying in it at every time, 0 if not, and -1 on error"]
     pub fn always_overlaps_stbox_tposechain(
-        box_: *const STBox,
+        bbox: *const STBox,
         temp: *const Temporal,
     ) -> ::std::os::raw::c_int;
 }
@@ -24029,7 +24036,7 @@ unsafe extern "C" {
     #[doc = " Return 1 if a temporal pose chain always lies in a spatiotemporal box, one of its joints lying in it at every time, 0 if not, and -1 on error"]
     pub fn always_overlaps_tposechain_stbox(
         temp: *const Temporal,
-        box_: *const STBox,
+        bbox: *const STBox,
     ) -> ::std::os::raw::c_int;
 }
 unsafe extern "C" {
@@ -24077,7 +24084,7 @@ unsafe extern "C" {
 unsafe extern "C" {
     #[doc = " Return 1 if a temporal pose chain ever lies in a spatiotemporal box, one of its joints lying in it, 0 if not, and -1 on error"]
     pub fn ever_overlaps_stbox_tposechain(
-        box_: *const STBox,
+        bbox: *const STBox,
         temp: *const Temporal,
     ) -> ::std::os::raw::c_int;
 }
@@ -24085,7 +24092,7 @@ unsafe extern "C" {
     #[doc = " Return 1 if a temporal pose chain ever lies in a spatiotemporal box, one of its joints lying in it, 0 if not, and -1 on error"]
     pub fn ever_overlaps_tposechain_stbox(
         temp: *const Temporal,
-        box_: *const STBox,
+        bbox: *const STBox,
     ) -> ::std::os::raw::c_int;
 }
 unsafe extern "C" {
@@ -24262,8 +24269,22 @@ unsafe extern "C" {
     ) -> ::std::os::raw::c_int;
 }
 unsafe extern "C" {
+    #[doc = " Return true if a temporal QUADBIN cell always takes a cell of a QUADBIN cell set"]
+    pub fn always_eq_quadbinset_tquadbin(
+        cells: *const Set,
+        tqb: *const Temporal,
+    ) -> ::std::os::raw::c_int;
+}
+unsafe extern "C" {
     #[doc = " Return true if a temporal QUADBIN cell ever takes a cell of a QUADBIN cell set"]
     pub fn ever_eq_tquadbin_quadbinset(
+        tqb: *const Temporal,
+        cells: *const Set,
+    ) -> ::std::os::raw::c_int;
+}
+unsafe extern "C" {
+    #[doc = " Return true if a temporal QUADBIN cell always takes a cell of a QUADBIN cell set"]
+    pub fn always_eq_tquadbin_quadbinset(
         tqb: *const Temporal,
         cells: *const Set,
     ) -> ::std::os::raw::c_int;
@@ -26286,7 +26307,7 @@ unsafe extern "C" {
     #[doc = " Return a temporal rigid geometry restricted to a spatiotemporal box"]
     pub fn trgeometry_at_stbox(
         temp: *const Temporal,
-        box_: *const STBox,
+        bbox: *const STBox,
         border_inc: bool,
     ) -> *mut Temporal;
 }
@@ -26294,7 +26315,7 @@ unsafe extern "C" {
     #[doc = " Return a temporal rigid geometry restricted to the complement of a spatiotemporal box"]
     pub fn trgeometry_minus_stbox(
         temp: *const Temporal,
-        box_: *const STBox,
+        bbox: *const STBox,
         border_inc: bool,
     ) -> *mut Temporal;
 }
@@ -26327,7 +26348,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the nearest approach distance between a spatiotemporal box and a temporal rigid geometry"]
-    pub fn nad_stbox_trgeometry(box_: *const STBox, temp: *const Temporal) -> f64;
+    pub fn nad_stbox_trgeometry(bbox: *const STBox, temp: *const Temporal) -> f64;
 }
 unsafe extern "C" {
     #[doc = " Return the nearest approach distance between a temporal rigid geometry and a geometry"]
@@ -26335,7 +26356,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the nearest approach distance between a temporal rigid geometry and a spatiotemporal box"]
-    pub fn nad_trgeometry_stbox(temp: *const Temporal, box_: *const STBox) -> f64;
+    pub fn nad_trgeometry_stbox(temp: *const Temporal, bbox: *const STBox) -> f64;
 }
 unsafe extern "C" {
     #[doc = " Return the nearest approach distance between a temporal rigid geometry and a temporal point"]
@@ -26488,7 +26509,7 @@ unsafe extern "C" {
 unsafe extern "C" {
     #[doc = " Return 1 if a temporal rigid geometry always lies in a spatiotemporal box, 0 if not, and -1 on error"]
     pub fn always_overlaps_stbox_trgeometry(
-        box_: *const STBox,
+        bbox: *const STBox,
         temp: *const Temporal,
     ) -> ::std::os::raw::c_int;
 }
@@ -26496,7 +26517,7 @@ unsafe extern "C" {
     #[doc = " Return 1 if a temporal rigid geometry always lies in a spatiotemporal box, 0 if not, and -1 on error"]
     pub fn always_overlaps_trgeometry_stbox(
         temp: *const Temporal,
-        box_: *const STBox,
+        bbox: *const STBox,
     ) -> ::std::os::raw::c_int;
 }
 unsafe extern "C" {
@@ -26544,7 +26565,7 @@ unsafe extern "C" {
 unsafe extern "C" {
     #[doc = " Return 1 if a temporal rigid geometry ever lies in a spatiotemporal box, 0 if not, and -1 on error"]
     pub fn ever_overlaps_stbox_trgeometry(
-        box_: *const STBox,
+        bbox: *const STBox,
         temp: *const Temporal,
     ) -> ::std::os::raw::c_int;
 }
@@ -26552,7 +26573,7 @@ unsafe extern "C" {
     #[doc = " Return 1 if a temporal rigid geometry ever lies in a spatiotemporal box, 0 if not, and -1 on error"]
     pub fn ever_overlaps_trgeometry_stbox(
         temp: *const Temporal,
-        box_: *const STBox,
+        bbox: *const STBox,
     ) -> ::std::os::raw::c_int;
 }
 unsafe extern "C" {
@@ -26883,8 +26904,22 @@ unsafe extern "C" {
     ) -> ::std::os::raw::c_int;
 }
 unsafe extern "C" {
+    #[doc = " Return true if a temporal S2 cell always takes a cell of an S2 cell set"]
+    pub fn always_eq_s2cellset_ts2cell(
+        cells: *const Set,
+        temp: *const Temporal,
+    ) -> ::std::os::raw::c_int;
+}
+unsafe extern "C" {
     #[doc = " Return true if a temporal S2 cell ever takes a cell of an S2 cell set"]
     pub fn ever_eq_ts2cell_s2cellset(
+        temp: *const Temporal,
+        cells: *const Set,
+    ) -> ::std::os::raw::c_int;
+}
+unsafe extern "C" {
+    #[doc = " Return true if a temporal S2 cell always takes a cell of an S2 cell set"]
+    pub fn always_eq_ts2cell_s2cellset(
         temp: *const Temporal,
         cells: *const Set,
     ) -> ::std::os::raw::c_int;
