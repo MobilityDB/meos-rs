@@ -6,7 +6,7 @@ use crate::{
         datetime::{TsTzSpan, TsTzSpanSet},
     },
     factory, factory_or_none,
-    utils::{create_interval, from_interval, from_meos_timestamp, to_meos_timestamp, Owned},
+    utils::{create_interval, from_meos_timestamp, from_owned_interval, to_meos_timestamp, Owned},
     BoundingBox, MeosEnum,
 };
 use chrono::{DateTime, TimeDelta, TimeZone, Utc};
@@ -102,7 +102,7 @@ pub trait Temporal: Collection + Hash {
     /// The duration of the temporal object.
     #[doc(alias = "temporal_duration")]
     fn duration(&self, ignore_gaps: bool) -> TimeDelta {
-        from_interval(unsafe { meos_call!(meos_sys::temporal_duration(self.inner(), ignore_gaps)).read() })
+        from_owned_interval(unsafe { meos_call!(meos_sys::temporal_duration(self.inner(), ignore_gaps)) })
     }
 
     /// Returns the number of instants in the temporal object.
