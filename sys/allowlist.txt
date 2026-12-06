@@ -187,6 +187,7 @@ function always_eq_float_tfloat
 function always_eq_geo_tgeo
 function always_eq_geo_trgeometry
 function always_eq_h3index_th3index
+function always_eq_h3indexset_th3index
 function always_eq_int_tint
 function always_eq_jsonb_tjsonb
 function always_eq_npoint_tnpoint
@@ -195,7 +196,9 @@ function always_eq_pcpoint_tpcpoint
 function always_eq_pose_tpose
 function always_eq_posechain_tposechain
 function always_eq_quadbin_tquadbin
+function always_eq_quadbinset_tquadbin
 function always_eq_s2cell_ts2cell
+function always_eq_s2cellset_ts2cell
 function always_eq_tbigint_bigint
 function always_eq_tbool_bool
 function always_eq_tcbuffer_cbuffer
@@ -207,6 +210,7 @@ function always_eq_tfloat_float
 function always_eq_tgeo_geo
 function always_eq_tgeo_tgeo
 function always_eq_th3index_h3index
+function always_eq_th3index_h3indexset
 function always_eq_th3index_th3index
 function always_eq_tint_int
 function always_eq_tjsonb_jsonb
@@ -222,10 +226,12 @@ function always_eq_tpose_tpose
 function always_eq_tposechain_posechain
 function always_eq_tposechain_tposechain
 function always_eq_tquadbin_quadbin
+function always_eq_tquadbin_quadbinset
 function always_eq_tquadbin_tquadbin
 function always_eq_trgeometry_geo
 function always_eq_trgeometry_trgeometry
 function always_eq_ts2cell_s2cell
+function always_eq_ts2cell_s2cellset
 function always_eq_ts2cell_ts2cell
 function always_eq_ttext_text
 function always_ge_base_temporal
