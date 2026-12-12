@@ -37,7 +37,7 @@ jobs:
     # installs libmeos and a GDAL built without GEOS under /usr/local.
     - name: Provision MEOS (every family)
       id: provision
-      uses: MobilityDB/MEOS-API/.github/actions/provision-meos@aa04774015a96a423e819855b5a4fc5dbde5538e
+      uses: MobilityDB/MEOS-API/.github/actions/provision-meos@9612ee350bf59ee769f0c3cb7b6902d0d73475ea
       with:
         mobilitydb-ref: ${{ steps.mdb.outputs.ref }}
         build-libmeos: "true"
@@ -91,7 +91,7 @@ jobs:
 
     - name: Provision MEOS (every family)
       id: provision
-      uses: MobilityDB/MEOS-API/.github/actions/provision-meos@aa04774015a96a423e819855b5a4fc5dbde5538e
+      uses: MobilityDB/MEOS-API/.github/actions/provision-meos@9612ee350bf59ee769f0c3cb7b6902d0d73475ea
       with:
         mobilitydb-ref: ${{ steps.mdb.outputs.ref }}
         build-libmeos: "true"
@@ -143,7 +143,7 @@ jobs:
 
     - name: Provision MEOS (every family)
       id: provision
-      uses: MobilityDB/MEOS-API/.github/actions/provision-meos@aa04774015a96a423e819855b5a4fc5dbde5538e
+      uses: MobilityDB/MEOS-API/.github/actions/provision-meos@9612ee350bf59ee769f0c3cb7b6902d0d73475ea
       with:
         mobilitydb-ref: ${{ steps.mdb.outputs.ref }}
         build-libmeos: "true"
@@ -157,7 +157,7 @@ jobs:
       run: bash sys/regenerate.sh "${{ steps.provision.outputs.libmeos-prefix }}" "${{ steps.provision.outputs.catalog-path }}"
 
     - name: Assert the committed FFI is bindgen's output
-      run: git diff --exit-code sys/prebuilt-bindings/meos.rs sys/wrapper.h sys/allowlist.txt
+      run: git diff --exit-code sys/prebuilt-bindings/meos.rs sys/wrapper.h sys/allowlist.txt sys/src/no_answer.rs
 
     # Every bound function is a catalog function of the same arity.
     - name: Check the FFI against the catalog
@@ -186,7 +186,7 @@ jobs:
       uses: actions/checkout@v7
       with:
         repository: MobilityDB/MEOS-API
-        ref: aa04774015a96a423e819855b5a4fc5dbde5538e
+        ref: 9612ee350bf59ee769f0c3cb7b6902d0d73475ea
         path: _meos_api
 
     - name: Build GDAL without GEOS
