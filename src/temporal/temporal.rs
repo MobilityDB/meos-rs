@@ -937,7 +937,7 @@ pub trait Temporal: Collection + Hash {
     #[doc(alias = "always_eq_temporal_temporal")]
     fn always_equal(&self, other: &Self) -> Option<bool> {
         let result = unsafe { meos_call!(meos_sys::always_eq_temporal_temporal(self.inner(), other.inner())) };
-        if result == -1 {
+        if meos_sys::no_answer::always_eq_temporal_temporal(result) {
             None
         } else {
             Some(result == 1)
@@ -956,7 +956,7 @@ pub trait Temporal: Collection + Hash {
     #[doc(alias = "always_ne_temporal_temporal")]
     fn always_not_equal(&self, other: &Self) -> Option<bool> {
         let result = unsafe { meos_call!(meos_sys::always_ne_temporal_temporal(self.inner(), other.inner())) };
-        if result == -1 {
+        if meos_sys::no_answer::always_ne_temporal_temporal(result) {
             None
         } else {
             Some(result == 1)
@@ -975,7 +975,7 @@ pub trait Temporal: Collection + Hash {
     #[doc(alias = "ever_eq_temporal_temporal")]
     fn ever_equal(&self, other: &Self) -> Option<bool> {
         let result = unsafe { meos_call!(meos_sys::ever_eq_temporal_temporal(self.inner(), other.inner())) };
-        if result == -1 {
+        if meos_sys::no_answer::ever_eq_temporal_temporal(result) {
             None
         } else {
             Some(result == 1)
@@ -994,7 +994,7 @@ pub trait Temporal: Collection + Hash {
     #[doc(alias = "ever_ne_temporal_temporal")]
     fn ever_not_equal(&self, other: &Self) -> Option<bool> {
         let result = unsafe { meos_call!(meos_sys::ever_ne_temporal_temporal(self.inner(), other.inner())) };
-        if result == -1 {
+        if meos_sys::no_answer::ever_ne_temporal_temporal(result) {
             None
         } else {
             Some(result == 1)
@@ -1266,7 +1266,7 @@ pub trait OrderedTemporal: Temporal {
     #[doc(alias = "always_lt_temporal_temporal")]
     fn always_less(&self, other: &Self::Enum) -> Option<bool> {
         let result = unsafe { meos_call!(meos_sys::always_lt_temporal_temporal(self.inner(), other.inner())) };
-        if result == -1 {
+        if meos_sys::no_answer::always_lt_temporal_temporal(result) {
             None
         } else {
             Some(result == 1)
@@ -1285,7 +1285,7 @@ pub trait OrderedTemporal: Temporal {
     #[doc(alias = "always_le_temporal_temporal")]
     fn always_less_or_equal(&self, other: &Self::Enum) -> Option<bool> {
         let result = unsafe { meos_call!(meos_sys::always_le_temporal_temporal(self.inner(), other.inner())) };
-        if result == -1 {
+        if meos_sys::no_answer::always_le_temporal_temporal(result) {
             None
         } else {
             Some(result == 1)
@@ -1304,7 +1304,7 @@ pub trait OrderedTemporal: Temporal {
     #[doc(alias = "always_ge_temporal_temporal")]
     fn always_greater_or_equal(&self, other: &Self::Enum) -> Option<bool> {
         let result = unsafe { meos_call!(meos_sys::always_ge_temporal_temporal(self.inner(), other.inner())) };
-        if result == -1 {
+        if meos_sys::no_answer::always_ge_temporal_temporal(result) {
             None
         } else {
             Some(result == 1)
@@ -1323,7 +1323,7 @@ pub trait OrderedTemporal: Temporal {
     #[doc(alias = "always_gt_temporal_temporal")]
     fn always_greater(&self, other: &Self::Enum) -> Option<bool> {
         let result = unsafe { meos_call!(meos_sys::always_gt_temporal_temporal(self.inner(), other.inner())) };
-        if result == -1 {
+        if meos_sys::no_answer::always_gt_temporal_temporal(result) {
             None
         } else {
             Some(result == 1)
@@ -1341,7 +1341,7 @@ pub trait OrderedTemporal: Temporal {
     #[doc(alias = "ever_lt_temporal_temporal")]
     fn ever_less(&self, other: &Self::Enum) -> Option<bool> {
         let result = unsafe { meos_call!(meos_sys::ever_lt_temporal_temporal(self.inner(), other.inner())) };
-        if result == -1 {
+        if meos_sys::no_answer::ever_lt_temporal_temporal(result) {
             None
         } else {
             Some(result == 1)
@@ -1359,7 +1359,7 @@ pub trait OrderedTemporal: Temporal {
     #[doc(alias = "ever_le_temporal_temporal")]
     fn ever_less_or_equal(&self, other: &Self::Enum) -> Option<bool> {
         let result = unsafe { meos_call!(meos_sys::ever_le_temporal_temporal(self.inner(), other.inner())) };
-        if result == -1 {
+        if meos_sys::no_answer::ever_le_temporal_temporal(result) {
             None
         } else {
             Some(result == 1)
@@ -1378,7 +1378,7 @@ pub trait OrderedTemporal: Temporal {
     #[doc(alias = "ever_ge_temporal_temporal")]
     fn ever_greater_or_equal(&self, other: &Self::Enum) -> Option<bool> {
         let result = unsafe { meos_call!(meos_sys::ever_ge_temporal_temporal(self.inner(), other.inner())) };
-        if result == -1 {
+        if meos_sys::no_answer::ever_ge_temporal_temporal(result) {
             None
         } else {
             Some(result == 1)
@@ -1397,7 +1397,7 @@ pub trait OrderedTemporal: Temporal {
     #[doc(alias = "ever_gt_temporal_temporal")]
     fn ever_greater(&self, other: &Self::Enum) -> Option<bool> {
         let result = unsafe { meos_call!(meos_sys::ever_gt_temporal_temporal(self.inner(), other.inner())) };
-        if result == -1 {
+        if meos_sys::no_answer::ever_gt_temporal_temporal(result) {
             None
         } else {
             Some(result == 1)
