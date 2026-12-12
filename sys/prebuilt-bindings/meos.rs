@@ -47,6 +47,10 @@ pub const WKB_NO_SRID: u32 = 128;
 pub const WKT_ISO: u32 = 1;
 pub const WKT_SFSQL: u32 = 2;
 pub const WKT_EXTENDED: u32 = 4;
+pub const SRID_MAXIMUM: u32 = 999999;
+pub const SRID_USER_MAXIMUM: u32 = 998999;
+pub const SRID_UNKNOWN: u32 = 0;
+pub const SRID_INVALID: u32 = 1000001;
 pub const MEOS_FLAG_BYVAL: u32 = 1;
 pub const MEOS_FLAG_ORDERED: u32 = 2;
 pub const MEOS_FLAG_CONTINUOUS: u32 = 2;
@@ -60,8 +64,9 @@ pub const MEOS_FLAG_PARTS: u32 = 512;
 pub const MEOS_FLAG_WHOLE: u32 = 1024;
 pub const MEOS_ARRAY_INITIAL_SIZE: u32 = 16;
 pub const SKIPLIST_MAXLEVEL: u32 = 32;
-pub const LWFLAG_VERSBIT2: u32 = 128;
+pub const G2FLAG_EXTENDED: u32 = 16;
 pub const NUMERIC_MAX_PRECISION: u32 = 1000;
+pub const NUMERIC_MIN_SCALE: i32 = -1000;
 pub const NUMERIC_MAX_SCALE: u32 = 1000;
 pub const NUMERIC_MIN_DISPLAY_SCALE: u32 = 0;
 pub const NUMERIC_MIN_SIG_DIGITS: u32 = 16;
@@ -1461,6 +1466,10 @@ unsafe extern "C" {
 unsafe extern "C" {
     #[doc = " Convert a date span into a timestamptz span"]
     pub fn datespan_to_tstzspan(s: *const Span) -> *mut Span;
+}
+unsafe extern "C" {
+    #[doc = " Return the dates of a date span that fall on the given days of the week"]
+    pub fn datespan_weekdays(s: *const Span, weekdays: ::std::os::raw::c_int) -> *mut Set;
 }
 unsafe extern "C" {
     #[doc = " Convert a date span set into a timestamptz span set"]
@@ -3433,6 +3442,14 @@ unsafe extern "C" {
     pub fn intersection_set_set(s1: *const Set, s2: *const Set) -> *mut Set;
 }
 unsafe extern "C" {
+    #[doc = " Return the intersection of a set and a span"]
+    pub fn intersection_set_span(set: *const Set, s: *const Span) -> *mut SpanSet;
+}
+unsafe extern "C" {
+    #[doc = " Return the intersection of a set and a span set"]
+    pub fn intersection_set_spanset(set: *const Set, ss: *const SpanSet) -> *mut SpanSet;
+}
+unsafe extern "C" {
     #[doc = " Return the intersection of a set and a text"]
     pub fn intersection_set_text(s: *const Set, txt: *const text) -> *mut Set;
 }
@@ -3455,6 +3472,10 @@ unsafe extern "C" {
 unsafe extern "C" {
     #[doc = " Return the intersection of a span and an integer"]
     pub fn intersection_span_int(s: *const Span, i: ::std::os::raw::c_int) -> *mut Span;
+}
+unsafe extern "C" {
+    #[doc = " Return the intersection of a span and a set"]
+    pub fn intersection_span_set(s: *const Span, set: *const Set) -> *mut SpanSet;
 }
 unsafe extern "C" {
     #[doc = " Return the intersection of two spans"]
@@ -3483,6 +3504,10 @@ unsafe extern "C" {
 unsafe extern "C" {
     #[doc = " Return the intersection of a span set and an integer"]
     pub fn intersection_spanset_int(ss: *const SpanSet, i: ::std::os::raw::c_int) -> *mut SpanSet;
+}
+unsafe extern "C" {
+    #[doc = " Return the intersection of a span set and a set"]
+    pub fn intersection_spanset_set(ss: *const SpanSet, set: *const Set) -> *mut SpanSet;
 }
 unsafe extern "C" {
     #[doc = " Return the intersection of a span set and a span"]
@@ -3581,6 +3606,14 @@ unsafe extern "C" {
     pub fn minus_set_set(s1: *const Set, s2: *const Set) -> *mut Set;
 }
 unsafe extern "C" {
+    #[doc = " Return the difference of a set and a span"]
+    pub fn minus_set_span(set: *const Set, s: *const Span) -> *mut SpanSet;
+}
+unsafe extern "C" {
+    #[doc = " Return the difference of a set and a span set"]
+    pub fn minus_set_spanset(set: *const Set, ss: *const SpanSet) -> *mut SpanSet;
+}
+unsafe extern "C" {
     #[doc = " Return the difference of a set and a text"]
     pub fn minus_set_text(s: *const Set, txt: *const text) -> *mut Set;
 }
@@ -3603,6 +3636,10 @@ unsafe extern "C" {
 unsafe extern "C" {
     #[doc = " Return the difference of a span and an integer"]
     pub fn minus_span_int(s: *const Span, i: ::std::os::raw::c_int) -> *mut SpanSet;
+}
+unsafe extern "C" {
+    #[doc = " Return the difference of a span and a set"]
+    pub fn minus_span_set(s: *const Span, set: *const Set) -> *mut SpanSet;
 }
 unsafe extern "C" {
     #[doc = " Return the difference of two spans"]
@@ -3631,6 +3668,10 @@ unsafe extern "C" {
 unsafe extern "C" {
     #[doc = " Return the difference of a span set and an integer"]
     pub fn minus_spanset_int(ss: *const SpanSet, i: ::std::os::raw::c_int) -> *mut SpanSet;
+}
+unsafe extern "C" {
+    #[doc = " Return the difference of a span set and a set"]
+    pub fn minus_spanset_set(ss: *const SpanSet, set: *const Set) -> *mut SpanSet;
 }
 unsafe extern "C" {
     #[doc = " Return the difference of a span set and a span"]
@@ -3729,6 +3770,14 @@ unsafe extern "C" {
     pub fn union_set_set(s1: *const Set, s2: *const Set) -> *mut Set;
 }
 unsafe extern "C" {
+    #[doc = " Return the union of a set and a span"]
+    pub fn union_set_span(set: *const Set, s: *const Span) -> *mut SpanSet;
+}
+unsafe extern "C" {
+    #[doc = " Return the union of a set and a span set"]
+    pub fn union_set_spanset(set: *const Set, ss: *const SpanSet) -> *mut SpanSet;
+}
+unsafe extern "C" {
     #[doc = " Return the union of a set and a text"]
     pub fn union_set_text(s: *const Set, txt: *const text) -> *mut Set;
 }
@@ -3751,6 +3800,10 @@ unsafe extern "C" {
 unsafe extern "C" {
     #[doc = " Return the union of a span and an integer"]
     pub fn union_span_int(s: *const Span, i: ::std::os::raw::c_int) -> *mut SpanSet;
+}
+unsafe extern "C" {
+    #[doc = " Return the union of a span and a set"]
+    pub fn union_span_set(s: *const Span, set: *const Set) -> *mut SpanSet;
 }
 unsafe extern "C" {
     #[doc = " Return the union of two spans"]
@@ -3779,6 +3832,10 @@ unsafe extern "C" {
 unsafe extern "C" {
     #[doc = " Return the union of a span set and an integer"]
     pub fn union_spanset_int(ss: *const SpanSet, i: ::std::os::raw::c_int) -> *mut SpanSet;
+}
+unsafe extern "C" {
+    #[doc = " Return the union of a span set and a set"]
+    pub fn union_spanset_set(ss: *const SpanSet, set: *const Set) -> *mut SpanSet;
 }
 unsafe extern "C" {
     #[doc = " Return the union of a span set and a span"]
@@ -3813,6 +3870,14 @@ unsafe extern "C" {
     pub fn distance_bigintset_bigintset(s1: *const Set, s2: *const Set) -> int64;
 }
 unsafe extern "C" {
+    #[doc = " Return the distance between a big integer set and a span"]
+    pub fn distance_bigintset_bigintspan(set: *const Set, s: *const Span) -> int64;
+}
+unsafe extern "C" {
+    #[doc = " Return the distance between a big integer set and a span set"]
+    pub fn distance_bigintset_bigintspanset(set: *const Set, ss: *const SpanSet) -> int64;
+}
+unsafe extern "C" {
     #[doc = " Return the distance between two big integer spans"]
     pub fn distance_bigintspan_bigintspan(s1: *const Span, s2: *const Span) -> int64;
 }
@@ -3827,6 +3892,17 @@ unsafe extern "C" {
 unsafe extern "C" {
     #[doc = " Return the distance in days between two date sets"]
     pub fn distance_dateset_dateset(s1: *const Set, s2: *const Set) -> ::std::os::raw::c_int;
+}
+unsafe extern "C" {
+    #[doc = " Return the distance in days between a date set and a span"]
+    pub fn distance_dateset_datespan(set: *const Set, s: *const Span) -> ::std::os::raw::c_int;
+}
+unsafe extern "C" {
+    #[doc = " Return the distance in days between a date set and a span set"]
+    pub fn distance_dateset_datespanset(
+        set: *const Set,
+        ss: *const SpanSet,
+    ) -> ::std::os::raw::c_int;
 }
 unsafe extern "C" {
     #[doc = " Return the distance between two date spans"]
@@ -3851,6 +3927,14 @@ unsafe extern "C" {
     pub fn distance_floatset_floatset(s1: *const Set, s2: *const Set) -> f64;
 }
 unsafe extern "C" {
+    #[doc = " Return the distance between a float set and a span"]
+    pub fn distance_floatset_floatspan(set: *const Set, s: *const Span) -> f64;
+}
+unsafe extern "C" {
+    #[doc = " Return the distance between a float set and a span set"]
+    pub fn distance_floatset_floatspanset(set: *const Set, ss: *const SpanSet) -> f64;
+}
+unsafe extern "C" {
     #[doc = " Return the distance between two float spans"]
     pub fn distance_floatspan_floatspan(s1: *const Span, s2: *const Span) -> f64;
 }
@@ -3865,6 +3949,15 @@ unsafe extern "C" {
 unsafe extern "C" {
     #[doc = " Return the distance between two integer sets"]
     pub fn distance_intset_intset(s1: *const Set, s2: *const Set) -> ::std::os::raw::c_int;
+}
+unsafe extern "C" {
+    #[doc = " Return the distance between an integer set and a span"]
+    pub fn distance_intset_intspan(set: *const Set, s: *const Span) -> ::std::os::raw::c_int;
+}
+unsafe extern "C" {
+    #[doc = " Return the distance between an integer set and a span set"]
+    pub fn distance_intset_intspanset(set: *const Set, ss: *const SpanSet)
+    -> ::std::os::raw::c_int;
 }
 unsafe extern "C" {
     #[doc = " Return the distance between two integer spans"]
@@ -3948,6 +4041,14 @@ unsafe extern "C" {
 unsafe extern "C" {
     #[doc = " Return the distance between two timestamptz sets"]
     pub fn distance_tstzset_tstzset(s1: *const Set, s2: *const Set) -> *mut Interval;
+}
+unsafe extern "C" {
+    #[doc = " Return the distance between a timestamptz set and a span"]
+    pub fn distance_tstzset_tstzspan(set: *const Set, s: *const Span) -> *mut Interval;
+}
+unsafe extern "C" {
+    #[doc = " Return the distance between a timestamptz set and a span set"]
+    pub fn distance_tstzset_tstzspanset(set: *const Set, ss: *const SpanSet) -> *mut Interval;
 }
 unsafe extern "C" {
     #[doc = " Return the distance between two timestamptz spans"]
@@ -4329,6 +4430,10 @@ unsafe extern "C" {
     pub fn tbox_to_floatspan(bbox: *const TBox) -> *mut Span;
 }
 unsafe extern "C" {
+    #[doc = " Return the value span of a temporal box, an integer, a big integer or a float span as the box holds"]
+    pub fn tbox_to_span(bbox: *const TBox) -> *mut Span;
+}
+unsafe extern "C" {
     #[doc = " Convert a temporal box into a timestamptz span"]
     pub fn tbox_to_tstzspan(bbox: *const TBox) -> *mut Span;
 }
@@ -4690,6 +4795,78 @@ unsafe extern "C" {
     pub fn right_tbox_numspan(bbox: *const TBox, s: *const Span) -> bool;
 }
 unsafe extern "C" {
+    #[doc = " Return true if a temporal box and the box of a timestamptz span set are adjacent"]
+    pub fn adjacent_tbox_tstzspanset(bbox: *const TBox, ss: *const SpanSet) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Return true if the box of a timestamptz span set and a temporal box are adjacent"]
+    pub fn adjacent_tstzspanset_tbox(ss: *const SpanSet, bbox: *const TBox) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Return true if a temporal box is contained in the box of a timestamptz span"]
+    pub fn contained_tbox_tstzspanset(bbox: *const TBox, ss: *const SpanSet) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Return true if the box of a timestamptz span set is contained in a temporal box"]
+    pub fn contained_tstzspanset_tbox(ss: *const SpanSet, bbox: *const TBox) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Return true if a temporal box contains the box of a timestamptz span set"]
+    pub fn contains_tbox_tstzspanset(bbox: *const TBox, ss: *const SpanSet) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Return true if the box of a timestamptz span set contains a temporal box"]
+    pub fn contains_tstzspanset_tbox(ss: *const SpanSet, bbox: *const TBox) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Return true if a temporal box and the box of a timestamptz span set overlap"]
+    pub fn overlaps_tbox_tstzspanset(bbox: *const TBox, ss: *const SpanSet) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Return true if the box of a timestamptz span set and a temporal box overlap"]
+    pub fn overlaps_tstzspanset_tbox(ss: *const SpanSet, bbox: *const TBox) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Return true if a temporal box and the box of a timestamptz span set are equal in the common dimensions"]
+    pub fn same_tbox_tstzspanset(bbox: *const TBox, ss: *const SpanSet) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Return true if the box of a timestamptz span set and a temporal box are equal in the common dimensions"]
+    pub fn same_tstzspanset_tbox(ss: *const SpanSet, bbox: *const TBox) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Return true if a temporal box is after the box of a timestamptz span set"]
+    pub fn after_tbox_tstzspanset(bbox: *const TBox, ss: *const SpanSet) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Return true if the box of a timestamptz span set is after a temporal box"]
+    pub fn after_tstzspanset_tbox(ss: *const SpanSet, bbox: *const TBox) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Return true if a temporal box is before the box of a timestamptz span set"]
+    pub fn before_tbox_tstzspanset(bbox: *const TBox, ss: *const SpanSet) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Return true if the box of a timestamptz span set is before a temporal box"]
+    pub fn before_tstzspanset_tbox(ss: *const SpanSet, bbox: *const TBox) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Return true if a temporal box is not before the box of a timestamptz span"]
+    pub fn overafter_tbox_tstzspanset(bbox: *const TBox, ss: *const SpanSet) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Return true if the box of a timestamptz span set is not before a temporal box"]
+    pub fn overafter_tstzspanset_tbox(ss: *const SpanSet, bbox: *const TBox) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Return true if a temporal box is not after the box of a timestamptz span"]
+    pub fn overbefore_tbox_tstzspanset(bbox: *const TBox, ss: *const SpanSet) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Return true if the box of a timestamptz span set is not after a temporal box"]
+    pub fn overbefore_tstzspanset_tbox(ss: *const SpanSet, bbox: *const TBox) -> bool;
+}
+unsafe extern "C" {
     #[doc = " Return -1, 0, or 1 depending on whether the first temporal box is less than, equal to, or greater than the second one"]
     pub fn tbox_cmp(box1: *const TBox, box2: *const TBox) -> ::std::os::raw::c_int;
 }
@@ -4743,7 +4920,7 @@ unsafe extern "C" {
         temp: *const Temporal,
         option: ::std::os::raw::c_int,
         flags: ::std::os::raw::c_int,
-        precision: ::std::os::raw::c_int,
+        maxdd: ::std::os::raw::c_int,
         srs: *const ::std::os::raw::c_char,
         size_out: *mut usize,
     ) -> *mut ::std::os::raw::c_char;
@@ -4763,6 +4940,14 @@ unsafe extern "C" {
 unsafe extern "C" {
     #[doc = " Return the interpolation corresponding to its name"]
     pub fn interptype_from_string(str_: *const ::std::os::raw::c_char) -> interpType;
+}
+unsafe extern "C" {
+    #[doc = " Return the name of a temporal subtype: `Any subtype`, `Instant`, `Sequence` or `SequenceSet`"]
+    pub fn tempsubtype_name(subtype: tempSubtype) -> *const ::std::os::raw::c_char;
+}
+unsafe extern "C" {
+    #[doc = " Return the temporal subtype corresponding to its name"]
+    pub fn tempsubtype_from_string(str_: *const ::std::os::raw::c_char) -> tempSubtype;
 }
 unsafe extern "C" {
     #[doc = " Return a temporal value from its ASCII hex-encoded Extended Well-Known Binary (EWKB) representation"]
@@ -5116,11 +5301,18 @@ unsafe extern "C" {
     pub fn temporal_num_timestamps(temp: *const Temporal) -> ::std::os::raw::c_int;
 }
 unsafe extern "C" {
-    #[doc = " Return the segments that have at least/at most a given duration"]
-    pub fn temporal_segm_duration(
+    #[doc = " Return the segments that have at most a given duration"]
+    pub fn temporal_segment_max_duration(
         temp: *const Temporal,
         duration: *const Interval,
-        atleast: bool,
+        strict: bool,
+    ) -> *mut TSequenceSet;
+}
+unsafe extern "C" {
+    #[doc = " Return the segments that have at least a given duration"]
+    pub fn temporal_segment_min_duration(
+        temp: *const Temporal,
+        duration: *const Interval,
         strict: bool,
     ) -> *mut TSequenceSet;
 }
@@ -5456,6 +5648,15 @@ unsafe extern "C" {
         occ_origins: *mut *mut TimestampTz,
         count: *mut ::std::os::raw::c_int,
     ) -> *mut *mut Temporal;
+}
+unsafe extern "C" {
+    #[doc = " Return the estimated number of occurrences of a periodic temporal value that meet a period, from the means of the statistics of its origins and template"]
+    pub fn temporal_occurrences_rows(
+        origins: f64,
+        origins_length: f64,
+        duration: f64,
+        s: *const Span,
+    ) -> f64;
 }
 unsafe extern "C" {
     #[doc = " Return a temporal value rounded to a given number of decimal places"]
@@ -6109,6 +6310,13 @@ unsafe extern "C" {
     ) -> ::std::os::raw::c_int;
 }
 unsafe extern "C" {
+    #[doc = " Return 1 if a temporal value is always defined in a timestamptz span set, 0 if not, and -1 on error"]
+    pub fn always_overlaps_temporal_tstzspanset(
+        temp: *const Temporal,
+        ss: *const SpanSet,
+    ) -> ::std::os::raw::c_int;
+}
+unsafe extern "C" {
     #[doc = " Return 1 if a temporal number always lies in a temporal box, 0 if not, and -1 on error"]
     pub fn always_overlaps_tnumber_tbox(
         temp: *const Temporal,
@@ -6119,6 +6327,13 @@ unsafe extern "C" {
     #[doc = " Return 1 if a temporal value is always defined in a timestamptz span, 0 if not, and -1 on error"]
     pub fn always_overlaps_tstzspan_temporal(
         s: *const Span,
+        temp: *const Temporal,
+    ) -> ::std::os::raw::c_int;
+}
+unsafe extern "C" {
+    #[doc = " Return 1 if a temporal value is always defined in a timestamptz span set, 0 if not, and -1 on error"]
+    pub fn always_overlaps_tstzspanset_temporal(
+        ss: *const SpanSet,
         temp: *const Temporal,
     ) -> ::std::os::raw::c_int;
 }
@@ -6430,6 +6645,13 @@ unsafe extern "C" {
     ) -> ::std::os::raw::c_int;
 }
 unsafe extern "C" {
+    #[doc = " Return 1 if a temporal value is ever defined in a timestamptz span set, 0 if not, and -1 on error"]
+    pub fn ever_overlaps_temporal_tstzspanset(
+        temp: *const Temporal,
+        ss: *const SpanSet,
+    ) -> ::std::os::raw::c_int;
+}
+unsafe extern "C" {
     #[doc = " Return 1 if a temporal number ever lies in a temporal box, 0 if not, and -1 on error"]
     pub fn ever_overlaps_tnumber_tbox(
         temp: *const Temporal,
@@ -6440,6 +6662,13 @@ unsafe extern "C" {
     #[doc = " Return 1 if a temporal value is ever defined in a timestamptz span, 0 if not, and -1 on error"]
     pub fn ever_overlaps_tstzspan_temporal(
         s: *const Span,
+        temp: *const Temporal,
+    ) -> ::std::os::raw::c_int;
+}
+unsafe extern "C" {
+    #[doc = " Return 1 if a temporal value is ever defined in a timestamptz span set, 0 if not, and -1 on error"]
+    pub fn ever_overlaps_tstzspanset_temporal(
+        ss: *const SpanSet,
         temp: *const Temporal,
     ) -> ::std::os::raw::c_int;
 }
@@ -6780,6 +7009,10 @@ unsafe extern "C" {
     pub fn adjacent_temporal_tstzspan(temp: *const Temporal, s: *const Span) -> bool;
 }
 unsafe extern "C" {
+    #[doc = " Return true if the time span of a temporal value and a timestamptz span set are adjacent"]
+    pub fn adjacent_temporal_tstzspanset(temp: *const Temporal, ss: *const SpanSet) -> bool;
+}
+unsafe extern "C" {
     #[doc = " Return true if the value span of a temporal number and a number span are adjacent"]
     pub fn adjacent_tnumber_numspan(temp: *const Temporal, s: *const Span) -> bool;
 }
@@ -6794,6 +7027,10 @@ unsafe extern "C" {
 unsafe extern "C" {
     #[doc = " Return true if a timestamptz span and the time span of a temporal value are adjacent"]
     pub fn adjacent_tstzspan_temporal(s: *const Span, temp: *const Temporal) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Return true if a timestamptz span set and the time span of a temporal value are adjacent"]
+    pub fn adjacent_tstzspanset_temporal(ss: *const SpanSet, temp: *const Temporal) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if a number span is contained in the value span of a temporal number"]
@@ -6812,6 +7049,10 @@ unsafe extern "C" {
     pub fn contained_temporal_tstzspan(temp: *const Temporal, s: *const Span) -> bool;
 }
 unsafe extern "C" {
+    #[doc = " Return true if the time span of a temporal value is contained in a timestamptz span set"]
+    pub fn contained_temporal_tstzspanset(temp: *const Temporal, ss: *const SpanSet) -> bool;
+}
+unsafe extern "C" {
     #[doc = " Return true if the value span of a temporal number is contained in a number span"]
     pub fn contained_tnumber_numspan(temp: *const Temporal, s: *const Span) -> bool;
 }
@@ -6828,6 +7069,10 @@ unsafe extern "C" {
     pub fn contained_tstzspan_temporal(s: *const Span, temp: *const Temporal) -> bool;
 }
 unsafe extern "C" {
+    #[doc = " Return true if a timestamptz span set is contained the time span of a temporal value"]
+    pub fn contained_tstzspanset_temporal(ss: *const SpanSet, temp: *const Temporal) -> bool;
+}
+unsafe extern "C" {
     #[doc = " Return true if a number span contains the value span of a temporal number"]
     pub fn contains_numspan_tnumber(s: *const Span, temp: *const Temporal) -> bool;
 }
@@ -6838,6 +7083,10 @@ unsafe extern "C" {
 unsafe extern "C" {
     #[doc = " Return true if the time span of a temporal value contains a timestamptz span"]
     pub fn contains_temporal_tstzspan(temp: *const Temporal, s: *const Span) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Return true if the time span of a temporal value contains a timestamptz span set"]
+    pub fn contains_temporal_tstzspanset(temp: *const Temporal, ss: *const SpanSet) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the time span of the first temporal value contains the one of the second one"]
@@ -6860,6 +7109,10 @@ unsafe extern "C" {
     pub fn contains_tstzspan_temporal(s: *const Span, temp: *const Temporal) -> bool;
 }
 unsafe extern "C" {
+    #[doc = " Return true if a timestamptz span set contains the time span of a temporal value"]
+    pub fn contains_tstzspanset_temporal(ss: *const SpanSet, temp: *const Temporal) -> bool;
+}
+unsafe extern "C" {
     #[doc = " Return true if a number span and the value span of a temporal number overlap"]
     pub fn overlaps_numspan_tnumber(s: *const Span, temp: *const Temporal) -> bool;
 }
@@ -6880,6 +7133,10 @@ unsafe extern "C" {
     pub fn overlaps_temporal_tstzspan(temp: *const Temporal, s: *const Span) -> bool;
 }
 unsafe extern "C" {
+    #[doc = " Return true if the time span of a temporal value and a timestamptz span set overlap"]
+    pub fn overlaps_temporal_tstzspanset(temp: *const Temporal, ss: *const SpanSet) -> bool;
+}
+unsafe extern "C" {
     #[doc = " Return true if the value span of a temporal number and the number span overlap"]
     pub fn overlaps_tnumber_numspan(temp: *const Temporal, s: *const Span) -> bool;
 }
@@ -6894,6 +7151,10 @@ unsafe extern "C" {
 unsafe extern "C" {
     #[doc = " Return true if a timestamptz span and the time span of a temporal value overlap"]
     pub fn overlaps_tstzspan_temporal(s: *const Span, temp: *const Temporal) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Return true if a timestamptz span set and the time span of a temporal value overlap"]
+    pub fn overlaps_tstzspanset_temporal(ss: *const SpanSet, temp: *const Temporal) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if a number span and the value span of a temporal number are equal"]
@@ -6912,6 +7173,10 @@ unsafe extern "C" {
     pub fn same_temporal_tstzspan(temp: *const Temporal, s: *const Span) -> bool;
 }
 unsafe extern "C" {
+    #[doc = " Return true if the time span of a temporal value and a timestamptz span set are equal"]
+    pub fn same_temporal_tstzspanset(temp: *const Temporal, ss: *const SpanSet) -> bool;
+}
+unsafe extern "C" {
     #[doc = " Return true if the value span of a temporal number and a number span are equal"]
     pub fn same_tnumber_numspan(temp: *const Temporal, s: *const Span) -> bool;
 }
@@ -6928,12 +7193,20 @@ unsafe extern "C" {
     pub fn same_tstzspan_temporal(s: *const Span, temp: *const Temporal) -> bool;
 }
 unsafe extern "C" {
+    #[doc = " Return true if a timestamptz span set and the time span of a temporal value are equal"]
+    pub fn same_tstzspanset_temporal(ss: *const SpanSet, temp: *const Temporal) -> bool;
+}
+unsafe extern "C" {
     #[doc = " Return true if a temporal box is after a temporal number"]
     pub fn after_tbox_tnumber(bbox: *const TBox, temp: *const Temporal) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if a temporal value is after a timestamptz span"]
     pub fn after_temporal_tstzspan(temp: *const Temporal, s: *const Span) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Return true if a temporal value is after a timestamptz span set"]
+    pub fn after_temporal_tstzspanset(temp: *const Temporal, ss: *const SpanSet) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the first temporal value is after the second one"]
@@ -6952,12 +7225,20 @@ unsafe extern "C" {
     pub fn after_tstzspan_temporal(s: *const Span, temp: *const Temporal) -> bool;
 }
 unsafe extern "C" {
+    #[doc = " Return true if a timestamptz span set is after a temporal value"]
+    pub fn after_tstzspanset_temporal(ss: *const SpanSet, temp: *const Temporal) -> bool;
+}
+unsafe extern "C" {
     #[doc = " Return true if a temporal box is before a temporal number"]
     pub fn before_tbox_tnumber(bbox: *const TBox, temp: *const Temporal) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if a temporal value is before a timestamptz span"]
     pub fn before_temporal_tstzspan(temp: *const Temporal, s: *const Span) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Return true if a temporal value is before a timestamptz span set"]
+    pub fn before_temporal_tstzspanset(temp: *const Temporal, ss: *const SpanSet) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the first temporal value is before the second one"]
@@ -6974,6 +7255,10 @@ unsafe extern "C" {
 unsafe extern "C" {
     #[doc = " Position operators for temporal types"]
     pub fn before_tstzspan_temporal(s: *const Span, temp: *const Temporal) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Return true if a timestamptz span set is before a temporal value"]
+    pub fn before_tstzspanset_temporal(ss: *const SpanSet, temp: *const Temporal) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if a temporal box is to the left of a temporal number"]
@@ -7004,6 +7289,10 @@ unsafe extern "C" {
     pub fn overafter_temporal_tstzspan(temp: *const Temporal, s: *const Span) -> bool;
 }
 unsafe extern "C" {
+    #[doc = " Return true if a temporal value is not before a timestamptz span set"]
+    pub fn overafter_temporal_tstzspanset(temp: *const Temporal, ss: *const SpanSet) -> bool;
+}
+unsafe extern "C" {
     #[doc = " Return true if the first temporal value is not before the second one"]
     pub fn overafter_temporal_temporal(temp1: *const Temporal, temp2: *const Temporal) -> bool;
 }
@@ -7020,12 +7309,20 @@ unsafe extern "C" {
     pub fn overafter_tstzspan_temporal(s: *const Span, temp: *const Temporal) -> bool;
 }
 unsafe extern "C" {
+    #[doc = " Return true if a timestamptz span set is not before a temporal value"]
+    pub fn overafter_tstzspanset_temporal(ss: *const SpanSet, temp: *const Temporal) -> bool;
+}
+unsafe extern "C" {
     #[doc = " Return true if a temporal box is not after a temporal number"]
     pub fn overbefore_tbox_tnumber(bbox: *const TBox, temp: *const Temporal) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if a temporal value is not after a timestamptz span"]
     pub fn overbefore_temporal_tstzspan(temp: *const Temporal, s: *const Span) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Return true if a temporal value is not after a timestamptz span set"]
+    pub fn overbefore_temporal_tstzspanset(temp: *const Temporal, ss: *const SpanSet) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the first temporal value is not after the second one"]
@@ -7042,6 +7339,10 @@ unsafe extern "C" {
 unsafe extern "C" {
     #[doc = " Return true if a timestamptz span is not after a temporal value"]
     pub fn overbefore_tstzspan_temporal(s: *const Span, temp: *const Temporal) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Return true if a timestamptz span set is not after a temporal value"]
+    pub fn overbefore_tstzspanset_temporal(ss: *const SpanSet, temp: *const Temporal) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if a number span does not extend to the right of a temporal number"]
@@ -7347,6 +7648,25 @@ unsafe extern "C" {
     ) -> *mut Temporal;
 }
 unsafe extern "C" {
+    #[doc = " Return the distance between a timestamptz span and the time span of a temporal value, as #distance_tstzspan_tstzspan answers for two spans"]
+    pub fn distance_tstzspan_temporal(s: *const Span, temp: *const Temporal) -> *mut Interval;
+}
+unsafe extern "C" {
+    #[doc = " Return the distance between a timestamptz span set and the time span of a temporal value, the distance of the span bounding the span set, as #distance_tstzspanset_tstzspan answers for a span"]
+    pub fn distance_tstzspanset_temporal(
+        ss: *const SpanSet,
+        temp: *const Temporal,
+    ) -> *mut Interval;
+}
+unsafe extern "C" {
+    #[doc = " Return the distance between a timestamptz span and the time span of a temporal box, as #distance_tstzspan_tstzspan answers for two spans"]
+    pub fn distance_tstzspan_tbox(s: *const Span, bbox: *const TBox) -> *mut Interval;
+}
+unsafe extern "C" {
+    #[doc = " Return the distance between a timestamptz span set and the time span of a temporal box, the distance of the span bounding the span set, as #distance_tstzspanset_tstzspan answers for a span"]
+    pub fn distance_tstzspanset_tbox(ss: *const SpanSet, bbox: *const TBox) -> *mut Interval;
+}
+unsafe extern "C" {
     #[doc = " Return the nearest approach distance between a big integer span and a temporal box, the distance of the box of the span to the box"]
     pub fn nad_bigintspan_tbox(s: *const Span, bbox: *const TBox) -> int64;
 }
@@ -7409,6 +7729,10 @@ unsafe extern "C" {
 unsafe extern "C" {
     #[doc = " Return the nearest approach distance between two temporal integers"]
     pub fn nad_tint_tint(temp1: *const Temporal, temp2: *const Temporal) -> ::std::os::raw::c_int;
+}
+unsafe extern "C" {
+    #[doc = " Delete the skiplist and free its allocated memory"]
+    pub fn skiplist_free(list: *mut SkipList);
 }
 unsafe extern "C" {
     #[doc = " Return the aggregate state written by #taggstate_serialize"]
@@ -7663,11 +7987,15 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return a temporal float/point simplified using the Douglas-Peucker line simplification algorithm"]
-    pub fn temporal_simplify_dp(temp: *const Temporal, dist: f64, syncdist: bool) -> *mut Temporal;
+    pub fn temporal_douglas_peucker_simplify(
+        temp: *const Temporal,
+        dist: f64,
+        syncdist: bool,
+    ) -> *mut Temporal;
 }
 unsafe extern "C" {
     #[doc = " Return a temporal float/point simplified using a single-pass Douglas-Peucker line simplification algorithm"]
-    pub fn temporal_simplify_max_dist(
+    pub fn temporal_max_dist_simplify(
         temp: *const Temporal,
         dist: f64,
         syncdist: bool,
@@ -7675,11 +8003,11 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return a temporal float/point sequence simplified ensuring that consecutive values are at least a given distance apart"]
-    pub fn temporal_simplify_min_dist(temp: *const Temporal, dist: f64) -> *mut Temporal;
+    pub fn temporal_min_dist_simplify(temp: *const Temporal, dist: f64) -> *mut Temporal;
 }
 unsafe extern "C" {
     #[doc = " Return a temporal float/point sequence simplified ensuring that consecutive values are at least a certain time interval apart"]
-    pub fn temporal_simplify_min_tdelta(
+    pub fn temporal_min_time_delta_simplify(
         temp: *const Temporal,
         mint: *const Interval,
     ) -> *mut Temporal;
@@ -7703,15 +8031,15 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the Dynamic Time Warp distance between two temporal values"]
-    pub fn temporal_dyntimewarp_distance(
+    pub fn temporal_dyn_time_warp_distance(
         temp1: *const Temporal,
         temp2: *const Temporal,
         spheroid: bool,
     ) -> f64;
 }
 unsafe extern "C" {
-    #[doc = " Return the Dynamic Time Warp distance between two temporal values"]
-    pub fn temporal_dyntimewarp_path(
+    #[doc = " Return the instant pairs matched by the Dynamic Time Warp distance"]
+    pub fn temporal_dyn_time_warp_path(
         temp1: *const Temporal,
         temp2: *const Temporal,
         spheroid: bool,
@@ -7727,8 +8055,8 @@ unsafe extern "C" {
     ) -> f64;
 }
 unsafe extern "C" {
-    #[doc = " Return the Frechet distance between two temporal values"]
-    pub fn temporal_frechet_path(
+    #[doc = " Return the instant pairs matched by the discrete Frechet distance"]
+    pub fn temporal_frechet_distance_path(
         temp1: *const Temporal,
         temp2: *const Temporal,
         spheroid: bool,
@@ -7762,7 +8090,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " EKF-based outlier filtering for temporal floats/points"]
-    pub fn temporal_ext_kalman_filter(
+    pub fn temporal_extended_kalman_filter(
         temp: *const Temporal,
         gate: f64,
         q: f64,
@@ -8818,12 +9146,6 @@ const _: () = {
     ["Offset of field: LWPROJ::source_semi_minor_metre"]
         [::std::mem::offset_of!(LWPROJ, source_semi_minor_metre) - 24usize];
 };
-pub const spatialRel_INTERSECTS: spatialRel = 0;
-pub const spatialRel_CONTAINS: spatialRel = 1;
-pub const spatialRel_TOUCHES: spatialRel = 2;
-pub const spatialRel_COVERS: spatialRel = 3;
-#[doc = " @brief Enumeration that defines the spatial relationships answered by\n #geom_spatialrel"]
-pub type spatialRel = ::std::os::raw::c_uint;
 unsafe extern "C" {
     #[doc = " Return a PostGIS BOX3D from the arguments"]
     pub fn box3d_make(
@@ -8885,7 +9207,7 @@ unsafe extern "C" {
     pub fn geoarr_as_ewkt(
         geoarr: *mut *const GSERIALIZED,
         count: ::std::os::raw::c_int,
-        precision: ::std::os::raw::c_int,
+        maxdd: ::std::os::raw::c_int,
     ) -> *mut *mut ::std::os::raw::c_char;
 }
 unsafe extern "C" {
@@ -8893,14 +9215,14 @@ unsafe extern "C" {
     pub fn geoarr_as_text(
         geoarr: *mut *const GSERIALIZED,
         count: ::std::os::raw::c_int,
-        precision: ::std::os::raw::c_int,
+        maxdd: ::std::os::raw::c_int,
     ) -> *mut *mut ::std::os::raw::c_char;
 }
 unsafe extern "C" {
     #[doc = " Return the Extended Well-Known Text (EWKT) representation of a geometry/geography"]
     pub fn geo_as_ewkt(
         gs: *const GSERIALIZED,
-        precision: ::std::os::raw::c_int,
+        maxdd: ::std::os::raw::c_int,
         size_out: *mut usize,
     ) -> *mut ::std::os::raw::c_char;
 }
@@ -8909,7 +9231,7 @@ unsafe extern "C" {
     pub fn geo_as_geojson(
         gs: *const GSERIALIZED,
         option: ::std::os::raw::c_int,
-        precision: ::std::os::raw::c_int,
+        maxdd: ::std::os::raw::c_int,
         srs: *const ::std::os::raw::c_char,
         size_out: *mut usize,
     ) -> *mut ::std::os::raw::c_char;
@@ -8934,7 +9256,7 @@ unsafe extern "C" {
     #[doc = " Return the Well-Known Text (WKT) representation of a geometry/geography"]
     pub fn geo_as_text(
         gs: *const GSERIALIZED,
-        precision: ::std::os::raw::c_int,
+        maxdd: ::std::os::raw::c_int,
         size_out: *mut usize,
     ) -> *mut ::std::os::raw::c_char;
 }
@@ -9057,7 +9379,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the number of points of a line"]
-    pub fn line_numpoints(gs: *const GSERIALIZED) -> ::std::os::raw::c_int;
+    pub fn line_num_points(gs: *const GSERIALIZED) -> ::std::os::raw::c_int;
 }
 unsafe extern "C" {
     #[doc = " Return the n-th point of a line"]
@@ -9091,7 +9413,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return a geometry rotated counter-clockwise around a point geometry"]
-    pub fn geo_rotate_geo(
+    pub fn geo_rotate_origin(
         gs: *const GSERIALIZED,
         angle: f64,
         origin: *const GSERIALIZED,
@@ -9198,11 +9520,11 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the number of composing geometries of a geometry"]
-    pub fn geo_num_geos(gs: *const GSERIALIZED) -> ::std::os::raw::c_int;
+    pub fn geo_num_geometries(gs: *const GSERIALIZED) -> ::std::os::raw::c_int;
 }
 unsafe extern "C" {
     #[doc = " Return a copy of the n-th composing geometry of a geometry"]
-    pub fn geo_geo_n(geom: *const GSERIALIZED, n: ::std::os::raw::c_int) -> *mut GSERIALIZED;
+    pub fn geo_geometry_n(geom: *const GSERIALIZED, n: ::std::os::raw::c_int) -> *mut GSERIALIZED;
 }
 unsafe extern "C" {
     #[doc = " Return a point array containing all the coordinates of a geometry"]
@@ -9279,20 +9601,6 @@ unsafe extern "C" {
     pub fn geom_oriented_envelope(gs: *const GSERIALIZED) -> *mut GSERIALIZED;
 }
 unsafe extern "C" {
-    #[doc = " Return the shortest 2D line between two geometries"]
-    pub fn geom_shortestline2d(
-        gs1: *const GSERIALIZED,
-        gs2: *const GSERIALIZED,
-    ) -> *mut GSERIALIZED;
-}
-unsafe extern "C" {
-    #[doc = " Return the shortest line between two 3D geometries"]
-    pub fn geom_shortestline3d(
-        gs1: *const GSERIALIZED,
-        gs2: *const GSERIALIZED,
-    ) -> *mut GSERIALIZED;
-}
-unsafe extern "C" {
     #[doc = " Return the symmetric difference of two geometries"]
     pub fn geom_symdifference2d(
         gs1: *const GSERIALIZED,
@@ -9324,73 +9632,50 @@ unsafe extern "C" {
     pub fn line_substring(gs: *const GSERIALIZED, origin: f64, to: f64) -> *mut GSERIALIZED;
 }
 unsafe extern "C" {
-    #[doc = " Return true if two geographies are within a distance"]
-    pub fn geog_dwithin(
-        g1: *const GSERIALIZED,
-        g2: *const GSERIALIZED,
-        tolerance: f64,
-        use_spheroid: bool,
-    ) -> bool;
+    #[doc = " Return true if the first geometry or geography contains the second one"]
+    pub fn geo_contains(gs1: *const GSERIALIZED, gs2: *const GSERIALIZED) -> bool;
 }
 unsafe extern "C" {
-    #[doc = " Return true if the geographies are disjoint"]
-    pub fn geog_disjoint(
+    #[doc = " Return true if the first geometry or geography covers the second one"]
+    pub fn geo_covers(gs1: *const GSERIALIZED, gs2: *const GSERIALIZED) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Return true if two geometries or two geographies are disjoint"]
+    pub fn geo_disjoint(gs1: *const GSERIALIZED, gs2: *const GSERIALIZED, spheroid: bool) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Return true if two geometries or two geographies are within a distance"]
+    pub fn geo_dwithin(
         gs1: *const GSERIALIZED,
         gs2: *const GSERIALIZED,
-        use_spheroid: bool,
+        dist: f64,
+        spheroid: bool,
     ) -> bool;
 }
 unsafe extern "C" {
-    #[doc = " Return true if the geographies intersect"]
-    pub fn geog_intersects(
-        gs1: *const GSERIALIZED,
-        gs2: *const GSERIALIZED,
-        use_spheroid: bool,
-    ) -> bool;
-}
-unsafe extern "C" {
-    #[doc = " Return true if the first geometry contains the second one"]
-    pub fn geom_contains(gs1: *const GSERIALIZED, gs2: *const GSERIALIZED) -> bool;
-}
-unsafe extern "C" {
-    #[doc = " Return true if the first geometry covers the second one"]
-    pub fn geom_covers(gs1: *const GSERIALIZED, gs2: *const GSERIALIZED) -> bool;
-}
-unsafe extern "C" {
-    #[doc = " Return true if two geometries are disjoint"]
-    pub fn geom_disjoint(gs1: *const GSERIALIZED, gs2: *const GSERIALIZED) -> bool;
-}
-unsafe extern "C" {
-    #[doc = " Return true if two geometries are disjoint in 2D"]
-    pub fn geom_disjoint2d(gs1: *const GSERIALIZED, gs2: *const GSERIALIZED) -> bool;
-}
-unsafe extern "C" {
-    #[doc = " Return true if two geometries are within a distance"]
-    pub fn geom_dwithin(gs1: *const GSERIALIZED, gs2: *const GSERIALIZED, dist: f64) -> bool;
-}
-unsafe extern "C" {
-    #[doc = " Return true if two geometries intersect"]
-    pub fn geom_intersects(gs1: *const GSERIALIZED, gs2: *const GSERIALIZED) -> bool;
+    #[doc = " Return true if two geometries or two geographies intersect"]
+    pub fn geo_intersects(gs1: *const GSERIALIZED, gs2: *const GSERIALIZED, spheroid: bool)
+    -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return the DE-9IM intersection matrix of two geometries"]
-    pub fn geom_relate(
+    pub fn geo_relate(
         gs1: *const GSERIALIZED,
         gs2: *const GSERIALIZED,
         size_out: *mut usize,
     ) -> *mut ::std::os::raw::c_char;
 }
 unsafe extern "C" {
-    #[doc = " Return true if two geometries satisfy a spatial relationship given by a pattern"]
-    pub fn geom_relate_pattern(
+    #[doc = " Return true if the DE-9IM intersection matrix of two geometries matches a pattern"]
+    pub fn geo_relate_pattern(
         gs1: *const GSERIALIZED,
         gs2: *const GSERIALIZED,
         patt: *const ::std::os::raw::c_char,
     ) -> bool;
 }
 unsafe extern "C" {
-    #[doc = " Return true if the two geometries intersect on a border"]
-    pub fn geom_touches(gs1: *const GSERIALIZED, gs2: *const GSERIALIZED) -> bool;
+    #[doc = " Return true if two geometries or two geographies touch"]
+    pub fn geo_touches(gs1: *const GSERIALIZED, gs2: *const GSERIALIZED) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return an array of spatial boxes from the segments of a (mult)linestring"]
@@ -9441,6 +9726,10 @@ unsafe extern "C" {
     pub fn geo_distance(gs1: *const GSERIALIZED, gs2: *const GSERIALIZED, spheroid: bool) -> f64;
 }
 unsafe extern "C" {
+    #[doc = " Return the maximum distance of two geometries"]
+    pub fn geo_max_distance(gs1: *const GSERIALIZED, gs2: *const GSERIALIZED) -> f64;
+}
+unsafe extern "C" {
     #[doc = " Return the shortest line of two geometries or two geographies"]
     pub fn geo_shortestline(
         gs1: *const GSERIALIZED,
@@ -9449,32 +9738,11 @@ unsafe extern "C" {
     ) -> *mut GSERIALIZED;
 }
 unsafe extern "C" {
-    #[doc = " Return the distance between two geographies"]
-    pub fn geog_distance(g1: *const GSERIALIZED, g2: *const GSERIALIZED, use_spheroid: bool)
-    -> f64;
-}
-unsafe extern "C" {
-    #[doc = " Return the distance between two geometries"]
-    pub fn geom_distance(gs1: *const GSERIALIZED, gs2: *const GSERIALIZED) -> f64;
-}
-unsafe extern "C" {
-    #[doc = " Return the distance between two geometries"]
-    pub fn geom_distance2d(gs1: *const GSERIALIZED, gs2: *const GSERIALIZED) -> f64;
-}
-unsafe extern "C" {
-    #[doc = " Return the maximum distance between two geometries"]
-    pub fn geom_max_distance(gs1: *const GSERIALIZED, gs2: *const GSERIALIZED) -> f64;
-}
-unsafe extern "C" {
-    #[doc = " Return the 3D distance between two geometries"]
-    pub fn geom_distance3d(gs1: *const GSERIALIZED, gs2: *const GSERIALIZED) -> f64;
-}
-unsafe extern "C" {
     #[doc = " Return true if the geometries/geographies are equal, false otherwise"]
     pub fn geo_equals(gs1: *const GSERIALIZED, gs2: *const GSERIALIZED) -> ::std::os::raw::c_int;
 }
 unsafe extern "C" {
-    #[doc = " Return true if the geometries/geographies are the same"]
+    #[doc = " Return true if the geometries/geographies are equal vertex by vertex"]
     pub fn geo_same(gs1: *const GSERIALIZED, gs2: *const GSERIALIZED) -> bool;
 }
 unsafe extern "C" {
@@ -9973,6 +10241,150 @@ unsafe extern "C" {
     pub fn right_stbox_stbox(box1: *const STBox, box2: *const STBox) -> bool;
 }
 unsafe extern "C" {
+    #[doc = " Return true if a spatiotemporal box and the box of a timestamptz span are adjacent"]
+    pub fn adjacent_stbox_tstzspan(bbox: *const STBox, s: *const Span) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Return true if the box of a timestamptz span and a spatiotemporal box are adjacent"]
+    pub fn adjacent_tstzspan_stbox(s: *const Span, bbox: *const STBox) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Return true if a spatiotemporal box is contained in the box of a timestamptz span"]
+    pub fn contained_stbox_tstzspan(bbox: *const STBox, s: *const Span) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Return true if the box of a timestamptz span is contained in a spatiotemporal box"]
+    pub fn contained_tstzspan_stbox(s: *const Span, bbox: *const STBox) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Return true if a spatiotemporal box contains the box of a timestamptz span"]
+    pub fn contains_stbox_tstzspan(bbox: *const STBox, s: *const Span) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Return true if the box of a timestamptz span contains a spatiotemporal box"]
+    pub fn contains_tstzspan_stbox(s: *const Span, bbox: *const STBox) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Return true if a spatiotemporal box and the box of a timestamptz span overlap"]
+    pub fn overlaps_stbox_tstzspan(bbox: *const STBox, s: *const Span) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Return true if the box of a timestamptz span and a spatiotemporal box overlap"]
+    pub fn overlaps_tstzspan_stbox(s: *const Span, bbox: *const STBox) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Return true if a spatiotemporal box and the box of a timestamptz span are equal in the common dimensions"]
+    pub fn same_stbox_tstzspan(bbox: *const STBox, s: *const Span) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Return true if the box of a timestamptz span and a spatiotemporal box are equal in the common dimensions"]
+    pub fn same_tstzspan_stbox(s: *const Span, bbox: *const STBox) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Return true if a spatiotemporal box is after the box of a timestamptz span"]
+    pub fn after_stbox_tstzspan(bbox: *const STBox, s: *const Span) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Return true if the box of a timestamptz span is after a spatiotemporal box"]
+    pub fn after_tstzspan_stbox(s: *const Span, bbox: *const STBox) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Return true if a spatiotemporal box is before the box of a timestamptz span"]
+    pub fn before_stbox_tstzspan(bbox: *const STBox, s: *const Span) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Return true if the box of a timestamptz span is before a spatiotemporal box"]
+    pub fn before_tstzspan_stbox(s: *const Span, bbox: *const STBox) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Return true if a spatiotemporal box is not before the box of a timestamptz span"]
+    pub fn overafter_stbox_tstzspan(bbox: *const STBox, s: *const Span) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Return true if the box of a timestamptz span is not before a temporal box"]
+    pub fn overafter_tstzspan_stbox(s: *const Span, bbox: *const STBox) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Return true if a spatiotemporal box is not after the box of a timestamptz span"]
+    pub fn overbefore_stbox_tstzspan(bbox: *const STBox, s: *const Span) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Return true if the box of a timestamptz span is not after a temporal box"]
+    pub fn overbefore_tstzspan_stbox(s: *const Span, bbox: *const STBox) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Return true if a spatiotemporal box and the box of a timestamptz span set are adjacent"]
+    pub fn adjacent_stbox_tstzspanset(bbox: *const STBox, ss: *const SpanSet) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Return true if the box of a timestamptz span set and a spatiotemporal box are adjacent"]
+    pub fn adjacent_tstzspanset_stbox(ss: *const SpanSet, bbox: *const STBox) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Return true if a spatiotemporal box is contained in the box of a timestamptz span set"]
+    pub fn contained_stbox_tstzspanset(bbox: *const STBox, ss: *const SpanSet) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Return true if the box of a timestamptz span set is contained in a spatiotemporal box"]
+    pub fn contained_tstzspanset_stbox(ss: *const SpanSet, bbox: *const STBox) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Return true if a spatiotemporal box contains the box of a timestamptz span"]
+    pub fn contains_stbox_tstzspanset(bbox: *const STBox, ss: *const SpanSet) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Return true if the box of a timestamptz span set contains a spatiotemporal box"]
+    pub fn contains_tstzspanset_stbox(ss: *const SpanSet, bbox: *const STBox) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Return true if a spatiotemporal box and the box of a timestamptz span set overlap"]
+    pub fn overlaps_stbox_tstzspanset(bbox: *const STBox, ss: *const SpanSet) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Return true if the box of a timestamptz span set and a spatiotemporal box overlap"]
+    pub fn overlaps_tstzspanset_stbox(ss: *const SpanSet, bbox: *const STBox) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Return true if a spatiotemporal box and the box of a timestamptz span set are equal in the common dimensions"]
+    pub fn same_stbox_tstzspanset(bbox: *const STBox, ss: *const SpanSet) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Return true if the box of a timestamptz span set and a spatiotemporal box are equal in the common dimensions"]
+    pub fn same_tstzspanset_stbox(ss: *const SpanSet, bbox: *const STBox) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Return true if a spatiotemporal box is after the box of a timestamptz span"]
+    pub fn after_stbox_tstzspanset(bbox: *const STBox, ss: *const SpanSet) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Return true if the box of a timestamptz span set is after a spatiotemporal box"]
+    pub fn after_tstzspanset_stbox(ss: *const SpanSet, bbox: *const STBox) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Return true if a spatiotemporal box is before the box of a timestamptz span set"]
+    pub fn before_stbox_tstzspanset(bbox: *const STBox, ss: *const SpanSet) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Return true if the box of a timestamptz span set is before a spatiotemporal box"]
+    pub fn before_tstzspanset_stbox(ss: *const SpanSet, bbox: *const STBox) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Return true if a spatiotemporal box is not before the box of a timestamptz span set"]
+    pub fn overafter_stbox_tstzspanset(bbox: *const STBox, ss: *const SpanSet) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Return true if the box of a timestamptz span set is not before a temporal box"]
+    pub fn overafter_tstzspanset_stbox(ss: *const SpanSet, bbox: *const STBox) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Return true if a spatiotemporal box is not after the box of a timestamptz span set"]
+    pub fn overbefore_stbox_tstzspanset(bbox: *const STBox, ss: *const SpanSet) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Return true if the box of a timestamptz span set is not after a temporal box"]
+    pub fn overbefore_tstzspanset_stbox(ss: *const SpanSet, bbox: *const STBox) -> bool;
+}
+unsafe extern "C" {
     #[doc = " Return the union of the spatiotemporal boxes"]
     pub fn union_stbox_stbox(box1: *const STBox, box2: *const STBox, strict: bool) -> *mut STBox;
 }
@@ -10403,7 +10815,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return a temporal geo rotated counter-clockwise around a point geometry"]
-    pub fn tgeo_rotate_geo(
+    pub fn tgeo_rotate_origin(
         temp: *const Temporal,
         angle: f64,
         origin: *const GSERIALIZED,
@@ -11578,6 +11990,14 @@ unsafe extern "C" {
     ) -> *mut Temporal;
 }
 unsafe extern "C" {
+    #[doc = " Return the distance between a timestamptz span and the time span of a spatiotemporal box, as #distance_tstzspan_tstzspan answers for two spans"]
+    pub fn distance_tstzspan_stbox(s: *const Span, bbox: *const STBox) -> *mut Interval;
+}
+unsafe extern "C" {
+    #[doc = " Return the distance between a timestamptz span set and the time span of a spatiotemporal box, the distance of the span bounding the span set, as #distance_tstzspanset_tstzspan answers for a span"]
+    pub fn distance_tstzspanset_stbox(ss: *const SpanSet, bbox: *const STBox) -> *mut Interval;
+}
+unsafe extern "C" {
     #[doc = " Return the nearest approach distance between a spatiotemporal box and a geometry/geography"]
     pub fn nad_stbox_geo(bbox: *const STBox, gs: *const GSERIALIZED, spheroid: bool) -> f64;
 }
@@ -12128,15 +12548,8 @@ unsafe extern "C" {
     pub fn temptype_subtype_all(subtype: tempSubtype) -> bool;
 }
 unsafe extern "C" {
-    #[doc = " Return the string representation of the subtype of the temporal type corresponding to the enum value"]
-    pub fn tempsubtype_name(subtype: tempSubtype) -> *const ::std::os::raw::c_char;
-}
-unsafe extern "C" {
-    #[doc = " Return the enum value corresponding to the string representation of the concrete subtype of a temporal type"]
-    pub fn tempsubtype_from_string(
-        str_: *const ::std::os::raw::c_char,
-        subtype: *mut int16,
-    ) -> bool;
+    #[doc = " Return in the last argument the enum value corresponding to the string representation of the concrete subtype of a temporal type, and whether the string names one"]
+    pub fn tempsubtype_parse(str_: *const ::std::os::raw::c_char, subtype: *mut int16) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return the string name from a MEOS operator number"]
@@ -13938,7 +14351,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the set of children of an H3 cell at a finer resolution"]
-    pub fn h3_cell_to_children(origin: H3Index, childRes: ::std::os::raw::c_int) -> *mut Set;
+    pub fn h3_cell_to_children(origin: H3Index, resolution: ::std::os::raw::c_int) -> *mut Set;
 }
 unsafe extern "C" {
     #[doc = " Return the compacted representation of a set of H3 cells"]
@@ -13946,7 +14359,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the uncompacted set of a set of H3 cells at a given resolution"]
-    pub fn h3_uncompact_cells(cells: *const Set, res: ::std::os::raw::c_int) -> *mut Set;
+    pub fn h3_uncompact_cells(cells: *const Set, resolution: ::std::os::raw::c_int) -> *mut Set;
 }
 unsafe extern "C" {
     #[doc = " Return the set of H3 cells at exactly grid distance k from an origin cell"]
@@ -13994,7 +14407,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the parent of an H3 cell at a coarser resolution"]
-    pub fn h3index_cell_to_parent(cell: H3Index, parent_resolution: u32) -> H3Index;
+    pub fn h3index_cell_to_parent(cell: H3Index, resolution: u32) -> H3Index;
 }
 unsafe extern "C" {
     #[doc = " Return the centroid of an H3 cell as a geometry point"]
@@ -14254,14 +14667,14 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the temporal position of a child cell among its parent's children at the given parent resolution"]
-    pub fn th3index_cell_to_child_pos(temp: *const Temporal, parent_res: int32) -> *mut Temporal;
+    pub fn th3index_cell_to_child_pos(temp: *const Temporal, resolution: int32) -> *mut Temporal;
 }
 unsafe extern "C" {
     #[doc = " Return the temporal child cell of a parent at a given ordinal position among siblings, at a given child resolution"]
     pub fn th3index_child_pos_to_cell(
         child_pos: *const Temporal,
         parent: *const Temporal,
-        child_res: int32,
+        resolution: int32,
     ) -> *mut Temporal;
 }
 unsafe extern "C" {
@@ -15396,6 +15809,14 @@ unsafe extern "C" {
     pub fn distance_set_set(s1: *const Set, s2: *const Set) -> Datum;
 }
 unsafe extern "C" {
+    #[doc = " Return the distance between a set and a span"]
+    pub fn distance_set_span(set: *const Set, s: *const Span) -> Datum;
+}
+unsafe extern "C" {
+    #[doc = " Return the distance between a set and a span set"]
+    pub fn distance_set_spanset(set: *const Set, ss: *const SpanSet) -> Datum;
+}
+unsafe extern "C" {
     #[doc = " Return the distance between a set and a value"]
     pub fn distance_set_value(s: *const Set, value: Datum) -> Datum;
 }
@@ -15479,6 +15900,10 @@ unsafe extern "C" {
 unsafe extern "C" {
     #[doc = " Return in the last argument a temporal box constructed from a timestamptz span"]
     pub fn tstzspan_set_tbox(s: *const Span, bbox: *mut TBox);
+}
+unsafe extern "C" {
+    #[doc = " Return in the last argument a temporal box constructed from a timestamptz span set"]
+    pub fn tstzspanset_set_tbox(ss: *const SpanSet, bbox: *mut TBox);
 }
 unsafe extern "C" {
     #[doc = " Return a temporal box with the time span shifted and/or scaled by two intervals"]
@@ -17424,10 +17849,6 @@ unsafe extern "C" {
     ) -> ::std::os::raw::c_int;
 }
 unsafe extern "C" {
-    #[doc = " Delete the skiplist and free its allocated memory"]
-    pub fn skiplist_free(list: *mut SkipList);
-}
-unsafe extern "C" {
     #[doc = " Insert a new set of values to the skiplist while performing the aggregation between the new values that overlap with the values in the list"]
     pub fn skiplist_splice(
         list: *mut SkipList,
@@ -17459,6 +17880,10 @@ unsafe extern "C" {
         list: *mut SkipList,
         values: *mut *mut ::std::os::raw::c_void,
     ) -> *mut *mut ::std::os::raw::c_void;
+}
+unsafe extern "C" {
+    #[doc = " Return a copy of a skiplist, with its own keys, values, freed indexes and additional data"]
+    pub fn skiplist_copy(list: *const SkipList) -> *mut SkipList;
 }
 unsafe extern "C" {
     #[doc = " Return the bins from a span"]
@@ -17562,6 +17987,12 @@ unsafe extern "C" {
         count: *mut ::std::os::raw::c_int,
     ) -> *mut *mut Temporal;
 }
+pub const spatialRel_INTERSECTS: spatialRel = 0;
+pub const spatialRel_CONTAINS: spatialRel = 1;
+pub const spatialRel_TOUCHES: spatialRel = 2;
+pub const spatialRel_COVERS: spatialRel = 3;
+#[doc = " @brief Enumeration that defines the spatial relationships answered by\n #geom_spatialrel"]
+pub type spatialRel = ::std::os::raw::c_uint;
 unsafe extern "C" {
     #[doc = " Return the per-thread PROJ context"]
     pub fn meos_proj_get_context() -> *mut PJ_CONTEXT;
@@ -17595,12 +18026,87 @@ unsafe extern "C" {
     pub fn geom_shortestline(gs1: *const GSERIALIZED, gs2: *const GSERIALIZED) -> *mut GSERIALIZED;
 }
 unsafe extern "C" {
+    #[doc = " Return the shortest 2D line between two geometries"]
+    pub fn geom_shortestline2d(
+        gs1: *const GSERIALIZED,
+        gs2: *const GSERIALIZED,
+    ) -> *mut GSERIALIZED;
+}
+unsafe extern "C" {
+    #[doc = " Return the shortest line between two 3D geometries"]
+    pub fn geom_shortestline3d(
+        gs1: *const GSERIALIZED,
+        gs2: *const GSERIALIZED,
+    ) -> *mut GSERIALIZED;
+}
+unsafe extern "C" {
+    #[doc = " Return true if the first geography contains the second one"]
+    pub fn geog_contains(gs1: *const GSERIALIZED, gs2: *const GSERIALIZED) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Return true if the first geography covers the second one"]
+    pub fn geog_covers(gs1: *const GSERIALIZED, gs2: *const GSERIALIZED) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Return true if the geographies are disjoint"]
+    pub fn geog_disjoint(
+        gs1: *const GSERIALIZED,
+        gs2: *const GSERIALIZED,
+        use_spheroid: bool,
+    ) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Return true if two geographies are within a distance"]
+    pub fn geog_dwithin(
+        g1: *const GSERIALIZED,
+        g2: *const GSERIALIZED,
+        tolerance: f64,
+        use_spheroid: bool,
+    ) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Return true if the geographies intersect"]
+    pub fn geog_intersects(
+        gs1: *const GSERIALIZED,
+        gs2: *const GSERIALIZED,
+        use_spheroid: bool,
+    ) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Return true if two geographies touch, meeting on a boundary with no interior in common"]
+    pub fn geog_touches(gs1: *const GSERIALIZED, gs2: *const GSERIALIZED) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Return true if the first geometry contains the second one"]
+    pub fn geom_contains(gs1: *const GSERIALIZED, gs2: *const GSERIALIZED) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Return true if the first geometry covers the second one"]
+    pub fn geom_covers(gs1: *const GSERIALIZED, gs2: *const GSERIALIZED) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Return true if two geometries are disjoint"]
+    pub fn geom_disjoint(gs1: *const GSERIALIZED, gs2: *const GSERIALIZED) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Return true if two geometries are disjoint in 2D"]
+    pub fn geom_disjoint2d(gs1: *const GSERIALIZED, gs2: *const GSERIALIZED) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Return true if two geometries are within a distance"]
+    pub fn geom_dwithin(gs1: *const GSERIALIZED, gs2: *const GSERIALIZED, dist: f64) -> bool;
+}
+unsafe extern "C" {
     #[doc = " Return true if two geometries are within a distance"]
     pub fn geom_dwithin2d(gs1: *const GSERIALIZED, gs2: *const GSERIALIZED, dist: f64) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if two geometries are within a distance"]
     pub fn geom_dwithin3d(gs1: *const GSERIALIZED, gs2: *const GSERIALIZED, dist: f64) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Return true if two geometries intersect"]
+    pub fn geom_intersects(gs1: *const GSERIALIZED, gs2: *const GSERIALIZED) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if two geometries intersects"]
@@ -17611,8 +18117,33 @@ unsafe extern "C" {
     pub fn geom_intersects3d(gs1: *const GSERIALIZED, gs2: *const GSERIALIZED) -> bool;
 }
 unsafe extern "C" {
+    #[doc = " Return the DE-9IM intersection matrix of two geometries"]
+    pub fn geom_relate(
+        gs1: *const GSERIALIZED,
+        gs2: *const GSERIALIZED,
+        size_out: *mut usize,
+    ) -> *mut ::std::os::raw::c_char;
+}
+unsafe extern "C" {
+    #[doc = " Return true if two geometries satisfy a spatial relationship given by a pattern"]
+    pub fn geom_relate_pattern(
+        gs1: *const GSERIALIZED,
+        gs2: *const GSERIALIZED,
+        patt: *const ::std::os::raw::c_char,
+    ) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Return true if the two geometries intersect on a border"]
+    pub fn geom_touches(gs1: *const GSERIALIZED, gs2: *const GSERIALIZED) -> bool;
+}
+unsafe extern "C" {
     #[doc = " Return the area of a geography in square meters"]
     pub fn geog_area(gs: *const GSERIALIZED, use_spheroid: bool) -> f64;
+}
+unsafe extern "C" {
+    #[doc = " Return the distance between two geographies"]
+    pub fn geog_distance(g1: *const GSERIALIZED, g2: *const GSERIALIZED, use_spheroid: bool)
+    -> f64;
 }
 unsafe extern "C" {
     #[doc = " Return double length in meters"]
@@ -17627,8 +18158,24 @@ unsafe extern "C" {
     pub fn geom_area(gs: *const GSERIALIZED) -> f64;
 }
 unsafe extern "C" {
+    #[doc = " Return the distance between two geometries"]
+    pub fn geom_distance(gs1: *const GSERIALIZED, gs2: *const GSERIALIZED) -> f64;
+}
+unsafe extern "C" {
+    #[doc = " Return the distance between two geometries"]
+    pub fn geom_distance2d(gs1: *const GSERIALIZED, gs2: *const GSERIALIZED) -> f64;
+}
+unsafe extern "C" {
+    #[doc = " Return the 3D distance between two geometries"]
+    pub fn geom_distance3d(gs1: *const GSERIALIZED, gs2: *const GSERIALIZED) -> f64;
+}
+unsafe extern "C" {
     #[doc = " Return the length of a geometry"]
     pub fn geom_length(gs: *const GSERIALIZED) -> f64;
+}
+unsafe extern "C" {
+    #[doc = " Return the maximum distance between two geometries"]
+    pub fn geom_max_distance(gs1: *const GSERIALIZED, gs2: *const GSERIALIZED) -> f64;
 }
 unsafe extern "C" {
     #[doc = " Return the maximum distance between two geometries"]
@@ -18135,15 +18682,6 @@ unsafe extern "C" {
 unsafe extern "C" {
     #[doc = " Free an edge context built by #geo_edge_ctx_make"]
     pub fn geo_edge_ctx_free(ctx: *mut ::std::os::raw::c_void);
-}
-unsafe extern "C" {
-    #[doc = " Return true if two 2D geometries intersect, computed natively"]
-    pub fn geo_intersects2d(gs1: *const GSERIALIZED, gs2: *const GSERIALIZED) -> bool;
-}
-unsafe extern "C" {
-    #[doc = " Return true if a 2D geometry intersects the geometry of a clip context, computed natively"]
-    pub fn geo_intersects2d_ctx(gs: *const GSERIALIZED, ctx: *const ::std::os::raw::c_void)
-    -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the first 2D geometry covers the second, computed natively"]
@@ -20206,8 +20744,12 @@ unsafe extern "C" {
     pub fn nsegment_make(rid: int64, pos1: f64, pos2: f64) -> *mut Nsegment;
 }
 unsafe extern "C" {
+    #[doc = " Transform a geometry into a network point located on the route that constructs it, the cast of a geometry to a network point"]
+    pub fn geompoint_to_npoint(gs: *const GSERIALIZED) -> *mut Npoint;
+}
+unsafe extern "C" {
     #[doc = " Transform a geometry into a network point located on the route nearest to it within a tolerance"]
-    pub fn geompoint_to_npoint(gs: *const GSERIALIZED, tolerance: f64) -> *mut Npoint;
+    pub fn geompoint_to_npoint_tolerance(gs: *const GSERIALIZED, tolerance: f64) -> *mut Npoint;
 }
 unsafe extern "C" {
     #[doc = " Transform a geometry into a network segment"]
@@ -20352,6 +20894,14 @@ unsafe extern "C" {
 unsafe extern "C" {
     #[doc = " Return true if the first network segment is greater than the second one"]
     pub fn nsegment_gt(ns1: *const Nsegment, ns2: *const Nsegment) -> bool;
+}
+unsafe extern "C" {
+    #[doc = " Return the 32-bit hash value of a network segment"]
+    pub fn nsegment_hash(ns: *const Nsegment) -> uint32;
+}
+unsafe extern "C" {
+    #[doc = " Return the 64-bit hash value of a network segment using a seed"]
+    pub fn nsegment_hash_extended(ns: *const Nsegment, seed: uint64) -> uint64;
 }
 unsafe extern "C" {
     #[doc = " Return true if the first network segment is less than or equal to the second one"]
@@ -21184,7 +21734,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the number of points stored in a pcpatch"]
-    pub fn pcpatch_npoints(pa: *const Pcpatch) -> u32;
+    pub fn pcpatch_num_points(pa: *const Pcpatch) -> u32;
 }
 unsafe extern "C" {
     #[doc = " Return a copy of the n-th point of a pcpatch"]
@@ -22028,15 +22578,15 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the number of points of the start value of a temporal pgpointcloud patch"]
-    pub fn tpcpatch_start_npoints(temp: *const Temporal) -> u32;
+    pub fn tpcpatch_start_num_points(temp: *const Temporal) -> u32;
 }
 unsafe extern "C" {
     #[doc = " Return the number of points of the end value of a temporal pgpointcloud patch"]
-    pub fn tpcpatch_end_npoints(temp: *const Temporal) -> u32;
+    pub fn tpcpatch_end_num_points(temp: *const Temporal) -> u32;
 }
 unsafe extern "C" {
     #[doc = " Return the total number of points of the instants of a temporal pgpointcloud patch"]
-    pub fn tpcpatch_npoints(temp: *const Temporal) -> int64;
+    pub fn tpcpatch_num_points(temp: *const Temporal) -> int64;
 }
 unsafe extern "C" {
     #[doc = " Return the swath of a temporal patch, the region of the plane its patches sweep"]
@@ -22602,7 +23152,10 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Transition function for the temporal sum of the number of points of temporal pgpointcloud patches"]
-    pub fn tpcpatch_tnpoints_transfn(state: *mut SkipList, temp: *const Temporal) -> *mut SkipList;
+    pub fn tpcpatch_tnum_points_transfn(
+        state: *mut SkipList,
+        temp: *const Temporal,
+    ) -> *mut SkipList;
 }
 unsafe extern "C" {
     #[doc = " Return true if a temporal point cloud point ever intersects a geometry"]
@@ -22706,7 +23259,7 @@ unsafe extern "C" {
     pub fn pose_as_geopose(
         pose: *const Pose,
         conformance: ::std::os::raw::c_int,
-        precision: ::std::os::raw::c_int,
+        maxdd: ::std::os::raw::c_int,
         size_out: *mut usize,
     ) -> *mut ::std::os::raw::c_char;
 }
@@ -22719,7 +23272,7 @@ unsafe extern "C" {
     pub fn tpose_as_geopose(
         temp: *const Temporal,
         conformance: ::std::os::raw::c_int,
-        precision: ::std::os::raw::c_int,
+        maxdd: ::std::os::raw::c_int,
         size_out: *mut usize,
     ) -> *mut ::std::os::raw::c_char;
 }
@@ -22727,7 +23280,7 @@ unsafe extern "C" {
     #[doc = " Return the OGC GeoPose StreamHeader of a temporal pose"]
     pub fn tpose_as_geopose_stream_header(
         temp: *const Temporal,
-        precision: ::std::os::raw::c_int,
+        maxdd: ::std::os::raw::c_int,
         size_out: *mut usize,
     ) -> *mut ::std::os::raw::c_char;
 }
@@ -22736,7 +23289,7 @@ unsafe extern "C" {
     pub fn tpose_as_geopose_stream_element(
         temp: *const Temporal,
         inst: *const TInstant,
-        precision: ::std::os::raw::c_int,
+        maxdd: ::std::os::raw::c_int,
         size_out: *mut usize,
     ) -> *mut ::std::os::raw::c_char;
 }
@@ -22744,7 +23297,7 @@ unsafe extern "C" {
     #[doc = " Return the OGC GeoPose Stream of a temporal pose"]
     pub fn tpose_as_geopose_stream(
         temp: *const Temporal,
-        precision: ::std::os::raw::c_int,
+        maxdd: ::std::os::raw::c_int,
         size_out: *mut usize,
     ) -> *mut ::std::os::raw::c_char;
 }
@@ -22796,7 +23349,7 @@ unsafe extern "C" {
     pub fn geopose_frame_name(frame_id: i32, size_out: *mut usize) -> *mut ::std::os::raw::c_char;
 }
 unsafe extern "C" {
-    #[doc = " Return the spatial reference system of a frame of the OGC GeoPose registry, 0 for a frame parameterised at runtime"]
+    #[doc = " Return the spatial reference system of a frame of the OGC GeoPose registry, 0 (`SRID_UNKNOWN`) for a frame parameterised at runtime"]
     pub fn geopose_frame_srid(frame_id: i32) -> i32;
 }
 unsafe extern "C" {
@@ -23636,7 +24189,7 @@ unsafe extern "C" {
     #[doc = " Return the OGC GeoPose Composite Chain JSON representation of a temporal pose chain"]
     pub fn tposechain_as_geopose(
         temp: *const Temporal,
-        precision: ::std::os::raw::c_int,
+        maxdd: ::std::os::raw::c_int,
         size_out: *mut usize,
     ) -> *mut ::std::os::raw::c_char;
 }
@@ -23645,7 +24198,7 @@ unsafe extern "C" {
     pub fn tposechainarr_as_geopose(
         temparr: *mut *const Temporal,
         count: ::std::os::raw::c_int,
-        precision: ::std::os::raw::c_int,
+        maxdd: ::std::os::raw::c_int,
         size_out: *mut usize,
     ) -> *mut ::std::os::raw::c_char;
 }
@@ -23913,7 +24466,7 @@ unsafe extern "C" {
     pub fn tposechain_minus_value(temp: *const Temporal, pc: *const PoseChain) -> *mut Temporal;
 }
 unsafe extern "C" {
-    #[doc = " Return the temporal distance between a temporal pose chain and a geometry, as #tdistance_tpose_geo answers it for its composed pose"]
+    #[doc = " Temporal distance for temporal pose chains"]
     pub fn tdistance_tposechain_geo(temp: *const Temporal, gs: *const GSERIALIZED)
     -> *mut Temporal;
 }
@@ -24218,13 +24771,13 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the parent of a quadbin cell at a coarser resolution"]
-    pub fn quadbin_cell_to_parent(cell: Quadbin, parent_resolution: u32) -> Quadbin;
+    pub fn quadbin_cell_to_parent(cell: Quadbin, resolution: u32) -> Quadbin;
 }
 unsafe extern "C" {
     #[doc = " Return the (exactly four-per-level) children of a quadbin cell"]
     pub fn quadbin_cell_to_children(
         cell: Quadbin,
-        children_resolution: u32,
+        resolution: u32,
         count: *mut ::std::os::raw::c_int,
     ) -> *mut Quadbin;
 }
@@ -24335,7 +24888,7 @@ unsafe extern "C" {
     #[doc = " Return the set of children of a QUADBIN cell at a finer resolution"]
     pub fn quadbin_cell_to_children_set(
         origin: Quadbin,
-        children_resolution: ::std::os::raw::c_int,
+        resolution: ::std::os::raw::c_int,
     ) -> *mut Set;
 }
 unsafe extern "C" {
@@ -26830,18 +27383,18 @@ unsafe extern "C" {
     pub fn s2cell_get_face(cell: S2CellId) -> u32;
 }
 unsafe extern "C" {
-    #[doc = " Return the ancestor of @p cell at @p level"]
-    pub fn s2cell_cell_to_parent(cell: S2CellId, level: u32) -> S2CellId;
+    #[doc = " Return the ancestor of @p cell at @p resolution"]
+    pub fn s2cell_cell_to_parent(cell: S2CellId, resolution: u32) -> S2CellId;
 }
 unsafe extern "C" {
-    #[doc = " Return the child of @p cell at @p level and Hilbert @p position"]
-    pub fn s2cell_cell_to_child(cell: S2CellId, level: u32, position: u32) -> S2CellId;
+    #[doc = " Return the child of @p cell at @p resolution and Hilbert @p position"]
+    pub fn s2cell_cell_to_child(cell: S2CellId, resolution: u32, position: u32) -> S2CellId;
 }
 unsafe extern "C" {
-    #[doc = " Return the descendants of @p cell at @p level"]
+    #[doc = " Return the descendants of @p cell at @p resolution"]
     pub fn s2cell_cell_to_children(
         cell: S2CellId,
-        level: u32,
+        resolution: u32,
         count: *mut ::std::os::raw::c_int,
     ) -> *mut S2CellId;
 }
@@ -26869,8 +27422,8 @@ unsafe extern "C" {
     ) -> *mut S2CellId;
 }
 unsafe extern "C" {
-    #[doc = " Return the S2 cell of @p level containing a geodetic position"]
-    pub fn s2cell_point_to_cell(longitude: f64, latitude: f64, level: u32) -> S2CellId;
+    #[doc = " Return the S2 cell of @p resolution containing a geodetic position"]
+    pub fn s2cell_point_to_cell(longitude: f64, latitude: f64, resolution: u32) -> S2CellId;
 }
 unsafe extern "C" {
     #[doc = " Return the area in square metres of an S2 cell on the WGS84 sphere"]
@@ -26882,11 +27435,11 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Geometry adapters between an S2 cell and PostGIS geometries"]
-    pub fn geo_to_s2cell_cell(point: *const GSERIALIZED, level: int32) -> S2CellId;
+    pub fn geo_to_s2cell_cell(point: *const GSERIALIZED, resolution: int32) -> S2CellId;
 }
 unsafe extern "C" {
     #[doc = " Return the set of S2 cells covering a geography at the given level"]
-    pub fn geo_to_s2cell_set(gs: *const GSERIALIZED, level: int32) -> *mut Set;
+    pub fn geo_to_s2cell_set(gs: *const GSERIALIZED, resolution: int32) -> *mut Set;
 }
 unsafe extern "C" {
     #[doc = " Return the centre of an S2 cell as a geodetic point (SRID 4326)"]
@@ -26944,7 +27497,7 @@ unsafe extern "C" {
     #[doc = " Return the set of children of an S2 cell at a finer level"]
     pub fn s2cell_cell_to_children_set(
         cell: S2CellId,
-        children_level: ::std::os::raw::c_int,
+        resolution: ::std::os::raw::c_int,
     ) -> *mut Set;
 }
 unsafe extern "C" {
@@ -27155,7 +27708,7 @@ unsafe extern "C" {
     #[doc = " Return the temporal S2 cell of a temporal geodetic point at a level, holding every cell the trajectory crosses"]
     pub fn tgeogpoint_to_ts2cell(
         temp: *const Temporal,
-        level: int32,
+        resolution: int32,
         border_inc: bool,
     ) -> *mut Temporal;
 }
@@ -27163,7 +27716,7 @@ unsafe extern "C" {
     #[doc = " Return the temporal S2 cell of a temporal planar point in a lon/lat reference system at a level"]
     pub fn tgeompoint_to_ts2cell(
         temp: *const Temporal,
-        level: int32,
+        resolution: int32,
         border_inc: bool,
     ) -> *mut Temporal;
 }
@@ -27171,7 +27724,7 @@ unsafe extern "C" {
     #[doc = " Return the fragments of a temporal geodetic point split by the S2 cells it crosses at a level, and the cell of each"]
     pub fn tgeogpoint_s2cell_split(
         temp: *const Temporal,
-        level: int32,
+        resolution: int32,
         border_inc: bool,
         cells: *mut *mut S2CellId,
         count: *mut ::std::os::raw::c_int,
@@ -27181,7 +27734,7 @@ unsafe extern "C" {
     #[doc = " Return the fragments of a temporal planar point split by the S2 cells it crosses at a level, and the cell of each"]
     pub fn tgeompoint_s2cell_split(
         temp: *const Temporal,
-        level: int32,
+        resolution: int32,
         border_inc: bool,
         cells: *mut *mut S2CellId,
         count: *mut ::std::os::raw::c_int,
@@ -30334,6 +30887,10 @@ const _: () = {
     ["Offset of field: SERIALIZED_PATCH::data"]
         [::std::mem::offset_of!(SERIALIZED_PATCH, data) - 48usize];
 };
+unsafe extern "C" {
+    #[doc = " Ensure that every dimension of a pgpointcloud point is finite"]
+    pub fn meos_pc_point_ensure_finite(pcpt: *const PCPOINT) -> bool;
+}
 unsafe extern "C" {
     #[doc = " Serialize a @c PCPOINT into a fresh @c SERIALIZED_POINT varlena"]
     pub fn meos_pc_point_serialize(pcpt: *const PCPOINT) -> *mut SERIALIZED_POINT;

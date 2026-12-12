@@ -260,6 +260,9 @@ mod tests {
         assert_eq!(early.temporal_greater_or_equal_than(&late), None);
         assert_eq!(early.temporal_lower_than(&late), None);
         assert_eq!(early.temporal_lower_or_equal_than(&late), None);
+        assert_eq!(early.always_equal(&late), None);
+        assert_eq!(early.ever_equal(&late), None);
+        assert_eq!(early.always_less(&late), None);
         let early: TInt = "[1@2001-01-01, 2@2001-01-02]".parse().unwrap();
         let late: TInt = "[1@2001-01-05, 2@2001-01-06]".parse().unwrap();
         assert_eq!(early.nearest_approach_distance(&late), None);

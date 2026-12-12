@@ -809,9 +809,9 @@ pub trait Temporal: Collection + Hash {
     ///
     /// ## Returns
     /// A float with the Dynamic Time Warp distance.
-    #[doc(alias = "temporal_dyntimewarp_distance")]
+    #[doc(alias = "temporal_dyn_time_warp_distance")]
     fn dyntimewarp_distance(&self, other: Self) -> f64 {
-        unsafe { meos_call!(meos_sys::temporal_dyntimewarp_distance(self.inner(), other.inner(), true)) }
+        unsafe { meos_call!(meos_sys::temporal_dyn_time_warp_distance(self.inner(), other.inner(), true)) }
     }
 
     /// Returns the Hausdorff distance between `self` and `other`.
@@ -912,7 +912,7 @@ pub trait Temporal: Collection + Hash {
     #[doc(alias = "always_eq_temporal_temporal")]
     fn always_equal(&self, other: &Self) -> Option<bool> {
         let result = unsafe { meos_call!(meos_sys::always_eq_temporal_temporal(self.inner(), other.inner())) };
-        if result == -1 {
+        if meos_sys::no_answer::always_eq_temporal_temporal(result) {
             None
         } else {
             Some(result == 1)
@@ -931,7 +931,7 @@ pub trait Temporal: Collection + Hash {
     #[doc(alias = "always_ne_temporal_temporal")]
     fn always_not_equal(&self, other: &Self) -> Option<bool> {
         let result = unsafe { meos_call!(meos_sys::always_ne_temporal_temporal(self.inner(), other.inner())) };
-        if result == -1 {
+        if meos_sys::no_answer::always_ne_temporal_temporal(result) {
             None
         } else {
             Some(result == 1)
@@ -950,7 +950,7 @@ pub trait Temporal: Collection + Hash {
     #[doc(alias = "ever_eq_temporal_temporal")]
     fn ever_equal(&self, other: &Self) -> Option<bool> {
         let result = unsafe { meos_call!(meos_sys::ever_eq_temporal_temporal(self.inner(), other.inner())) };
-        if result == -1 {
+        if meos_sys::no_answer::ever_eq_temporal_temporal(result) {
             None
         } else {
             Some(result == 1)
@@ -969,7 +969,7 @@ pub trait Temporal: Collection + Hash {
     #[doc(alias = "ever_ne_temporal_temporal")]
     fn ever_not_equal(&self, other: &Self) -> Option<bool> {
         let result = unsafe { meos_call!(meos_sys::ever_ne_temporal_temporal(self.inner(), other.inner())) };
-        if result == -1 {
+        if meos_sys::no_answer::ever_ne_temporal_temporal(result) {
             None
         } else {
             Some(result == 1)
@@ -1241,7 +1241,7 @@ pub trait OrderedTemporal: Temporal {
     #[doc(alias = "always_lt_temporal_temporal")]
     fn always_less(&self, other: &Self::Enum) -> Option<bool> {
         let result = unsafe { meos_call!(meos_sys::always_lt_temporal_temporal(self.inner(), other.inner())) };
-        if result == -1 {
+        if meos_sys::no_answer::always_lt_temporal_temporal(result) {
             None
         } else {
             Some(result == 1)
@@ -1260,7 +1260,7 @@ pub trait OrderedTemporal: Temporal {
     #[doc(alias = "always_le_temporal_temporal")]
     fn always_less_or_equal(&self, other: &Self::Enum) -> Option<bool> {
         let result = unsafe { meos_call!(meos_sys::always_le_temporal_temporal(self.inner(), other.inner())) };
-        if result == -1 {
+        if meos_sys::no_answer::always_le_temporal_temporal(result) {
             None
         } else {
             Some(result == 1)
@@ -1279,7 +1279,7 @@ pub trait OrderedTemporal: Temporal {
     #[doc(alias = "always_ge_temporal_temporal")]
     fn always_greater_or_equal(&self, other: &Self::Enum) -> Option<bool> {
         let result = unsafe { meos_call!(meos_sys::always_ge_temporal_temporal(self.inner(), other.inner())) };
-        if result == -1 {
+        if meos_sys::no_answer::always_ge_temporal_temporal(result) {
             None
         } else {
             Some(result == 1)
@@ -1298,7 +1298,7 @@ pub trait OrderedTemporal: Temporal {
     #[doc(alias = "always_gt_temporal_temporal")]
     fn always_greater(&self, other: &Self::Enum) -> Option<bool> {
         let result = unsafe { meos_call!(meos_sys::always_gt_temporal_temporal(self.inner(), other.inner())) };
-        if result == -1 {
+        if meos_sys::no_answer::always_gt_temporal_temporal(result) {
             None
         } else {
             Some(result == 1)
@@ -1316,7 +1316,7 @@ pub trait OrderedTemporal: Temporal {
     #[doc(alias = "ever_lt_temporal_temporal")]
     fn ever_less(&self, other: &Self::Enum) -> Option<bool> {
         let result = unsafe { meos_call!(meos_sys::ever_lt_temporal_temporal(self.inner(), other.inner())) };
-        if result == -1 {
+        if meos_sys::no_answer::ever_lt_temporal_temporal(result) {
             None
         } else {
             Some(result == 1)
@@ -1334,7 +1334,7 @@ pub trait OrderedTemporal: Temporal {
     #[doc(alias = "ever_le_temporal_temporal")]
     fn ever_less_or_equal(&self, other: &Self::Enum) -> Option<bool> {
         let result = unsafe { meos_call!(meos_sys::ever_le_temporal_temporal(self.inner(), other.inner())) };
-        if result == -1 {
+        if meos_sys::no_answer::ever_le_temporal_temporal(result) {
             None
         } else {
             Some(result == 1)
@@ -1353,7 +1353,7 @@ pub trait OrderedTemporal: Temporal {
     #[doc(alias = "ever_ge_temporal_temporal")]
     fn ever_greater_or_equal(&self, other: &Self::Enum) -> Option<bool> {
         let result = unsafe { meos_call!(meos_sys::ever_ge_temporal_temporal(self.inner(), other.inner())) };
-        if result == -1 {
+        if meos_sys::no_answer::ever_ge_temporal_temporal(result) {
             None
         } else {
             Some(result == 1)
@@ -1372,7 +1372,7 @@ pub trait OrderedTemporal: Temporal {
     #[doc(alias = "ever_gt_temporal_temporal")]
     fn ever_greater(&self, other: &Self::Enum) -> Option<bool> {
         let result = unsafe { meos_call!(meos_sys::ever_gt_temporal_temporal(self.inner(), other.inner())) };
-        if result == -1 {
+        if meos_sys::no_answer::ever_gt_temporal_temporal(result) {
             None
         } else {
             Some(result == 1)
@@ -1482,10 +1482,10 @@ pub trait SimplifiableTemporal: Temporal {
     /// A simplified instance of the implementing type with the same subtype as the input.
     ///
     /// ## MEOS Functions
-    #[doc(alias = "temporal_simplify_min_dist")]
+    #[doc(alias = "temporal_min_dist_simplify")]
     fn simplify_min_distance(&self, distance: f64) -> Self::Enum {
         factory::<Self::Enum>(unsafe {
-            meos_call!(meos_sys::temporal_simplify_min_dist(self.inner(), distance))
+            meos_call!(meos_sys::temporal_min_dist_simplify(self.inner(), distance))
         })
     }
 
@@ -1499,11 +1499,11 @@ pub trait SimplifiableTemporal: Temporal {
     /// ## Returns
     ///
     /// A simplified instance of the implementing type with the same subtype as the input.
-    #[doc(alias = "temporal_simplify_min_tdelta")]
+    #[doc(alias = "temporal_min_time_delta_simplify")]
     fn simplify_min_tdelta(&self, distance: TimeDelta) -> Self::Enum {
         let interval = create_interval(distance);
         factory::<Self::Enum>(unsafe {
-            meos_call!(meos_sys::temporal_simplify_min_tdelta(self.inner(), ptr::addr_of!(interval)))
+            meos_call!(meos_sys::temporal_min_time_delta_simplify(self.inner(), ptr::addr_of!(interval)))
         })
     }
 
@@ -1518,10 +1518,10 @@ pub trait SimplifiableTemporal: Temporal {
     /// ## Returns
     ///
     /// A simplified instance of the implementing type with the same subtype as the input.
-    #[doc(alias = "temporal_simplify_dp")]
+    #[doc(alias = "temporal_douglas_peucker_simplify")]
     fn simplify_douglas_peucker(&self, distance: f64, synchronized: bool) -> Self::Enum {
         factory::<Self::Enum>(unsafe {
-            meos_call!(meos_sys::temporal_simplify_dp(self.inner(), distance, synchronized))
+            meos_call!(meos_sys::temporal_douglas_peucker_simplify(self.inner(), distance, synchronized))
         })
     }
 
@@ -1536,10 +1536,10 @@ pub trait SimplifiableTemporal: Temporal {
     /// ## Returns
     ///
     /// A simplified instance of the implementing type with the same subtype as the input.
-    #[doc(alias = "temporal_simplify_max_dist")]
+    #[doc(alias = "temporal_max_dist_simplify")]
     fn simplify_max_distance(&self, distance: f64, synchronized: bool) -> Self::Enum {
         factory::<Self::Enum>(unsafe {
-            meos_call!(meos_sys::temporal_simplify_max_dist(self.inner(), distance, synchronized))
+            meos_call!(meos_sys::temporal_max_dist_simplify(self.inner(), distance, synchronized))
         })
     }
 }
