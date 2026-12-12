@@ -55,6 +55,49 @@ def main() -> None:
     (out / "allowlist.txt").write_text("\n".join(sorted(set(lines))) + "\n")
     print(f"{len(headers)} headers, {len(lines)} allowlist entries")
 
+    tests = no_answer_tests(catalog["functions"])
+    (out / "src" / "no_answer.rs").write_text(tests)
+    print(f"{tests.count('pub const fn ')} no-answer tests")
+
+
+# The Rust type bindgen gives each C scalar a noAnswerTest is stated on.
+RUST_SCALAR = {
+    "int": "i32", "int8_t": "i8", "int16_t": "i16", "int32_t": "i32", "int64_t": "i64",
+    "unsigned int": "u32", "uint8_t": "u8", "uint16_t": "u16", "uint32_t": "u32",
+    "uint64_t": "u64", "long": "i64", "unsigned long": "u64", "double": "f64",
+}
+
+
+def no_answer_tests(functions: list) -> str:
+    """The Rust source of no_answer.rs: one `const fn` per catalog function whose
+    `shape.noAnswerTest` states when its scalar result answers nothing, named after
+    the function and true when `result <op> value` holds. It reads the catalog's
+    functions as #main does for allowlist.txt, and states the test PyMEOS-CFFI's
+    `no_answer_tests` reads from the same field."""
+    body = []
+    for f in sorted(functions, key=lambda f: f["name"]):
+        test = (f.get("shape") or {}).get("noAnswerTest")
+        if not test:
+            continue
+        canonical = f["returnType"]["canonical"]
+        if canonical not in RUST_SCALAR:
+            sys.exit(f"{f['name']}: no Rust type for the result `{canonical}` of a noAnswerTest")
+        rust = RUST_SCALAR[canonical]
+        # Rust compares a float only with a float literal
+        op, value = test["op"], float(test["value"]) if rust == "f64" else test["value"]
+        body.append(f"/// `{f['name']}` answers nothing when its result is `{op} {value}`.\n"
+                    f"#[inline]\n"
+                    f"pub const fn {f['name']}(result: {rust}) -> bool {{\n"
+                    f"    result {op} {value}\n"
+                    f"}}\n")
+    return ("//! When the scalar result of a MEOS function answers nothing, as the catalog's\n"
+            "//! `shape.noAnswerTest` states it: each function takes the result of the MEOS\n"
+            "//! function of its name and is true when that result answers nothing.\n"
+            "//!\n"
+            "//! sys/allowlist.py writes this file from the MEOS-API catalog, as it writes\n"
+            "//! allowlist.txt, and sys/regenerate.sh runs it.\n"
+            "\n" + "\n".join(body))
+
 
 if __name__ == "__main__":
     main()

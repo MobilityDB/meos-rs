@@ -164,9 +164,9 @@ macro_rules! impl_temporal_for_tnumber {
 
             impl TNumber for $type {
                 fn nearest_approach_distance(&self, other: &Self) -> Option<Self::Type> {
-                    // MEOS answers the largest value of the type when they share no time
+                    // MEOS answers no distance when they share no time
                     let distance = unsafe { meos_call!(meos_sys::[<nad_ t $basic_type:lower _ t $basic_type:lower>](self.inner(), other.inner())) };
-                    (distance < <$base_type>::MAX).then_some(distance)
+                    (!meos_sys::no_answer::[<nad_ t $basic_type:lower _ t $basic_type:lower>](distance)).then_some(distance)
                 }
             }
 
@@ -309,9 +309,9 @@ macro_rules! impl_meos_enum {
 
         impl TNumber for $type {
             fn nearest_approach_distance(&self, other: &Self) -> Option<Self::Type> {
-                // MEOS answers the largest value of the type when they share no time
+                // MEOS answers no distance when they share no time
                 let distance = unsafe { meos_call!(meos_sys::[<nad_ t $basic_type:lower _ t $basic_type:lower>](self.inner(), other.inner())) };
-                (distance < <$base_type>::MAX).then_some(distance)
+                (!meos_sys::no_answer::[<nad_ t $basic_type:lower _ t $basic_type:lower>](distance)).then_some(distance)
             }
         }
 
