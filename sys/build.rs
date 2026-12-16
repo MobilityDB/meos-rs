@@ -13,6 +13,14 @@ fn detect_meos_via_pkg_config() -> Result<pkg_config::Library, pkg_config::Error
 
 fn main() {
     println!("cargo:rerun-if-changed=build.rs");
+    println!("cargo:rerun-if-env-changed=DOCS_RS");
+
+    // docs.rs builds the documentation with no MEOS installed: the committed bindings of
+    // prebuilt-bindings/ carry the whole API, and a documentation build links nothing, so
+    // neither `#detect_meos_via_pkg_config` nor the bundled build is asked for MEOS.
+    if std::env::var_os("DOCS_RS").is_some() {
+        return;
+    }
 
     // If `bundled` is on, use the git submodule to build MEOS from scratch
     let include_path = if cfg!(feature = "bundled") {

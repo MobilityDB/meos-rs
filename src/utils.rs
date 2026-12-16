@@ -221,6 +221,27 @@ mod tests {
         assert!(instants.contains(&instant(5)));
     }
 
+    /// Each `duration` reads the interval MEOS allocates for it through #from_owned_interval, which
+    /// frees it, so the CI's valgrind run of this test reports a leak should one read it in place.
+    #[test]
+    fn a_duration_frees_its_interval() {
+        use crate::Temporal;
+        crate::meos_initialize();
+        let two_days = chrono::TimeDelta::days(2);
+        let dates: crate::DateSpan = "[2023-01-01, 2023-01-03)".parse().unwrap();
+        assert_eq!(dates.duration(), two_days);
+        let dates: crate::DateSpanSet =
+            "{[2023-01-01, 2023-01-02), [2023-01-04, 2023-01-05)}".parse().unwrap();
+        assert_eq!(dates.duration(false), two_days);
+        assert_eq!(dates.duration(true), chrono::TimeDelta::days(4));
+        let instants: crate::TsTzSpan =
+            "[2023-01-01 00:00:00+00, 2023-01-03 00:00:00+00]".parse().unwrap();
+        assert_eq!(instants.duration(), two_days);
+        let values: crate::TFloat =
+            "[1@2023-01-01 00:00:00+00, 2@2023-01-03 00:00:00+00]".parse().unwrap();
+        assert_eq!(values.duration(false), two_days);
+    }
+
     /// A duration below a day crosses #create_interval as its microseconds alone.
     #[test]
     fn an_hour_is_its_microseconds() {
