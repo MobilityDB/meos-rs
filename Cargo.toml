@@ -1,7 +1,7 @@
 [package]
 name = "meos"
 version = "0.4.0"
-license-file = "LICENSE"
+license = "PostgreSQL"
 authors = ["David García Morillo <david.garcia.morillo@ulb.be>"]
 repository = "https://github.com/MobilityDB/meos-rs"
 documentation = "https://docs.rs/crate/meos/"

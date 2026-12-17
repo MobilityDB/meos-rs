@@ -1,16 +1,19 @@
 #!/usr/bin/env python3
 # This MobilityDB code is provided under The PostgreSQL License.
-# Copyright (c) 2016-2026, Université libre de Bruxelles and MobilityDB
+# Copyright (c) 2020-2026, Université libre de Bruxelles and MobilityDB
 # contributors
+#
 # Permission to use, copy, modify, and distribute this software and its
 # documentation for any purpose, without fee, and without a written
 # agreement is hereby granted, provided that the above copyright notice and
 # this paragraph and the following two paragraphs appear in all copies.
+#
 # IN NO EVENT SHALL UNIVERSITE LIBRE DE BRUXELLES BE LIABLE TO ANY PARTY FOR
 # DIRECT, INDIRECT, SPECIAL, INCIDENTAL, OR CONSEQUENTIAL DAMAGES, INCLUDING
 # LOST PROFITS, ARISING OUT OF THE USE OF THIS SOFTWARE AND ITS DOCUMENTATION,
 # EVEN IF UNIVERSITE LIBRE DE BRUXELLES HAS BEEN ADVISED OF THE POSSIBILITY
 # OF SUCH DAMAGE.
+#
 # UNIVERSITE LIBRE DE BRUXELLES SPECIFICALLY DISCLAIMS ANY WARRANTIES,
 # INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY
 # AND FITNESS FOR A PARTICULAR PURPOSE. THE SOFTWARE PROVIDED HEREUNDER IS ON
@@ -34,6 +37,8 @@ import json
 import sys
 from pathlib import Path
 
+from license_banner import c_banner
+
 
 def main() -> None:
     if len(sys.argv) != 4:
@@ -46,7 +51,7 @@ def main() -> None:
     installed = {p.name: p.relative_to(include).as_posix() for p in include.rglob("*.h")}
     headers = sorted({installed[e["file"]] for e in entries if e.get("file") in installed},
                      key=lambda h: (h != "meos.h", h != "meos_geo.h", "/" in h, h))
-    (out / "wrapper.h").write_text("".join(f"#include <{h}>\n" for h in headers))
+    (out / "wrapper.h").write_text(c_banner() + "\n" + "".join(f"#include <{h}>\n" for h in headers))
 
     lines = [f"define {family}" for family in catalog.get("families", [])]
     lines += [f"function {f['name']}" for f in catalog["functions"]]
