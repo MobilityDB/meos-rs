@@ -3574,6 +3574,8 @@ function sptree_search_temporal
 function sptree_search_temporal_dedup
 function sptreekind_from_string
 function sptreekind_name
+function srid_srs
+function srs_srid
 function stbox_above
 function stbox_adjacent
 function stbox_after

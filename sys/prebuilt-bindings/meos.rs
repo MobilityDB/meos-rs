@@ -479,7 +479,7 @@ pub struct STBox {
     #[doc = "< maximum z value"]
     pub zmax: f64,
     #[doc = "< SRID"]
-    pub srid: i32,
+    pub srid: int32,
     #[doc = "< flags"]
     pub flags: int16,
 }
@@ -516,13 +516,13 @@ pub struct TPCBox {
     #[doc = "< maximum z value"]
     pub zmax: f64,
     #[doc = "< SRID"]
-    pub srid: i32,
+    pub srid: int32,
     #[doc = "< flags"]
     pub flags: int16,
     #[doc = "< explicit pad, kept zero: send/recv copy the struct"]
     pub padding: [::std::os::raw::c_char; 2usize],
     #[doc = "< pgpointcloud schema id"]
-    pub pcid: u32,
+    pub pcid: uint32,
 }
 #[allow(clippy::unnecessary_operation, clippy::identity_op)]
 const _: () = {
@@ -1273,13 +1273,13 @@ unsafe extern "C" {
     #[doc = " Return the ASCII hex-encoded Well-Known Binary (HexWKB) representation of a set"]
     pub fn set_as_hexwkb(
         s: *const Set,
-        variant: u8,
+        variant: uint8,
         size_out: *mut usize,
     ) -> *mut ::std::os::raw::c_char;
 }
 unsafe extern "C" {
     #[doc = " Return the Well-Known Binary (WKB) representation of a set"]
-    pub fn set_as_wkb(s: *const Set, variant: u8, size_out: *mut usize) -> *mut u8;
+    pub fn set_as_wkb(s: *const Set, variant: uint8, size_out: *mut usize) -> *mut uint8;
 }
 unsafe extern "C" {
     #[doc = " Return a set from its ASCII hex-encoded Well-Known Binary (WKB) representation"]
@@ -1287,7 +1287,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return a set from its Well-Known Binary (WKB) representation"]
-    pub fn set_from_wkb(wkb: *const u8, size: usize) -> *mut Set;
+    pub fn set_from_wkb(wkb: *const uint8, size: usize) -> *mut Set;
 }
 unsafe extern "C" {
     #[doc = " Return the Well-Known Text (WKT) representation of a set, the output of every set type, as #set_as_wkb writes its Well-Known Binary"]
@@ -1301,13 +1301,13 @@ unsafe extern "C" {
     #[doc = " Return the ASCII hex-encoded Well-Known Binary (HexWKB) representation of a span"]
     pub fn span_as_hexwkb(
         s: *const Span,
-        variant: u8,
+        variant: uint8,
         size_out: *mut usize,
     ) -> *mut ::std::os::raw::c_char;
 }
 unsafe extern "C" {
     #[doc = " Return the Well-Known Binary (WKB) representation of a span"]
-    pub fn span_as_wkb(s: *const Span, variant: u8, size_out: *mut usize) -> *mut u8;
+    pub fn span_as_wkb(s: *const Span, variant: uint8, size_out: *mut usize) -> *mut uint8;
 }
 unsafe extern "C" {
     #[doc = " Return a span from its ASCII hex-encoded Well-Known Binary (WKB) representation"]
@@ -1315,7 +1315,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return a span from its Well-Known Binary (WKB) representation"]
-    pub fn span_from_wkb(wkb: *const u8, size: usize) -> *mut Span;
+    pub fn span_from_wkb(wkb: *const uint8, size: usize) -> *mut Span;
 }
 unsafe extern "C" {
     #[doc = " Return the Well-Known Text (WKT) representation of a span, the output of every span type, as #span_as_wkb writes its Well-Known Binary"]
@@ -1329,13 +1329,13 @@ unsafe extern "C" {
     #[doc = " Return the ASCII hex-encoded Well-Known Binary (HexWKB) representation of a span set"]
     pub fn spanset_as_hexwkb(
         ss: *const SpanSet,
-        variant: u8,
+        variant: uint8,
         size_out: *mut usize,
     ) -> *mut ::std::os::raw::c_char;
 }
 unsafe extern "C" {
     #[doc = " Return the Well-Known Binary (WKB) representation of a span set"]
-    pub fn spanset_as_wkb(ss: *const SpanSet, variant: u8, size_out: *mut usize) -> *mut u8;
+    pub fn spanset_as_wkb(ss: *const SpanSet, variant: uint8, size_out: *mut usize) -> *mut uint8;
 }
 unsafe extern "C" {
     #[doc = " Return a span set from its ASCII hex-encoded Well-Known Binary (WKB) representation"]
@@ -1343,7 +1343,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return a span set from its Well-Known Binary (WKB) representation"]
-    pub fn spanset_from_wkb(wkb: *const u8, size: usize) -> *mut SpanSet;
+    pub fn spanset_from_wkb(wkb: *const uint8, size: usize) -> *mut SpanSet;
 }
 unsafe extern "C" {
     #[doc = " Return the Well-Known Text (WKT) representation of a span set, the output of every span set type, as #spanset_as_wkb writes its Well-Known Binary"]
@@ -1405,19 +1405,11 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return an integer set from an array of values"]
-    pub fn intset_make(
-        values: *const ::std::os::raw::c_int,
-        count: ::std::os::raw::c_int,
-    ) -> *mut Set;
+    pub fn intset_make(values: *const int32, count: ::std::os::raw::c_int) -> *mut Set;
 }
 unsafe extern "C" {
     #[doc = " Return an integer span from the bounds"]
-    pub fn intspan_make(
-        lower: ::std::os::raw::c_int,
-        upper: ::std::os::raw::c_int,
-        lower_inc: bool,
-        upper_inc: bool,
-    ) -> *mut Span;
+    pub fn intspan_make(lower: int32, upper: int32, lower_inc: bool, upper_inc: bool) -> *mut Span;
 }
 unsafe extern "C" {
     #[doc = " Return a copy of a set"]
@@ -1530,15 +1522,15 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Convert an integer into a set"]
-    pub fn int_to_set(i: ::std::os::raw::c_int) -> *mut Set;
+    pub fn int_to_set(i: int32) -> *mut Set;
 }
 unsafe extern "C" {
     #[doc = " Convert an integer into a span"]
-    pub fn int_to_span(i: ::std::os::raw::c_int) -> *mut Span;
+    pub fn int_to_span(i: int32) -> *mut Span;
 }
 unsafe extern "C" {
     #[doc = " Convert an integer into a span set"]
-    pub fn int_to_spanset(i: ::std::os::raw::c_int) -> *mut SpanSet;
+    pub fn int_to_spanset(i: int32) -> *mut SpanSet;
 }
 unsafe extern "C" {
     #[doc = " Convert an integer set into a float set"]
@@ -1791,50 +1783,43 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the end value of an integer set"]
-    pub fn intset_end_value(s: *const Set) -> ::std::os::raw::c_int;
+    pub fn intset_end_value(s: *const Set) -> int32;
 }
 unsafe extern "C" {
     #[doc = " Return the start value of an integer set"]
-    pub fn intset_start_value(s: *const Set) -> ::std::os::raw::c_int;
+    pub fn intset_start_value(s: *const Set) -> int32;
 }
 unsafe extern "C" {
     #[doc = " Return in the last argument the n-th value of an integer set"]
-    pub fn intset_value_n(
-        s: *const Set,
-        n: ::std::os::raw::c_int,
-        result: *mut ::std::os::raw::c_int,
-    ) -> bool;
+    pub fn intset_value_n(s: *const Set, n: ::std::os::raw::c_int, result: *mut int32) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return the array of values of an integer set"]
-    pub fn intset_values(
-        s: *const Set,
-        count: *mut ::std::os::raw::c_int,
-    ) -> *mut ::std::os::raw::c_int;
+    pub fn intset_values(s: *const Set, count: *mut ::std::os::raw::c_int) -> *mut int32;
 }
 unsafe extern "C" {
     #[doc = " Return the lower bound of an integer span"]
-    pub fn intspan_lower(s: *const Span) -> ::std::os::raw::c_int;
+    pub fn intspan_lower(s: *const Span) -> int32;
 }
 unsafe extern "C" {
     #[doc = " Return the upper bound of an integer span"]
-    pub fn intspan_upper(s: *const Span) -> ::std::os::raw::c_int;
+    pub fn intspan_upper(s: *const Span) -> int32;
 }
 unsafe extern "C" {
     #[doc = " Return the width of an integer span"]
-    pub fn intspan_width(s: *const Span) -> ::std::os::raw::c_int;
+    pub fn intspan_width(s: *const Span) -> int32;
 }
 unsafe extern "C" {
     #[doc = " Return the lower bound of an integer span set"]
-    pub fn intspanset_lower(ss: *const SpanSet) -> ::std::os::raw::c_int;
+    pub fn intspanset_lower(ss: *const SpanSet) -> int32;
 }
 unsafe extern "C" {
     #[doc = " Return the upper bound of an integer span set"]
-    pub fn intspanset_upper(ss: *const SpanSet) -> ::std::os::raw::c_int;
+    pub fn intspanset_upper(ss: *const SpanSet) -> int32;
 }
 unsafe extern "C" {
     #[doc = " Return the width of an integer span set"]
-    pub fn intspanset_width(ss: *const SpanSet, boundspan: bool) -> ::std::os::raw::c_int;
+    pub fn intspanset_width(ss: *const SpanSet, boundspan: bool) -> int32;
 }
 unsafe extern "C" {
     #[doc = " Return the 32-bit hash of a set"]
@@ -2180,51 +2165,39 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return an integer set scaled to a width"]
-    pub fn intset_scale(s: *const Set, width: ::std::os::raw::c_int) -> *mut Set;
+    pub fn intset_scale(s: *const Set, width: int32) -> *mut Set;
 }
 unsafe extern "C" {
     #[doc = " Return an integer set shifted by a value and scaled to a width"]
-    pub fn intset_shift_scale(
-        s: *const Set,
-        shift: ::std::os::raw::c_int,
-        width: ::std::os::raw::c_int,
-    ) -> *mut Set;
+    pub fn intset_shift_scale(s: *const Set, shift: int32, width: int32) -> *mut Set;
 }
 unsafe extern "C" {
     #[doc = " Return an integer set shifted by a value"]
-    pub fn intset_shift(s: *const Set, shift: ::std::os::raw::c_int) -> *mut Set;
+    pub fn intset_shift(s: *const Set, shift: int32) -> *mut Set;
 }
 unsafe extern "C" {
     #[doc = " Return an integer span scaled to a width"]
-    pub fn intspan_scale(s: *const Span, width: ::std::os::raw::c_int) -> *mut Span;
+    pub fn intspan_scale(s: *const Span, width: int32) -> *mut Span;
 }
 unsafe extern "C" {
     #[doc = " Return an integer span shifted by a value and scaled to a width"]
-    pub fn intspan_shift_scale(
-        s: *const Span,
-        shift: ::std::os::raw::c_int,
-        width: ::std::os::raw::c_int,
-    ) -> *mut Span;
+    pub fn intspan_shift_scale(s: *const Span, shift: int32, width: int32) -> *mut Span;
 }
 unsafe extern "C" {
     #[doc = " Return an integer span shifted by a value"]
-    pub fn intspan_shift(s: *const Span, shift: ::std::os::raw::c_int) -> *mut Span;
+    pub fn intspan_shift(s: *const Span, shift: int32) -> *mut Span;
 }
 unsafe extern "C" {
     #[doc = " Return an integer span set scaled to a width"]
-    pub fn intspanset_scale(ss: *const SpanSet, width: ::std::os::raw::c_int) -> *mut SpanSet;
+    pub fn intspanset_scale(ss: *const SpanSet, width: int32) -> *mut SpanSet;
 }
 unsafe extern "C" {
     #[doc = " Return an integer span set shifted by a value and scaled to a width"]
-    pub fn intspanset_shift_scale(
-        ss: *const SpanSet,
-        shift: ::std::os::raw::c_int,
-        width: ::std::os::raw::c_int,
-    ) -> *mut SpanSet;
+    pub fn intspanset_shift_scale(ss: *const SpanSet, shift: int32, width: int32) -> *mut SpanSet;
 }
 unsafe extern "C" {
     #[doc = " Return an integer span set shifted by a value"]
-    pub fn intspanset_shift(ss: *const SpanSet, shift: ::std::os::raw::c_int) -> *mut SpanSet;
+    pub fn intspanset_shift(ss: *const SpanSet, shift: int32) -> *mut SpanSet;
 }
 unsafe extern "C" {
     #[doc = " Return a timestamptz span with its bounds expanded/decreased by an interval"]
@@ -2364,7 +2337,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the sort key of a set, the bytes whose unsigned byte order is the order of #set_cmp and whose byte equality is #set_eq"]
-    pub fn set_sortkey(s: *const Set, size: *mut usize) -> *mut u8;
+    pub fn set_sortkey(s: *const Set, size: *mut usize) -> *mut uint8;
 }
 unsafe extern "C" {
     #[doc = " Return -1, 0, or 1 depending on whether the first span is less than, equal to, or greater than the second one"]
@@ -2396,7 +2369,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the sort key of a span, the bytes whose unsigned byte order is the order of #span_cmp and whose byte equality is #span_eq"]
-    pub fn span_sortkey(s: *const Span, size: *mut usize) -> *mut u8;
+    pub fn span_sortkey(s: *const Span, size: *mut usize) -> *mut uint8;
 }
 unsafe extern "C" {
     #[doc = " Return -1, 0, or 1 depending on whether the first span set is less than, equal to, or greater than the second one"]
@@ -2428,7 +2401,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the sort key of a span set, the bytes whose unsigned byte order is the order of #spanset_cmp and whose byte equality is #spanset_eq"]
-    pub fn spanset_sortkey(ss: *const SpanSet, size: *mut usize) -> *mut u8;
+    pub fn spanset_sortkey(ss: *const SpanSet, size: *mut usize) -> *mut uint8;
 }
 unsafe extern "C" {
     #[doc = " Return an array of spans from the values of a set"]
@@ -2532,7 +2505,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a span and an integer are adjacent"]
-    pub fn adjacent_span_int(s: *const Span, i: ::std::os::raw::c_int) -> bool;
+    pub fn adjacent_span_int(s: *const Span, i: int32) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if two spans are adjacent"]
@@ -2572,11 +2545,11 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if an integer is adjacent to a span"]
-    pub fn adjacent_int_span(i: ::std::os::raw::c_int, s: *const Span) -> bool;
+    pub fn adjacent_int_span(i: int32, s: *const Span) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if an integer and a span set are adjacent"]
-    pub fn adjacent_int_spanset(i: ::std::os::raw::c_int, ss: *const SpanSet) -> bool;
+    pub fn adjacent_int_spanset(i: int32, ss: *const SpanSet) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if a timestamp is adjacent to a span"]
@@ -2600,7 +2573,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a span set and an integer are adjacent"]
-    pub fn adjacent_spanset_int(ss: *const SpanSet, i: ::std::os::raw::c_int) -> bool;
+    pub fn adjacent_spanset_int(ss: *const SpanSet, i: int32) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if a span set and a timestamptz are adjacent"]
@@ -2652,15 +2625,15 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if an integer is contained in a set"]
-    pub fn contained_int_set(i: ::std::os::raw::c_int, s: *const Set) -> bool;
+    pub fn contained_int_set(i: int32, s: *const Set) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if an integer is contained in a span"]
-    pub fn contained_int_span(i: ::std::os::raw::c_int, s: *const Span) -> bool;
+    pub fn contained_int_span(i: int32, s: *const Span) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if an integer is contained in a span set"]
-    pub fn contained_int_spanset(i: ::std::os::raw::c_int, ss: *const SpanSet) -> bool;
+    pub fn contained_int_spanset(i: int32, ss: *const SpanSet) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the first set is contained in the second one"]
@@ -2712,7 +2685,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a set contains an integer"]
-    pub fn contains_set_int(s: *const Set, i: ::std::os::raw::c_int) -> bool;
+    pub fn contains_set_int(s: *const Set, i: int32) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the first set contains the second one"]
@@ -2740,7 +2713,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a span contains an integer"]
-    pub fn contains_span_int(s: *const Span, i: ::std::os::raw::c_int) -> bool;
+    pub fn contains_span_int(s: *const Span, i: int32) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the first span contains the second one"]
@@ -2768,7 +2741,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a span set contains an integer"]
-    pub fn contains_spanset_int(ss: *const SpanSet, i: ::std::os::raw::c_int) -> bool;
+    pub fn contains_spanset_int(ss: *const SpanSet, i: int32) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if a span set contains a span"]
@@ -2928,15 +2901,15 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if an integer is to the left of a set"]
-    pub fn left_int_set(i: ::std::os::raw::c_int, s: *const Set) -> bool;
+    pub fn left_int_set(i: int32, s: *const Set) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if an integer is to the left of a span"]
-    pub fn left_int_span(i: ::std::os::raw::c_int, s: *const Span) -> bool;
+    pub fn left_int_span(i: int32, s: *const Span) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if an integer is to the left of a span set"]
-    pub fn left_int_spanset(i: ::std::os::raw::c_int, ss: *const SpanSet) -> bool;
+    pub fn left_int_spanset(i: int32, ss: *const SpanSet) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if a set is to the left of a big integer"]
@@ -2948,7 +2921,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a set is to the left of an integer"]
-    pub fn left_set_int(s: *const Set, i: ::std::os::raw::c_int) -> bool;
+    pub fn left_set_int(s: *const Set, i: int32) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the first set is to the left of the second one"]
@@ -2968,7 +2941,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a span is to the left of an integer"]
-    pub fn left_span_int(s: *const Span, i: ::std::os::raw::c_int) -> bool;
+    pub fn left_span_int(s: *const Span, i: int32) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the first span is to the left of the second one"]
@@ -2988,7 +2961,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a span set is to the left of an integer"]
-    pub fn left_spanset_int(ss: *const SpanSet, i: ::std::os::raw::c_int) -> bool;
+    pub fn left_spanset_int(ss: *const SpanSet, i: int32) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if a span set is to the left a span"]
@@ -3124,15 +3097,15 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if an integer does not extend to the right of a set"]
-    pub fn overleft_int_set(i: ::std::os::raw::c_int, s: *const Set) -> bool;
+    pub fn overleft_int_set(i: int32, s: *const Set) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if an integer does not extend to the right of a span"]
-    pub fn overleft_int_span(i: ::std::os::raw::c_int, s: *const Span) -> bool;
+    pub fn overleft_int_span(i: int32, s: *const Span) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if an integer does not extend to the right of a span set"]
-    pub fn overleft_int_spanset(i: ::std::os::raw::c_int, ss: *const SpanSet) -> bool;
+    pub fn overleft_int_spanset(i: int32, ss: *const SpanSet) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if a set does not extend to the right of a big integer"]
@@ -3144,7 +3117,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a set does not extend to the right of an integer"]
-    pub fn overleft_set_int(s: *const Set, i: ::std::os::raw::c_int) -> bool;
+    pub fn overleft_set_int(s: *const Set, i: int32) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the first set does not extend to the right of the second one"]
@@ -3164,7 +3137,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a span does not extend to the right of an integer"]
-    pub fn overleft_span_int(s: *const Span, i: ::std::os::raw::c_int) -> bool;
+    pub fn overleft_span_int(s: *const Span, i: int32) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the first span does not extend to the right of the second one"]
@@ -3184,7 +3157,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a span set does not extend to the right of an integer"]
-    pub fn overleft_spanset_int(ss: *const SpanSet, i: ::std::os::raw::c_int) -> bool;
+    pub fn overleft_spanset_int(ss: *const SpanSet, i: int32) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if a span set does not extend to the right of a span"]
@@ -3224,15 +3197,15 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if an integer does not extend to the the left of a set"]
-    pub fn overright_int_set(i: ::std::os::raw::c_int, s: *const Set) -> bool;
+    pub fn overright_int_set(i: int32, s: *const Set) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if an integer does not extend to the left of a span"]
-    pub fn overright_int_span(i: ::std::os::raw::c_int, s: *const Span) -> bool;
+    pub fn overright_int_span(i: int32, s: *const Span) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if an integer does not extend to the left of a span set"]
-    pub fn overright_int_spanset(i: ::std::os::raw::c_int, ss: *const SpanSet) -> bool;
+    pub fn overright_int_spanset(i: int32, ss: *const SpanSet) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if a set does not extend to the left of a big integer"]
@@ -3244,7 +3217,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a set does not extend to the left of an integer"]
-    pub fn overright_set_int(s: *const Set, i: ::std::os::raw::c_int) -> bool;
+    pub fn overright_set_int(s: *const Set, i: int32) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the first set does not extend to the left of the second one"]
@@ -3264,7 +3237,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a span does not extend to the left of an integer"]
-    pub fn overright_span_int(s: *const Span, i: ::std::os::raw::c_int) -> bool;
+    pub fn overright_span_int(s: *const Span, i: int32) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the first span does not extend to the left of the second one"]
@@ -3284,7 +3257,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a span set does not extend to the left of an integer"]
-    pub fn overright_spanset_int(ss: *const SpanSet, i: ::std::os::raw::c_int) -> bool;
+    pub fn overright_spanset_int(ss: *const SpanSet, i: int32) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if a span set does not extend to the left of a span"]
@@ -3324,15 +3297,15 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if an integer is to the right of a set"]
-    pub fn right_int_set(i: ::std::os::raw::c_int, s: *const Set) -> bool;
+    pub fn right_int_set(i: int32, s: *const Set) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if an integer is to the right of a span"]
-    pub fn right_int_span(i: ::std::os::raw::c_int, s: *const Span) -> bool;
+    pub fn right_int_span(i: int32, s: *const Span) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if an integer is to the right of a span set"]
-    pub fn right_int_spanset(i: ::std::os::raw::c_int, ss: *const SpanSet) -> bool;
+    pub fn right_int_spanset(i: int32, ss: *const SpanSet) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if a set is to the right of a big integer"]
@@ -3344,7 +3317,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a set is to the right of an integer"]
-    pub fn right_set_int(s: *const Set, i: ::std::os::raw::c_int) -> bool;
+    pub fn right_set_int(s: *const Set, i: int32) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the first set is to the right of the second one"]
@@ -3364,7 +3337,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a span is to the right of an integer"]
-    pub fn right_span_int(s: *const Span, i: ::std::os::raw::c_int) -> bool;
+    pub fn right_span_int(s: *const Span, i: int32) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if the first span is to right the of the second one"]
@@ -3384,7 +3357,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a span set is to the right of an integer"]
-    pub fn right_spanset_int(ss: *const SpanSet, i: ::std::os::raw::c_int) -> bool;
+    pub fn right_spanset_int(ss: *const SpanSet, i: int32) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return true if a span set is to the right of a span"]
@@ -3436,15 +3409,15 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the intersection of an integer and a set"]
-    pub fn intersection_int_set(i: ::std::os::raw::c_int, s: *const Set) -> *mut Set;
+    pub fn intersection_int_set(i: int32, s: *const Set) -> *mut Set;
 }
 unsafe extern "C" {
     #[doc = " Return the intersection of an integer and a span"]
-    pub fn intersection_int_span(i: ::std::os::raw::c_int, s: *const Span) -> *mut Span;
+    pub fn intersection_int_span(i: int32, s: *const Span) -> *mut Span;
 }
 unsafe extern "C" {
     #[doc = " Return the intersection of an integer and a span set"]
-    pub fn intersection_int_spanset(i: ::std::os::raw::c_int, ss: *const SpanSet) -> *mut SpanSet;
+    pub fn intersection_int_spanset(i: int32, ss: *const SpanSet) -> *mut SpanSet;
 }
 unsafe extern "C" {
     #[doc = " Return the intersection of a set and a big integer"]
@@ -3460,7 +3433,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the intersection of a set and an integer"]
-    pub fn intersection_set_int(s: *const Set, i: ::std::os::raw::c_int) -> *mut Set;
+    pub fn intersection_set_int(s: *const Set, i: int32) -> *mut Set;
 }
 unsafe extern "C" {
     #[doc = " Return the intersection of two sets"]
@@ -3496,7 +3469,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the intersection of a span and an integer"]
-    pub fn intersection_span_int(s: *const Span, i: ::std::os::raw::c_int) -> *mut Span;
+    pub fn intersection_span_int(s: *const Span, i: int32) -> *mut Span;
 }
 unsafe extern "C" {
     #[doc = " Return the intersection of a span and a set"]
@@ -3528,7 +3501,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the intersection of a span set and an integer"]
-    pub fn intersection_spanset_int(ss: *const SpanSet, i: ::std::os::raw::c_int) -> *mut SpanSet;
+    pub fn intersection_spanset_int(ss: *const SpanSet, i: int32) -> *mut SpanSet;
 }
 unsafe extern "C" {
     #[doc = " Return the intersection of a span set and a set"]
@@ -3600,15 +3573,15 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the difference of an integer and a set"]
-    pub fn minus_int_set(i: ::std::os::raw::c_int, s: *const Set) -> *mut Set;
+    pub fn minus_int_set(i: int32, s: *const Set) -> *mut Set;
 }
 unsafe extern "C" {
     #[doc = " Return the difference of an integer and a span"]
-    pub fn minus_int_span(i: ::std::os::raw::c_int, s: *const Span) -> *mut SpanSet;
+    pub fn minus_int_span(i: int32, s: *const Span) -> *mut SpanSet;
 }
 unsafe extern "C" {
     #[doc = " Return the difference of an integer and a span set"]
-    pub fn minus_int_spanset(i: ::std::os::raw::c_int, ss: *const SpanSet) -> *mut SpanSet;
+    pub fn minus_int_spanset(i: int32, ss: *const SpanSet) -> *mut SpanSet;
 }
 unsafe extern "C" {
     #[doc = " Return the difference of a set and a big integer"]
@@ -3624,7 +3597,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the difference of a set and an integer"]
-    pub fn minus_set_int(s: *const Set, i: ::std::os::raw::c_int) -> *mut Set;
+    pub fn minus_set_int(s: *const Set, i: int32) -> *mut Set;
 }
 unsafe extern "C" {
     #[doc = " Return the difference of two sets"]
@@ -3660,7 +3633,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the difference of a span and an integer"]
-    pub fn minus_span_int(s: *const Span, i: ::std::os::raw::c_int) -> *mut SpanSet;
+    pub fn minus_span_int(s: *const Span, i: int32) -> *mut SpanSet;
 }
 unsafe extern "C" {
     #[doc = " Return the difference of a span and a set"]
@@ -3692,7 +3665,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the difference of a span set and an integer"]
-    pub fn minus_spanset_int(ss: *const SpanSet, i: ::std::os::raw::c_int) -> *mut SpanSet;
+    pub fn minus_spanset_int(ss: *const SpanSet, i: int32) -> *mut SpanSet;
 }
 unsafe extern "C" {
     #[doc = " Return the difference of a span set and a set"]
@@ -3764,15 +3737,15 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the union of an integer and a set"]
-    pub fn union_int_set(i: ::std::os::raw::c_int, s: *const Set) -> *mut Set;
+    pub fn union_int_set(i: int32, s: *const Set) -> *mut Set;
 }
 unsafe extern "C" {
     #[doc = " Return the union of an integer and a span"]
-    pub fn union_int_span(i: ::std::os::raw::c_int, s: *const Span) -> *mut SpanSet;
+    pub fn union_int_span(i: int32, s: *const Span) -> *mut SpanSet;
 }
 unsafe extern "C" {
     #[doc = " Return the union of an integer and a span set"]
-    pub fn union_int_spanset(i: ::std::os::raw::c_int, ss: *mut SpanSet) -> *mut SpanSet;
+    pub fn union_int_spanset(i: int32, ss: *mut SpanSet) -> *mut SpanSet;
 }
 unsafe extern "C" {
     #[doc = " Return the union of a set and a big integer"]
@@ -3788,7 +3761,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the union of a set and an integer"]
-    pub fn union_set_int(s: *const Set, i: ::std::os::raw::c_int) -> *mut Set;
+    pub fn union_set_int(s: *const Set, i: int32) -> *mut Set;
 }
 unsafe extern "C" {
     #[doc = " Return the union of two sets"]
@@ -3824,7 +3797,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the union of a span and an integer"]
-    pub fn union_span_int(s: *const Span, i: ::std::os::raw::c_int) -> *mut SpanSet;
+    pub fn union_span_int(s: *const Span, i: int32) -> *mut SpanSet;
 }
 unsafe extern "C" {
     #[doc = " Return the union of a span and a set"]
@@ -3856,7 +3829,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the union of a span set and an integer"]
-    pub fn union_spanset_int(ss: *const SpanSet, i: ::std::os::raw::c_int) -> *mut SpanSet;
+    pub fn union_spanset_int(ss: *const SpanSet, i: int32) -> *mut SpanSet;
 }
 unsafe extern "C" {
     #[doc = " Return the union of a span set and a set"]
@@ -3973,32 +3946,27 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the distance between two integer sets"]
-    pub fn distance_intset_intset(s1: *const Set, s2: *const Set) -> ::std::os::raw::c_int;
+    pub fn distance_intset_intset(s1: *const Set, s2: *const Set) -> int32;
 }
 unsafe extern "C" {
     #[doc = " Return the distance between an integer set and a span"]
-    pub fn distance_intset_intspan(set: *const Set, s: *const Span) -> ::std::os::raw::c_int;
+    pub fn distance_intset_intspan(set: *const Set, s: *const Span) -> int32;
 }
 unsafe extern "C" {
     #[doc = " Return the distance between an integer set and a span set"]
-    pub fn distance_intset_intspanset(set: *const Set, ss: *const SpanSet)
-    -> ::std::os::raw::c_int;
+    pub fn distance_intset_intspanset(set: *const Set, ss: *const SpanSet) -> int32;
 }
 unsafe extern "C" {
     #[doc = " Return the distance between two integer spans"]
-    pub fn distance_intspan_intspan(s1: *const Span, s2: *const Span) -> ::std::os::raw::c_int;
+    pub fn distance_intspan_intspan(s1: *const Span, s2: *const Span) -> int32;
 }
 unsafe extern "C" {
     #[doc = " Return the distance between an integer span set and a span"]
-    pub fn distance_intspanset_intspan(ss: *const SpanSet, s: *const Span)
-    -> ::std::os::raw::c_int;
+    pub fn distance_intspanset_intspan(ss: *const SpanSet, s: *const Span) -> int32;
 }
 unsafe extern "C" {
     #[doc = " Return the distance between two integer span sets"]
-    pub fn distance_intspanset_intspanset(
-        ss1: *const SpanSet,
-        ss2: *const SpanSet,
-    ) -> ::std::os::raw::c_int;
+    pub fn distance_intspanset_intspanset(ss1: *const SpanSet, ss2: *const SpanSet) -> int32;
 }
 unsafe extern "C" {
     #[doc = " Return the distance between a set and a big integer"]
@@ -4014,7 +3982,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the distance between a set and an integer"]
-    pub fn distance_set_int(s: *const Set, i: ::std::os::raw::c_int) -> ::std::os::raw::c_int;
+    pub fn distance_set_int(s: *const Set, i: int32) -> int32;
 }
 unsafe extern "C" {
     #[doc = " Return the distance between a set and a timestamptz as an interval"]
@@ -4034,7 +4002,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the distance between a span and an integer as a double"]
-    pub fn distance_span_int(s: *const Span, i: ::std::os::raw::c_int) -> ::std::os::raw::c_int;
+    pub fn distance_span_int(s: *const Span, i: int32) -> int32;
 }
 unsafe extern "C" {
     #[doc = " Return the distance between a span and a timestamptz as an interval"]
@@ -4054,10 +4022,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the distance between a span set and an integer"]
-    pub fn distance_spanset_int(
-        ss: *const SpanSet,
-        i: ::std::os::raw::c_int,
-    ) -> ::std::os::raw::c_int;
+    pub fn distance_spanset_int(ss: *const SpanSet, i: int32) -> int32;
 }
 unsafe extern "C" {
     #[doc = " Return the distance between a span set and a timestamptz"]
@@ -4116,7 +4081,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Transition function for span extent aggregate of integers"]
-    pub fn int_extent_transfn(state: *mut Span, i: ::std::os::raw::c_int) -> *mut Span;
+    pub fn int_extent_transfn(state: *mut Span, i: int32) -> *mut Span;
 }
 unsafe extern "C" {
     #[doc = " Transition function for set union aggregate of integers"]
@@ -4140,11 +4105,11 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the state of a set union aggregate written by #setstate_serialize"]
-    pub fn setstate_deserialize(bytes: *const u8, size: usize) -> *mut Set;
+    pub fn setstate_deserialize(bytes: *const uint8, size: usize) -> *mut Set;
 }
 unsafe extern "C" {
     #[doc = " Return the bytes of the state of a set union aggregate, read back by #setstate_deserialize"]
-    pub fn setstate_serialize(state: *const Set, size_out: *mut usize) -> *mut u8;
+    pub fn setstate_serialize(state: *const Set, size_out: *mut usize) -> *mut uint8;
 }
 unsafe extern "C" {
     #[doc = " Transition function for span extent aggregate of spans"]
@@ -4172,11 +4137,11 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the state of a span or span set union aggregate written by #spansetstate_serialize"]
-    pub fn spansetstate_deserialize(bytes: *const u8, size: usize) -> *mut SpanSet;
+    pub fn spansetstate_deserialize(bytes: *const uint8, size: usize) -> *mut SpanSet;
 }
 unsafe extern "C" {
     #[doc = " Return the bytes of the state of a span or span set union aggregate, read back by #spansetstate_deserialize"]
-    pub fn spansetstate_serialize(state: *const SpanSet, size_out: *mut usize) -> *mut u8;
+    pub fn spansetstate_serialize(state: *const SpanSet, size_out: *mut usize) -> *mut uint8;
 }
 unsafe extern "C" {
     #[doc = " Transition function for set union aggregate of texts"]
@@ -4276,36 +4241,28 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Bin and tile functions for temporal types"]
-    pub fn int_get_bin(
-        value: ::std::os::raw::c_int,
-        vsize: ::std::os::raw::c_int,
-        vorigin: ::std::os::raw::c_int,
-    ) -> ::std::os::raw::c_int;
+    pub fn int_get_bin(value: int32, vsize: int32, vorigin: int32) -> int32;
 }
 unsafe extern "C" {
     #[doc = " Return the bins of an integer span"]
     pub fn intspan_bins(
         s: *const Span,
-        vsize: ::std::os::raw::c_int,
-        vorigin: ::std::os::raw::c_int,
+        vsize: int32,
+        vorigin: int32,
         border_inc: bool,
         count: *mut ::std::os::raw::c_int,
     ) -> *mut Span;
 }
 unsafe extern "C" {
     #[doc = " Return the bin that contains an integer"]
-    pub fn intspan_get_bin(
-        value: ::std::os::raw::c_int,
-        vsize: ::std::os::raw::c_int,
-        vorigin: ::std::os::raw::c_int,
-    ) -> *mut Span;
+    pub fn intspan_get_bin(value: int32, vsize: int32, vorigin: int32) -> *mut Span;
 }
 unsafe extern "C" {
     #[doc = " Return the bins of an integer span set"]
     pub fn intspanset_bins(
         ss: *const SpanSet,
-        vsize: ::std::os::raw::c_int,
-        vorigin: ::std::os::raw::c_int,
+        vsize: int32,
+        vorigin: int32,
         border_inc: bool,
         count: *mut ::std::os::raw::c_int,
     ) -> *mut Span;
@@ -4350,13 +4307,13 @@ unsafe extern "C" {
     #[doc = " Return the ASCII hex-encoded Well-Known Binary (HexWKB) representation of a temporal box"]
     pub fn tbox_as_hexwkb(
         bbox: *const TBox,
-        variant: u8,
+        variant: uint8,
         size_out: *mut usize,
     ) -> *mut ::std::os::raw::c_char;
 }
 unsafe extern "C" {
     #[doc = " Return the Well-Known Binary (WKB) representation of a temporal box"]
-    pub fn tbox_as_wkb(bbox: *const TBox, variant: u8, size_out: *mut usize) -> *mut u8;
+    pub fn tbox_as_wkb(bbox: *const TBox, variant: uint8, size_out: *mut usize) -> *mut uint8;
 }
 unsafe extern "C" {
     #[doc = " Return a temporal box from its ASCII hex-encoded Well-Known Binary (WKB) representation"]
@@ -4364,7 +4321,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return a temporal box from its Well-Known Binary (WKB) representation"]
-    pub fn tbox_from_wkb(wkb: *const u8, size: usize) -> *mut TBox;
+    pub fn tbox_from_wkb(wkb: *const uint8, size: usize) -> *mut TBox;
 }
 unsafe extern "C" {
     #[doc = " Return a temporal box from its Well-Known Text (WKT) representation"]
@@ -4388,7 +4345,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return a temporal box from an integer and a timestamptz"]
-    pub fn int_timestamptz_to_tbox(i: ::std::os::raw::c_int, t: TimestampTz) -> *mut TBox;
+    pub fn int_timestamptz_to_tbox(i: int32, t: TimestampTz) -> *mut TBox;
 }
 unsafe extern "C" {
     #[doc = " Return a temporal box from a big integer and a timestamptz"]
@@ -4396,7 +4353,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return a temporal box from an integer and a timestamptz span"]
-    pub fn int_tstzspan_to_tbox(i: ::std::os::raw::c_int, s: *const Span) -> *mut TBox;
+    pub fn int_tstzspan_to_tbox(i: int32, s: *const Span) -> *mut TBox;
 }
 unsafe extern "C" {
     #[doc = " Return a temporal box from a big integer and a timestamptz span"]
@@ -4424,7 +4381,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Convert an integer into a temporal box"]
-    pub fn int_to_tbox(i: ::std::os::raw::c_int) -> *mut TBox;
+    pub fn int_to_tbox(i: int32) -> *mut TBox;
 }
 unsafe extern "C" {
     #[doc = " Convert a big integer into a temporal box"]
@@ -4921,7 +4878,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the sort key of a temporal box, the bytes whose unsigned byte order is the order of #tbox_cmp and whose byte equality is #tbox_eq"]
-    pub fn tbox_sortkey(bbox: *const TBox, size: *mut usize) -> *mut u8;
+    pub fn tbox_sortkey(bbox: *const TBox, size: *mut usize) -> *mut uint8;
 }
 unsafe extern "C" {
     #[doc = " Return a temporal boolean from its MF-JSON representation"]
@@ -4935,7 +4892,7 @@ unsafe extern "C" {
     #[doc = " Return the ASCII hex-encoded Well-Known Binary (HexWKB) representation of a temporal value"]
     pub fn temporal_as_hexwkb(
         temp: *const Temporal,
-        variant: u8,
+        variant: uint8,
         size_out: *mut usize,
     ) -> *mut ::std::os::raw::c_char;
 }
@@ -4952,11 +4909,15 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the Well-Known Binary (WKB) representation of a temporal value"]
-    pub fn temporal_as_wkb(temp: *const Temporal, variant: u8, size_out: *mut usize) -> *mut u8;
+    pub fn temporal_as_wkb(
+        temp: *const Temporal,
+        variant: uint8,
+        size_out: *mut usize,
+    ) -> *mut uint8;
 }
 unsafe extern "C" {
     #[doc = " Return the WKB output variant flag corresponding to an endian encoding string"]
-    pub fn wkb_variant_from_endian(endian: *const ::std::os::raw::c_char) -> u8;
+    pub fn wkb_variant_from_endian(endian: *const ::std::os::raw::c_char) -> uint8;
 }
 unsafe extern "C" {
     #[doc = " Return the name of an interpolation: `None`, `Discrete`, `Step` or `Linear`"]
@@ -4980,7 +4941,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return a temporal value from its Well-Known Binary (WKB) representation"]
-    pub fn temporal_from_wkb(wkb: *const u8, size: usize) -> *mut Temporal;
+    pub fn temporal_from_wkb(wkb: *const uint8, size: usize) -> *mut Temporal;
 }
 unsafe extern "C" {
     #[doc = " Return the Well-Known Text (WKT) representation of a temporal value, the output of every temporal type, as #temporal_as_wkb writes its Well-Known Binary"]
@@ -5084,7 +5045,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return a temporal integer from an integer and the time frame of another temporal value"]
-    pub fn tint_from_base_temp(i: ::std::os::raw::c_int, temp: *const Temporal) -> *mut Temporal;
+    pub fn tint_from_base_temp(i: int32, temp: *const Temporal) -> *mut Temporal;
 }
 unsafe extern "C" {
     #[doc = " Return a temporal big integer from an big integer and the time frame of another temporal value"]
@@ -5469,7 +5430,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the end value of a temporal integer"]
-    pub fn tint_end_value(temp: *const Temporal) -> ::std::os::raw::c_int;
+    pub fn tint_end_value(temp: *const Temporal) -> int32;
 }
 unsafe extern "C" {
     #[doc = " Return the end value of a temporal big integer"]
@@ -5477,7 +5438,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the maximum value of a temporal integer"]
-    pub fn tint_max_value(temp: *const Temporal) -> ::std::os::raw::c_int;
+    pub fn tint_max_value(temp: *const Temporal) -> int32;
 }
 unsafe extern "C" {
     #[doc = " Return the maximum value of a temporal big integer"]
@@ -5485,7 +5446,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the minimum value of a temporal integer"]
-    pub fn tint_min_value(temp: *const Temporal) -> ::std::os::raw::c_int;
+    pub fn tint_min_value(temp: *const Temporal) -> int32;
 }
 unsafe extern "C" {
     #[doc = " Return the minimum value of a temporal big integer"]
@@ -5493,7 +5454,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the start value of a temporal integer"]
-    pub fn tint_start_value(temp: *const Temporal) -> ::std::os::raw::c_int;
+    pub fn tint_start_value(temp: *const Temporal) -> int32;
 }
 unsafe extern "C" {
     #[doc = " Return the start value of a temporal big integer"]
@@ -5501,7 +5462,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the value of a temporal integer instant"]
-    pub fn tint_value(temp: *const Temporal) -> ::std::os::raw::c_int;
+    pub fn tint_value(temp: *const Temporal) -> int32;
 }
 unsafe extern "C" {
     #[doc = " Return the value of a temporal big integer instant"]
@@ -5522,7 +5483,7 @@ unsafe extern "C" {
         temp: *const Temporal,
         t: TimestampTz,
         strict: bool,
-        value: *mut ::std::os::raw::c_int,
+        value: *mut int32,
     ) -> bool;
 }
 unsafe extern "C" {
@@ -5530,25 +5491,26 @@ unsafe extern "C" {
     pub fn tint_value_n(
         temp: *const Temporal,
         n: ::std::os::raw::c_int,
-        result: *mut ::std::os::raw::c_int,
+        result: *mut int32,
     ) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return the n-th value of a temporal big integer"]
-    pub fn tbigint_value_n(temp: *const Temporal, n: int64, result: *mut int64) -> bool;
+    pub fn tbigint_value_n(
+        temp: *const Temporal,
+        n: ::std::os::raw::c_int,
+        result: *mut int64,
+    ) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return the array of base values of a temporal integer"]
-    pub fn tint_values(
-        temp: *const Temporal,
-        count: *mut ::std::os::raw::c_int,
-    ) -> *mut ::std::os::raw::c_int;
+    pub fn tint_values(temp: *const Temporal, count: *mut ::std::os::raw::c_int) -> *mut int32;
 }
 unsafe extern "C" {
     #[doc = " Return the distinct values of a temporal integer, each with the span set on which it is taken"]
     pub fn tint_unnest(
         temp: *const Temporal,
-        values: *mut *mut ::std::os::raw::c_int,
+        values: *mut *mut int32,
         count: *mut ::std::os::raw::c_int,
     ) -> *mut *mut SpanSet;
 }
@@ -5751,7 +5713,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return a temporal integer whose value dimension is scaled by a value"]
-    pub fn tint_scale_value(temp: *const Temporal, width: ::std::os::raw::c_int) -> *mut Temporal;
+    pub fn tint_scale_value(temp: *const Temporal, width: int32) -> *mut Temporal;
 }
 unsafe extern "C" {
     #[doc = " Return a temporal big integer whose value dimension is scaled by a value"]
@@ -5761,8 +5723,8 @@ unsafe extern "C" {
     #[doc = " Return a temporal integer whose value dimension is shifted and scaled by two values"]
     pub fn tint_shift_scale_value(
         temp: *const Temporal,
-        shift: ::std::os::raw::c_int,
-        width: ::std::os::raw::c_int,
+        shift: int32,
+        width: int32,
     ) -> *mut Temporal;
 }
 unsafe extern "C" {
@@ -5775,7 +5737,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return a temporal integer whose value dimension is shifted by a value"]
-    pub fn tint_shift_value(temp: *const Temporal, shift: ::std::os::raw::c_int) -> *mut Temporal;
+    pub fn tint_shift_value(temp: *const Temporal, shift: int32) -> *mut Temporal;
 }
 unsafe extern "C" {
     #[doc = " Return a temporal big integer whose value dimension is shifted by a value"]
@@ -5957,11 +5919,11 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return a temporal integer restricted to an integer"]
-    pub fn tint_at_value(temp: *const Temporal, i: ::std::os::raw::c_int) -> *mut Temporal;
+    pub fn tint_at_value(temp: *const Temporal, i: int32) -> *mut Temporal;
 }
 unsafe extern "C" {
     #[doc = " Return a temporal integer restricted to the complement of an integer"]
-    pub fn tint_minus_value(temp: *const Temporal, i: ::std::os::raw::c_int) -> *mut Temporal;
+    pub fn tint_minus_value(temp: *const Temporal, i: int32) -> *mut Temporal;
 }
 unsafe extern "C" {
     #[doc = " Return a temporal value restricted to a span of base values"]
@@ -6025,7 +5987,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the sort key of a temporal value"]
-    pub fn temporal_sortkey(temp: *const Temporal, size: *mut usize) -> *mut u8;
+    pub fn temporal_sortkey(temp: *const Temporal, size: *mut usize) -> *mut uint8;
 }
 unsafe extern "C" {
     #[doc = " Return true if a boolean is always equal to a temporal boolean"]
@@ -6037,10 +5999,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if an integer is always equal to a temporal integer"]
-    pub fn always_eq_int_tint(
-        i: ::std::os::raw::c_int,
-        temp: *const Temporal,
-    ) -> ::std::os::raw::c_int;
+    pub fn always_eq_int_tint(i: int32, temp: *const Temporal) -> ::std::os::raw::c_int;
 }
 unsafe extern "C" {
     #[doc = " Return true if a temporal boolean is always equal to a boolean"]
@@ -6063,10 +6022,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a temporal integer is always equal to an integer"]
-    pub fn always_eq_tint_int(
-        temp: *const Temporal,
-        i: ::std::os::raw::c_int,
-    ) -> ::std::os::raw::c_int;
+    pub fn always_eq_tint_int(temp: *const Temporal, i: int32) -> ::std::os::raw::c_int;
 }
 unsafe extern "C" {
     #[doc = " Return true if a big integer is always equal to a temporal big integer"]
@@ -6086,10 +6042,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if an integer is always less than or equal to an integer"]
-    pub fn always_ge_int_tint(
-        i: ::std::os::raw::c_int,
-        temp: *const Temporal,
-    ) -> ::std::os::raw::c_int;
+    pub fn always_ge_int_tint(i: int32, temp: *const Temporal) -> ::std::os::raw::c_int;
 }
 unsafe extern "C" {
     #[doc = " Return true if the first temporal value is always greater than or equal to the second one"]
@@ -6108,10 +6061,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a temporal integer is always less than or equal to an integer"]
-    pub fn always_ge_tint_int(
-        temp: *const Temporal,
-        i: ::std::os::raw::c_int,
-    ) -> ::std::os::raw::c_int;
+    pub fn always_ge_tint_int(temp: *const Temporal, i: int32) -> ::std::os::raw::c_int;
 }
 unsafe extern "C" {
     #[doc = " Return true if a big integer is always less than or equal to a temporal big integer"]
@@ -6131,10 +6081,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if an integer is always less than a temporal integer"]
-    pub fn always_gt_int_tint(
-        i: ::std::os::raw::c_int,
-        temp: *const Temporal,
-    ) -> ::std::os::raw::c_int;
+    pub fn always_gt_int_tint(i: int32, temp: *const Temporal) -> ::std::os::raw::c_int;
 }
 unsafe extern "C" {
     #[doc = " Return true if the first temporal value is always greater than the second one"]
@@ -6153,10 +6100,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a temporal integer is always less than an integer"]
-    pub fn always_gt_tint_int(
-        temp: *const Temporal,
-        i: ::std::os::raw::c_int,
-    ) -> ::std::os::raw::c_int;
+    pub fn always_gt_tint_int(temp: *const Temporal, i: int32) -> ::std::os::raw::c_int;
 }
 unsafe extern "C" {
     #[doc = " Return true if a big integer is always less than a temporal big integer"]
@@ -6176,10 +6120,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if an integer is always less than or equal to a temporal integer"]
-    pub fn always_le_int_tint(
-        i: ::std::os::raw::c_int,
-        temp: *const Temporal,
-    ) -> ::std::os::raw::c_int;
+    pub fn always_le_int_tint(i: int32, temp: *const Temporal) -> ::std::os::raw::c_int;
 }
 unsafe extern "C" {
     #[doc = " Return true if the first temporal value is always less than or equal to the second one"]
@@ -6198,10 +6139,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a temporal integer is always less than or equal to an integer"]
-    pub fn always_le_tint_int(
-        temp: *const Temporal,
-        i: ::std::os::raw::c_int,
-    ) -> ::std::os::raw::c_int;
+    pub fn always_le_tint_int(temp: *const Temporal, i: int32) -> ::std::os::raw::c_int;
 }
 unsafe extern "C" {
     #[doc = " Return true if a big integer is always less than or equal to a temporal integer"]
@@ -6221,10 +6159,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if an integer is always less than a temporal integer"]
-    pub fn always_lt_int_tint(
-        i: ::std::os::raw::c_int,
-        temp: *const Temporal,
-    ) -> ::std::os::raw::c_int;
+    pub fn always_lt_int_tint(i: int32, temp: *const Temporal) -> ::std::os::raw::c_int;
 }
 unsafe extern "C" {
     #[doc = " Return true if the first temporal value is always less than the second one"]
@@ -6243,10 +6178,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a temporal integer is always less than an integer"]
-    pub fn always_lt_tint_int(
-        temp: *const Temporal,
-        i: ::std::os::raw::c_int,
-    ) -> ::std::os::raw::c_int;
+    pub fn always_lt_tint_int(temp: *const Temporal, i: int32) -> ::std::os::raw::c_int;
 }
 unsafe extern "C" {
     #[doc = " Return true if a big integer is always less than a temporal big integer"]
@@ -6270,10 +6202,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if an integer is always different from a temporal integer"]
-    pub fn always_ne_int_tint(
-        i: ::std::os::raw::c_int,
-        temp: *const Temporal,
-    ) -> ::std::os::raw::c_int;
+    pub fn always_ne_int_tint(i: int32, temp: *const Temporal) -> ::std::os::raw::c_int;
 }
 unsafe extern "C" {
     #[doc = " Return true if a temporal boolean is always different from a boolean"]
@@ -6296,10 +6225,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a temporal integer is always different from an integer"]
-    pub fn always_ne_tint_int(
-        temp: *const Temporal,
-        i: ::std::os::raw::c_int,
-    ) -> ::std::os::raw::c_int;
+    pub fn always_ne_tint_int(temp: *const Temporal, i: int32) -> ::std::os::raw::c_int;
 }
 unsafe extern "C" {
     #[doc = " Return true if a big integer is always different from a temporal big integer"]
@@ -6372,10 +6298,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if an integer is ever equal to a temporal integer"]
-    pub fn ever_eq_int_tint(
-        i: ::std::os::raw::c_int,
-        temp: *const Temporal,
-    ) -> ::std::os::raw::c_int;
+    pub fn ever_eq_int_tint(i: int32, temp: *const Temporal) -> ::std::os::raw::c_int;
 }
 unsafe extern "C" {
     #[doc = " Return true if a temporal boolean is ever equal to a boolean"]
@@ -6398,10 +6321,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a temporal integer is ever equal to an integer"]
-    pub fn ever_eq_tint_int(
-        temp: *const Temporal,
-        i: ::std::os::raw::c_int,
-    ) -> ::std::os::raw::c_int;
+    pub fn ever_eq_tint_int(temp: *const Temporal, i: int32) -> ::std::os::raw::c_int;
 }
 unsafe extern "C" {
     #[doc = " Return true if a big integer is ever equal to a temporal big integer"]
@@ -6421,10 +6341,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if an integer is ever less than or equal to an integer"]
-    pub fn ever_ge_int_tint(
-        i: ::std::os::raw::c_int,
-        temp: *const Temporal,
-    ) -> ::std::os::raw::c_int;
+    pub fn ever_ge_int_tint(i: int32, temp: *const Temporal) -> ::std::os::raw::c_int;
 }
 unsafe extern "C" {
     #[doc = " Return true if the first temporal value is ever greater than or equal to the second one"]
@@ -6443,10 +6360,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a temporal integer is ever less than or equal to an integer"]
-    pub fn ever_ge_tint_int(
-        temp: *const Temporal,
-        i: ::std::os::raw::c_int,
-    ) -> ::std::os::raw::c_int;
+    pub fn ever_ge_tint_int(temp: *const Temporal, i: int32) -> ::std::os::raw::c_int;
 }
 unsafe extern "C" {
     #[doc = " Return true if a big integer is ever less than or equal to a big integer"]
@@ -6466,10 +6380,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if an integer is ever less than a temporal integer"]
-    pub fn ever_gt_int_tint(
-        i: ::std::os::raw::c_int,
-        temp: *const Temporal,
-    ) -> ::std::os::raw::c_int;
+    pub fn ever_gt_int_tint(i: int32, temp: *const Temporal) -> ::std::os::raw::c_int;
 }
 unsafe extern "C" {
     #[doc = " Return true if the first temporal boolean is ever greater than the second one"]
@@ -6488,10 +6399,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a temporal integer is ever less than an integer"]
-    pub fn ever_gt_tint_int(
-        temp: *const Temporal,
-        i: ::std::os::raw::c_int,
-    ) -> ::std::os::raw::c_int;
+    pub fn ever_gt_tint_int(temp: *const Temporal, i: int32) -> ::std::os::raw::c_int;
 }
 unsafe extern "C" {
     #[doc = " Return true if a big integer is ever less than a temporal big integer"]
@@ -6511,10 +6419,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if an integer is ever less than or equal to an integer"]
-    pub fn ever_le_int_tint(
-        i: ::std::os::raw::c_int,
-        temp: *const Temporal,
-    ) -> ::std::os::raw::c_int;
+    pub fn ever_le_int_tint(i: int32, temp: *const Temporal) -> ::std::os::raw::c_int;
 }
 unsafe extern "C" {
     #[doc = " Return true if the first temporal boolean is ever less than or equal to the second one"]
@@ -6533,10 +6438,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a temporal integer is ever less than or equal to an integer"]
-    pub fn ever_le_tint_int(
-        temp: *const Temporal,
-        i: ::std::os::raw::c_int,
-    ) -> ::std::os::raw::c_int;
+    pub fn ever_le_tint_int(temp: *const Temporal, i: int32) -> ::std::os::raw::c_int;
 }
 unsafe extern "C" {
     #[doc = " Return true if a big integer is ever less than or equal to a big integer"]
@@ -6556,10 +6458,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if an integer is ever less than a temporal integer"]
-    pub fn ever_lt_int_tint(
-        i: ::std::os::raw::c_int,
-        temp: *const Temporal,
-    ) -> ::std::os::raw::c_int;
+    pub fn ever_lt_int_tint(i: int32, temp: *const Temporal) -> ::std::os::raw::c_int;
 }
 unsafe extern "C" {
     #[doc = " Return true if the first temporal boolean is ever less than the second one"]
@@ -6578,10 +6477,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a temporal integer is ever less than an integer"]
-    pub fn ever_lt_tint_int(
-        temp: *const Temporal,
-        i: ::std::os::raw::c_int,
-    ) -> ::std::os::raw::c_int;
+    pub fn ever_lt_tint_int(temp: *const Temporal, i: int32) -> ::std::os::raw::c_int;
 }
 unsafe extern "C" {
     #[doc = " Return true if an integer is ever less than a temporal integer"]
@@ -6605,10 +6501,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if an integer is ever different from a temporal integer"]
-    pub fn ever_ne_int_tint(
-        i: ::std::os::raw::c_int,
-        temp: *const Temporal,
-    ) -> ::std::os::raw::c_int;
+    pub fn ever_ne_int_tint(i: int32, temp: *const Temporal) -> ::std::os::raw::c_int;
 }
 unsafe extern "C" {
     #[doc = " Return true if a temporal boolean is ever different from a boolean"]
@@ -6631,10 +6524,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return true if a temporal integer is ever different from an integer"]
-    pub fn ever_ne_tint_int(
-        temp: *const Temporal,
-        i: ::std::os::raw::c_int,
-    ) -> ::std::os::raw::c_int;
+    pub fn ever_ne_tint_int(temp: *const Temporal, i: int32) -> ::std::os::raw::c_int;
 }
 unsafe extern "C" {
     #[doc = " Return true if a big integer is ever different from a temporal big integer"]
@@ -6711,7 +6601,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the temporal equality of an integer and a temporal integer"]
-    pub fn teq_int_tint(i: ::std::os::raw::c_int, temp: *const Temporal) -> *mut Temporal;
+    pub fn teq_int_tint(i: int32, temp: *const Temporal) -> *mut Temporal;
 }
 unsafe extern "C" {
     #[doc = " Return the temporal equality of a temporal big integer and a big integer"]
@@ -6735,7 +6625,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the temporal equality of a temporal integer and an integer"]
-    pub fn teq_tint_int(temp: *const Temporal, i: ::std::os::raw::c_int) -> *mut Temporal;
+    pub fn teq_tint_int(temp: *const Temporal, i: int32) -> *mut Temporal;
 }
 unsafe extern "C" {
     #[doc = " Return the temporal equality of a temporal text and a text"]
@@ -6751,7 +6641,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the temporal greater than or equal to of an integer and a temporal integer"]
-    pub fn tge_int_tint(i: ::std::os::raw::c_int, temp: *const Temporal) -> *mut Temporal;
+    pub fn tge_int_tint(i: int32, temp: *const Temporal) -> *mut Temporal;
 }
 unsafe extern "C" {
     #[doc = " Return the temporal greater than or equal to of two temporal values"]
@@ -6771,7 +6661,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the temporal greater than or equal to of a temporal integer and an integer"]
-    pub fn tge_tint_int(temp: *const Temporal, i: ::std::os::raw::c_int) -> *mut Temporal;
+    pub fn tge_tint_int(temp: *const Temporal, i: int32) -> *mut Temporal;
 }
 unsafe extern "C" {
     #[doc = " Return the temporal greater than or equal to of a temporal text and a text"]
@@ -6787,7 +6677,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the temporal greater than of an integer and a temporal integer"]
-    pub fn tgt_int_tint(i: ::std::os::raw::c_int, temp: *const Temporal) -> *mut Temporal;
+    pub fn tgt_int_tint(i: int32, temp: *const Temporal) -> *mut Temporal;
 }
 unsafe extern "C" {
     #[doc = " Return the temporal greater than of two temporal values"]
@@ -6807,7 +6697,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the temporal greater than of a temporal integer and an integer"]
-    pub fn tgt_tint_int(temp: *const Temporal, i: ::std::os::raw::c_int) -> *mut Temporal;
+    pub fn tgt_tint_int(temp: *const Temporal, i: int32) -> *mut Temporal;
 }
 unsafe extern "C" {
     #[doc = " Return the temporal greater than of a temporal text and a text"]
@@ -6823,7 +6713,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the temporal less than or equal to of an integer and a temporal integer"]
-    pub fn tle_int_tint(i: ::std::os::raw::c_int, temp: *const Temporal) -> *mut Temporal;
+    pub fn tle_int_tint(i: int32, temp: *const Temporal) -> *mut Temporal;
 }
 unsafe extern "C" {
     #[doc = " Return the temporal less than or equal to of two temporal values"]
@@ -6843,7 +6733,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the temporal less than or equal to of a temporal integer and an integer"]
-    pub fn tle_tint_int(temp: *const Temporal, i: ::std::os::raw::c_int) -> *mut Temporal;
+    pub fn tle_tint_int(temp: *const Temporal, i: int32) -> *mut Temporal;
 }
 unsafe extern "C" {
     #[doc = " Return the temporal less than or equal to of a temporal text and a text"]
@@ -6859,7 +6749,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the temporal less than of an integer and a temporal integer"]
-    pub fn tlt_int_tint(i: ::std::os::raw::c_int, temp: *const Temporal) -> *mut Temporal;
+    pub fn tlt_int_tint(i: int32, temp: *const Temporal) -> *mut Temporal;
 }
 unsafe extern "C" {
     #[doc = " Return the temporal less than of two temporal values"]
@@ -6879,7 +6769,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the temporal less than of a temporal integer and an integer"]
-    pub fn tlt_tint_int(temp: *const Temporal, i: ::std::os::raw::c_int) -> *mut Temporal;
+    pub fn tlt_tint_int(temp: *const Temporal, i: int32) -> *mut Temporal;
 }
 unsafe extern "C" {
     #[doc = " Return the temporal less than of a temporal text and a text"]
@@ -6899,7 +6789,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the temporal inequality of an integer and a temporal integer"]
-    pub fn tne_int_tint(i: ::std::os::raw::c_int, temp: *const Temporal) -> *mut Temporal;
+    pub fn tne_int_tint(i: int32, temp: *const Temporal) -> *mut Temporal;
 }
 unsafe extern "C" {
     #[doc = " Return the temporal difference of a temporal big integer and a big integer"]
@@ -6923,7 +6813,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the temporal inequality of a temporal integer and an integer"]
-    pub fn tne_tint_int(temp: *const Temporal, i: ::std::os::raw::c_int) -> *mut Temporal;
+    pub fn tne_tint_int(temp: *const Temporal, i: int32) -> *mut Temporal;
 }
 unsafe extern "C" {
     #[doc = " Return the temporal inequality of a temporal text and a text"]
@@ -7467,7 +7357,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the temporal addition of an integer and a temporal integer"]
-    pub fn add_int_tint(i: ::std::os::raw::c_int, tnumber: *const Temporal) -> *mut Temporal;
+    pub fn add_int_tint(i: int32, tnumber: *const Temporal) -> *mut Temporal;
 }
 unsafe extern "C" {
     #[doc = " Return the temporal addition of a temporal float and a float"]
@@ -7475,7 +7365,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the temporal addition of a temporal integer and an integer"]
-    pub fn add_tint_int(tnumber: *const Temporal, i: ::std::os::raw::c_int) -> *mut Temporal;
+    pub fn add_tint_int(tnumber: *const Temporal, i: int32) -> *mut Temporal;
 }
 unsafe extern "C" {
     #[doc = " Return the addition of a big integer and a temporal big integer"]
@@ -7498,7 +7388,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the temporal division of an integer and a temporal integer"]
-    pub fn div_int_tint(i: ::std::os::raw::c_int, tnumber: *const Temporal) -> *mut Temporal;
+    pub fn div_int_tint(i: int32, tnumber: *const Temporal) -> *mut Temporal;
 }
 unsafe extern "C" {
     #[doc = " Return the temporal division of a temporal float and a float"]
@@ -7506,7 +7396,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the temporal division of a temporal integer and an integer"]
-    pub fn div_tint_int(tnumber: *const Temporal, i: ::std::os::raw::c_int) -> *mut Temporal;
+    pub fn div_tint_int(tnumber: *const Temporal, i: int32) -> *mut Temporal;
 }
 unsafe extern "C" {
     #[doc = " Return the division of a big integer and a temporal big integer"]
@@ -7529,7 +7419,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the temporal multiplication of an integer and a temporal integer"]
-    pub fn mul_int_tint(i: ::std::os::raw::c_int, tnumber: *const Temporal) -> *mut Temporal;
+    pub fn mul_int_tint(i: int32, tnumber: *const Temporal) -> *mut Temporal;
 }
 unsafe extern "C" {
     #[doc = " Return the temporal multiplication of a temporal float and a float"]
@@ -7537,7 +7427,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the temporal multiplication of a temporal integer and an integer"]
-    pub fn mul_tint_int(tnumber: *const Temporal, i: ::std::os::raw::c_int) -> *mut Temporal;
+    pub fn mul_tint_int(tnumber: *const Temporal, i: int32) -> *mut Temporal;
 }
 unsafe extern "C" {
     #[doc = " Return the multiplication of a big integer and a temporal big integer"]
@@ -7560,7 +7450,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the temporal subtraction of an integer and a temporal integer"]
-    pub fn sub_int_tint(i: ::std::os::raw::c_int, tnumber: *const Temporal) -> *mut Temporal;
+    pub fn sub_int_tint(i: int32, tnumber: *const Temporal) -> *mut Temporal;
 }
 unsafe extern "C" {
     #[doc = " Return the temporal subtraction of a temporal float and a float"]
@@ -7568,7 +7458,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the temporal subtraction of a temporal integer and an integer"]
-    pub fn sub_tint_int(tnumber: *const Temporal, i: ::std::os::raw::c_int) -> *mut Temporal;
+    pub fn sub_tint_int(tnumber: *const Temporal, i: int32) -> *mut Temporal;
 }
 unsafe extern "C" {
     #[doc = " Return the subtraction of a big integer and a temporal big integer"]
@@ -7705,7 +7595,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the nearest approach distance between an integer span and a temporal box, the distance of the box of the span to the box"]
-    pub fn nad_intspan_tbox(s: *const Span, bbox: *const TBox) -> ::std::os::raw::c_int;
+    pub fn nad_intspan_tbox(s: *const Span, bbox: *const TBox) -> int32;
 }
 unsafe extern "C" {
     #[doc = " Return the nearest approach distance between a temporal number and a number"]
@@ -7741,19 +7631,19 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the nearest approach distance between a temporal number and a number"]
-    pub fn nad_tint_int(temp: *const Temporal, i: ::std::os::raw::c_int) -> ::std::os::raw::c_int;
+    pub fn nad_tint_int(temp: *const Temporal, i: int32) -> int32;
 }
 unsafe extern "C" {
     #[doc = " Return the nearest approach distance between a temporal integer and an integer span, the distance of the temporal integer to the box of the span, as #nad_tint_tbox answers for a temporal box"]
-    pub fn nad_tint_intspan(temp: *const Temporal, s: *const Span) -> ::std::os::raw::c_int;
+    pub fn nad_tint_intspan(temp: *const Temporal, s: *const Span) -> int32;
 }
 unsafe extern "C" {
     #[doc = " Return the nearest approach distance between a temporal integer and a temporal box"]
-    pub fn nad_tint_tbox(temp: *const Temporal, bbox: *const TBox) -> ::std::os::raw::c_int;
+    pub fn nad_tint_tbox(temp: *const Temporal, bbox: *const TBox) -> int32;
 }
 unsafe extern "C" {
     #[doc = " Return the nearest approach distance between two temporal integers"]
-    pub fn nad_tint_tint(temp1: *const Temporal, temp2: *const Temporal) -> ::std::os::raw::c_int;
+    pub fn nad_tint_tint(temp1: *const Temporal, temp2: *const Temporal) -> int32;
 }
 unsafe extern "C" {
     #[doc = " Delete the skiplist and free its allocated memory"]
@@ -7761,11 +7651,11 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the aggregate state written by #taggstate_serialize"]
-    pub fn taggstate_deserialize(bytes: *const u8, size: usize) -> *mut SkipList;
+    pub fn taggstate_deserialize(bytes: *const uint8, size: usize) -> *mut SkipList;
 }
 unsafe extern "C" {
     #[doc = " Return the bytes of an aggregate state, read back by #taggstate_deserialize"]
-    pub fn taggstate_serialize(state: *mut SkipList, size_out: *mut usize) -> *mut u8;
+    pub fn taggstate_serialize(state: *mut SkipList, size_out: *mut usize) -> *mut uint8;
 }
 unsafe extern "C" {
     #[doc = " Transition function for temporal maximum of temporal values"]
@@ -8171,14 +8061,17 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return a reachability state from its bytes, written by #reachabilitystate_serialize"]
-    pub fn reachabilitystate_deserialize(bytes: *const u8, size: usize) -> *mut ReachabilityState;
+    pub fn reachabilitystate_deserialize(
+        bytes: *const uint8,
+        size: usize,
+    ) -> *mut ReachabilityState;
 }
 unsafe extern "C" {
     #[doc = " Return the bytes of a reachability state, read back by #reachabilitystate_deserialize"]
     pub fn reachabilitystate_serialize(
         state: *const ReachabilityState,
         size_out: *mut usize,
-    ) -> *mut u8;
+    ) -> *mut uint8;
 }
 unsafe extern "C" {
     #[doc = " Return the time bins of a temporal value"]
@@ -8446,8 +8339,8 @@ unsafe extern "C" {
     #[doc = " Return the bins of an integer span"]
     pub fn tint_value_bins(
         temp: *const Temporal,
-        vsize: ::std::os::raw::c_int,
-        vorigin: ::std::os::raw::c_int,
+        vsize: int32,
+        vorigin: int32,
         border_inc: bool,
         count: *mut ::std::os::raw::c_int,
     ) -> *mut Span;
@@ -8456,8 +8349,8 @@ unsafe extern "C" {
     #[doc = " Return the temporal boxes of a temporal number split with respect to a value grid"]
     pub fn tint_value_boxes(
         temp: *const Temporal,
-        vsize: ::std::os::raw::c_int,
-        vorigin: ::std::os::raw::c_int,
+        vsize: int32,
+        vorigin: int32,
         border_inc: bool,
         count: *mut ::std::os::raw::c_int,
     ) -> *mut TBox;
@@ -8466,10 +8359,10 @@ unsafe extern "C" {
     #[doc = " Return the fragments of a temporal integer split according to value bins"]
     pub fn tint_value_split(
         temp: *const Temporal,
-        vsize: ::std::os::raw::c_int,
-        vorigin: ::std::os::raw::c_int,
+        vsize: int32,
+        vorigin: int32,
         border_inc: bool,
-        bins: *mut *mut ::std::os::raw::c_int,
+        bins: *mut *mut int32,
         count: *mut ::std::os::raw::c_int,
     ) -> *mut *mut Temporal;
 }
@@ -8477,9 +8370,9 @@ unsafe extern "C" {
     #[doc = " Return the temporal boxes of a temporal number split with respect to a value and a time grid"]
     pub fn tint_value_time_boxes(
         temp: *const Temporal,
-        vsize: ::std::os::raw::c_int,
+        vsize: int32,
         duration: *const Interval,
-        vorigin: ::std::os::raw::c_int,
+        vorigin: int32,
         torigin: TimestampTz,
         border_inc: bool,
         count: *mut ::std::os::raw::c_int,
@@ -8489,12 +8382,12 @@ unsafe extern "C" {
     #[doc = " Return the fragments of a temporal integer split according to value and time bins"]
     pub fn tint_value_time_split(
         temp: *const Temporal,
-        vsize: ::std::os::raw::c_int,
+        vsize: int32,
         duration: *const Interval,
-        vorigin: ::std::os::raw::c_int,
+        vorigin: int32,
         torigin: TimestampTz,
         border_inc: bool,
-        value_bins: *mut *mut ::std::os::raw::c_int,
+        value_bins: *mut *mut int32,
         time_bins: *mut *mut TimestampTz,
         count: *mut ::std::os::raw::c_int,
     ) -> *mut *mut Temporal;
@@ -9180,7 +9073,7 @@ unsafe extern "C" {
         ymax: f64,
         zmin: f64,
         zmax: f64,
-        srid: i32,
+        srid: int32,
     ) -> *mut BOX3D;
 }
 unsafe extern "C" {
@@ -9225,7 +9118,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the Extended Well-Known Binary (EWKB) representation of a geometry/geography"]
-    pub fn geo_as_ewkb(gs: *const GSERIALIZED, variant: u8, size: *mut usize) -> *mut u8;
+    pub fn geo_as_ewkb(gs: *const GSERIALIZED, variant: uint8, size: *mut usize) -> *mut uint8;
 }
 unsafe extern "C" {
     #[doc = " Return the Extended Well-Known Text (EWKT) representation of an array of geometries/geographies"]
@@ -9265,7 +9158,7 @@ unsafe extern "C" {
     #[doc = " Return the ASCII hex-encoded Extended Well-Known Binary (HexEWKB) representation of a geometry/geography"]
     pub fn geo_as_hexewkb(
         gs: *const GSERIALIZED,
-        variant: u8,
+        variant: uint8,
         size_out: *mut usize,
     ) -> *mut ::std::os::raw::c_char;
 }
@@ -9273,7 +9166,7 @@ unsafe extern "C" {
     #[doc = " Return the ASCII hex-encoded Well-Known Binary (HexWKB) representation of a geometry/geography"]
     pub fn geo_as_hexwkb(
         gs: *const GSERIALIZED,
-        variant: u8,
+        variant: uint8,
         size_out: *mut usize,
     ) -> *mut ::std::os::raw::c_char;
 }
@@ -9287,11 +9180,11 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the Well-Known Binary (WKB) representation of a geometry/geography"]
-    pub fn geo_as_wkb(gs: *const GSERIALIZED, variant: u8, size: *mut usize) -> *mut u8;
+    pub fn geo_as_wkb(gs: *const GSERIALIZED, variant: uint8, size: *mut usize) -> *mut uint8;
 }
 unsafe extern "C" {
     #[doc = " Return a geometry/geography from its EWKB representation"]
-    pub fn geo_from_ewkb(wkb: *const u8, wkb_size: usize, srid: i32) -> *mut GSERIALIZED;
+    pub fn geo_from_ewkb(wkb: *const uint8, wkb_size: usize, srid: int32) -> *mut GSERIALIZED;
 }
 unsafe extern "C" {
     #[doc = " Return a geometry from its GeoJSON representation"]
@@ -9299,7 +9192,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return a geometry/geography from its WKT representation (and optionally a SRID)"]
-    pub fn geo_from_text(wkt: *const ::std::os::raw::c_char, srid: i32) -> *mut GSERIALIZED;
+    pub fn geo_from_text(wkt: *const ::std::os::raw::c_char, srid: int32) -> *mut GSERIALIZED;
 }
 unsafe extern "C" {
     #[doc = " Return the ASCII hex-encoded Well-Known Binary (HexWKB) representation of a geometry/geography"]
@@ -9307,7 +9200,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return a geography from its Well-Known Binary (WKB) or Extended Well-Known Binary (EWKB) representation"]
-    pub fn geog_from_ewkb(wkb: *const u8, wkb_size: usize) -> *mut GSERIALIZED;
+    pub fn geog_from_ewkb(wkb: *const uint8, wkb_size: usize) -> *mut GSERIALIZED;
 }
 unsafe extern "C" {
     #[doc = " Return a geography from its Well-Known Text (WKT) or Extended Well-Known Text (EWKT) representation"]
@@ -9343,19 +9236,19 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return a 2D geography point constructed from the arguments"]
-    pub fn geogpoint_make2d(srid: i32, x: f64, y: f64) -> *mut GSERIALIZED;
+    pub fn geogpoint_make2d(srid: int32, x: f64, y: f64) -> *mut GSERIALIZED;
 }
 unsafe extern "C" {
     #[doc = " Return a 3DZ geography point constructed from the arguments"]
-    pub fn geogpoint_make3dz(srid: i32, x: f64, y: f64, z: f64) -> *mut GSERIALIZED;
+    pub fn geogpoint_make3dz(srid: int32, x: f64, y: f64, z: f64) -> *mut GSERIALIZED;
 }
 unsafe extern "C" {
     #[doc = " Return a 2D geometry point constructed from the arguments"]
-    pub fn geompoint_make2d(srid: i32, x: f64, y: f64) -> *mut GSERIALIZED;
+    pub fn geompoint_make2d(srid: int32, x: f64, y: f64) -> *mut GSERIALIZED;
 }
 unsafe extern "C" {
     #[doc = " Return a 3DZ geometry point constructed from the arguments"]
-    pub fn geompoint_make3dz(srid: i32, x: f64, y: f64, z: f64) -> *mut GSERIALIZED;
+    pub fn geompoint_make3dz(srid: int32, x: f64, y: f64, z: f64) -> *mut GSERIALIZED;
 }
 unsafe extern "C" {
     #[doc = " Return a geography from a geometry"]
@@ -9506,22 +9399,30 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Set the SRID of a geometry/geography"]
-    pub fn geo_set_srid(gs: *const GSERIALIZED, srid: i32) -> *mut GSERIALIZED;
+    pub fn geo_set_srid(gs: *const GSERIALIZED, srid: int32) -> *mut GSERIALIZED;
 }
 unsafe extern "C" {
     #[doc = " Get the SRID of a geometry/geography"]
-    pub fn geo_srid(gs: *const GSERIALIZED) -> i32;
+    pub fn geo_srid(gs: *const GSERIALIZED) -> int32;
+}
+unsafe extern "C" {
+    #[doc = " Return the name of the coordinate reference system of an SRID, as the GeoJSON and MF-JSON representations state it"]
+    pub fn srid_srs(srid: int32, short_crs: bool) -> *const ::std::os::raw::c_char;
+}
+unsafe extern "C" {
+    #[doc = " Return the SRID of a coordinate reference system from its name"]
+    pub fn srs_srid(srs: *const ::std::os::raw::c_char) -> int32;
 }
 unsafe extern "C" {
     #[doc = " Return the geometry/geography transformed to an SRID"]
-    pub fn geo_transform(geom: *const GSERIALIZED, srid_to: i32) -> *mut GSERIALIZED;
+    pub fn geo_transform(geom: *const GSERIALIZED, srid_to: int32) -> *mut GSERIALIZED;
 }
 unsafe extern "C" {
     #[doc = " Return a geometry/geography transformed to another SRID using a pipeline"]
     pub fn geo_transform_pipeline(
         gs: *const GSERIALIZED,
         pipelinestr: *const ::std::os::raw::c_char,
-        srid: i32,
+        srid: int32,
         is_forward: bool,
     ) -> *mut GSERIALIZED;
 }
@@ -9788,7 +9689,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the Extended Well-Known Binary (EWKB) representation of a spatial set"]
-    pub fn spatialset_as_ewkb(s: *const Set, variant: u8, size_out: *mut usize) -> *mut u8;
+    pub fn spatialset_as_ewkb(s: *const Set, variant: uint8, size_out: *mut usize) -> *mut uint8;
 }
 unsafe extern "C" {
     #[doc = " Return the Extended Well-Known Text (EWKT) representation of a geo set"]
@@ -9802,7 +9703,7 @@ unsafe extern "C" {
     #[doc = " Return the ASCII hex-encoded Extended Well-Known Binary (HexEWKB) representation of a spatial set"]
     pub fn spatialset_as_hexewkb(
         s: *const Set,
-        variant: u8,
+        variant: uint8,
         size_out: *mut usize,
     ) -> *mut ::std::os::raw::c_char;
 }
@@ -9893,34 +9794,34 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return a spatial set with the coordinates set to an SRID"]
-    pub fn spatialset_set_srid(s: *const Set, srid: i32) -> *mut Set;
+    pub fn spatialset_set_srid(s: *const Set, srid: int32) -> *mut Set;
 }
 unsafe extern "C" {
     #[doc = " Return the SRID of a spatial set"]
-    pub fn spatialset_srid(s: *const Set) -> i32;
+    pub fn spatialset_srid(s: *const Set) -> int32;
 }
 unsafe extern "C" {
     #[doc = " Return a spatial set transformed to another SRID"]
-    pub fn spatialset_transform(s: *const Set, srid: i32) -> *mut Set;
+    pub fn spatialset_transform(s: *const Set, srid: int32) -> *mut Set;
 }
 unsafe extern "C" {
     #[doc = " Return a spatial set transformed to another SRID using a pipeline"]
     pub fn spatialset_transform_pipeline(
         s: *const Set,
         pipelinestr: *const ::std::os::raw::c_char,
-        srid: i32,
+        srid: int32,
         is_forward: bool,
     ) -> *mut Set;
 }
 unsafe extern "C" {
     #[doc = " Return the Extended Well-Known Binary (EWKB) representation of a spatiotemporal box"]
-    pub fn stbox_as_ewkb(bbox: *const STBox, variant: u8, size_out: *mut usize) -> *mut u8;
+    pub fn stbox_as_ewkb(bbox: *const STBox, variant: uint8, size_out: *mut usize) -> *mut uint8;
 }
 unsafe extern "C" {
     #[doc = " Return the ASCII hex-encoded Extended Well-Known Binary (HexEWKB) representation of a spatiotemporal box"]
     pub fn stbox_as_hexewkb(
         bbox: *const STBox,
-        variant: u8,
+        variant: uint8,
         size_out: *mut usize,
     ) -> *mut ::std::os::raw::c_char;
 }
@@ -9928,7 +9829,7 @@ unsafe extern "C" {
     #[doc = " Return the ASCII hex-encoded Well-Known Binary (HexWKB) representation of a spatiotemporal box"]
     pub fn stbox_as_hexwkb(
         bbox: *const STBox,
-        variant: u8,
+        variant: uint8,
         size_out: *mut usize,
     ) -> *mut ::std::os::raw::c_char;
 }
@@ -9942,7 +9843,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the Well-Known Binary (WKB) representation of a spatiotemporal box"]
-    pub fn stbox_as_wkb(bbox: *const STBox, variant: u8, size_out: *mut usize) -> *mut u8;
+    pub fn stbox_as_wkb(bbox: *const STBox, variant: uint8, size_out: *mut usize) -> *mut uint8;
 }
 unsafe extern "C" {
     #[doc = " Return a spatiotemporal box from its ASCII hex-encoded Well-Known Binary (WKB) representation"]
@@ -9950,7 +9851,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return a spatiotemporal box from its Well-Known Binary (WKB) representation"]
-    pub fn stbox_from_wkb(wkb: *const u8, size: usize) -> *mut STBox;
+    pub fn stbox_from_wkb(wkb: *const uint8, size: usize) -> *mut STBox;
 }
 unsafe extern "C" {
     #[doc = " Return a spatiotemporal box from its Well-Known Text (WKT) representation"]
@@ -9982,7 +9883,7 @@ unsafe extern "C" {
         hasx: bool,
         hasz: bool,
         geodetic: bool,
-        srid: i32,
+        srid: int32,
         xmin: f64,
         xmax: f64,
         ymin: f64,
@@ -10162,22 +10063,22 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return a spatiotemporal box with the coordinates set to an SRID"]
-    pub fn stbox_set_srid(bbox: *const STBox, srid: i32) -> *mut STBox;
+    pub fn stbox_set_srid(bbox: *const STBox, srid: int32) -> *mut STBox;
 }
 unsafe extern "C" {
     #[doc = " Return the SRID of a spatiotemporal box"]
-    pub fn stbox_srid(bbox: *const STBox) -> i32;
+    pub fn stbox_srid(bbox: *const STBox) -> int32;
 }
 unsafe extern "C" {
     #[doc = " Return a spatiotemporal box transformed to another SRID"]
-    pub fn stbox_transform(bbox: *const STBox, srid: i32) -> *mut STBox;
+    pub fn stbox_transform(bbox: *const STBox, srid: int32) -> *mut STBox;
 }
 unsafe extern "C" {
     #[doc = " Return a spatiotemporal box transformed to another SRID using a pipeline"]
     pub fn stbox_transform_pipeline(
         bbox: *const STBox,
         pipelinestr: *const ::std::os::raw::c_char,
-        srid: i32,
+        srid: int32,
         is_forward: bool,
     ) -> *mut STBox;
 }
@@ -10447,7 +10348,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the sort key of a spatiotemporal box, the bytes whose unsigned byte order is the order of #stbox_cmp and whose byte equality is #stbox_eq"]
-    pub fn stbox_sortkey(bbox: *const STBox, size: *mut usize) -> *mut u8;
+    pub fn stbox_sortkey(bbox: *const STBox, size: *mut usize) -> *mut uint8;
 }
 unsafe extern "C" {
     #[doc = " Return a temporal geography point from its MF-JSON representation"]
@@ -10483,7 +10384,11 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the Extended Well-Known Binary (EWKB) representation of a spatiotemporal value"]
-    pub fn tspatial_as_ewkb(temp: *const Temporal, variant: u8, size_out: *mut usize) -> *mut u8;
+    pub fn tspatial_as_ewkb(
+        temp: *const Temporal,
+        variant: uint8,
+        size_out: *mut usize,
+    ) -> *mut uint8;
 }
 unsafe extern "C" {
     #[doc = " Return the Extended Well-Known Text (EWKT) representation of a spatiotemporal value"]
@@ -10497,7 +10402,7 @@ unsafe extern "C" {
     #[doc = " Return the ASCII hex-encoded Extended Well-Known Binary (HexEWKB) representation of a spatiotemporal value"]
     pub fn tspatial_as_hexewkb(
         temp: *const Temporal,
-        variant: u8,
+        variant: uint8,
         size_out: *mut usize,
     ) -> *mut ::std::os::raw::c_char;
 }
@@ -10581,7 +10486,7 @@ unsafe extern "C" {
         zcoords: *const f64,
         times: *const TimestampTz,
         count: ::std::os::raw::c_int,
-        srid: i32,
+        srid: int32,
         geodetic: bool,
         lower_inc: bool,
         upper_inc: bool,
@@ -10646,8 +10551,8 @@ unsafe extern "C" {
     pub fn tpoint_as_mvtgeom(
         temp: *const Temporal,
         bounds: *const STBox,
-        extent: i32,
-        buffer: i32,
+        extent: int32,
+        buffer: int32,
         clip_geom: bool,
         timesarr: *mut *mut int64,
         count: *mut ::std::os::raw::c_int,
@@ -10907,22 +10812,22 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the SRID of a spatiotemporal value"]
-    pub fn tspatial_srid(temp: *const Temporal) -> i32;
+    pub fn tspatial_srid(temp: *const Temporal) -> int32;
 }
 unsafe extern "C" {
     #[doc = " Return a spatiotemporal value with the coordinates set to an SRID"]
-    pub fn tspatial_set_srid(temp: *const Temporal, srid: i32) -> *mut Temporal;
+    pub fn tspatial_set_srid(temp: *const Temporal, srid: int32) -> *mut Temporal;
 }
 unsafe extern "C" {
     #[doc = " Return a spatiotemporal value transformed to another SRID"]
-    pub fn tspatial_transform(temp: *const Temporal, srid: i32) -> *mut Temporal;
+    pub fn tspatial_transform(temp: *const Temporal, srid: int32) -> *mut Temporal;
 }
 unsafe extern "C" {
     #[doc = " Return a spatiotemporal value transformed to another SRID using a pipeline"]
     pub fn tspatial_transform_pipeline(
         temp: *const Temporal,
         pipelinestr: *const ::std::os::raw::c_char,
-        srid: i32,
+        srid: int32,
         is_forward: bool,
     ) -> *mut Temporal;
 }
@@ -12213,8 +12118,8 @@ unsafe extern "C" {
     #[doc = " Return an array of integers specifying the cluster number assigned to the input geometries using the k-means algorithm"]
     pub fn geo_cluster_kmeans(
         geoms: *mut *const GSERIALIZED,
-        ngeoms: u32,
-        k: u32,
+        ngeoms: uint32,
+        k: uint32,
         count: *mut ::std::os::raw::c_int,
     ) -> *mut ::std::os::raw::c_int;
 }
@@ -12222,17 +12127,17 @@ unsafe extern "C" {
     #[doc = " Return an array of integers specifying the cluster number assigned to the input geometries using the DBSCAN algorithm"]
     pub fn geo_cluster_dbscan(
         geoms: *mut *const GSERIALIZED,
-        ngeoms: u32,
+        ngeoms: uint32,
         tolerance: f64,
         minpoints: ::std::os::raw::c_int,
         count: *mut ::std::os::raw::c_int,
-    ) -> *mut u32;
+    ) -> *mut uint32;
 }
 unsafe extern "C" {
     #[doc = " Return an array of GeometryCollections partitioning the input geometries into connected clusters that are disjoint"]
     pub fn geo_cluster_intersecting(
         geoms: *mut *const GSERIALIZED,
-        ngeoms: u32,
+        ngeoms: uint32,
         count: *mut ::std::os::raw::c_int,
     ) -> *mut *mut GSERIALIZED;
 }
@@ -12240,7 +12145,7 @@ unsafe extern "C" {
     #[doc = " Return an array of GeometryCollections clustering the input geometries by distance"]
     pub fn geo_cluster_within(
         geoms: *mut *const GSERIALIZED,
-        ngeoms: u32,
+        ngeoms: uint32,
         tolerance: f64,
         count: *mut ::std::os::raw::c_int,
     ) -> *mut *mut GSERIALIZED;
@@ -12935,7 +12840,7 @@ const _: () = {
 };
 unsafe extern "C" {
     #[doc = " Return the Extended Well-Known Binary (EWKB) representation of a circular buffer"]
-    pub fn cbuffer_as_ewkb(cb: *const Cbuffer, variant: u8, size_out: *mut usize) -> *mut u8;
+    pub fn cbuffer_as_ewkb(cb: *const Cbuffer, variant: uint8, size_out: *mut usize) -> *mut uint8;
 }
 unsafe extern "C" {
     #[doc = " Return the Extended Well-Known Text (EWKT) representation of a circular buffer"]
@@ -12949,7 +12854,7 @@ unsafe extern "C" {
     #[doc = " Return the ASCII hex-encoded Extended Well-Known Binary (HexEWKB) representation of a circular buffer"]
     pub fn cbuffer_as_hexewkb(
         cb: *const Cbuffer,
-        variant: u8,
+        variant: uint8,
         size_out: *mut usize,
     ) -> *mut ::std::os::raw::c_char;
 }
@@ -12957,7 +12862,7 @@ unsafe extern "C" {
     #[doc = " Return the ASCII hex-encoded Well-Known Binary (HexWKB) representation of a circular buffer"]
     pub fn cbuffer_as_hexwkb(
         cb: *const Cbuffer,
-        variant: u8,
+        variant: uint8,
         size_out: *mut usize,
     ) -> *mut ::std::os::raw::c_char;
 }
@@ -12987,7 +12892,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the Well-Known Binary (WKB) representation of a circular buffer"]
-    pub fn cbuffer_as_wkb(cb: *const Cbuffer, variant: u8, size_out: *mut usize) -> *mut u8;
+    pub fn cbuffer_as_wkb(cb: *const Cbuffer, variant: uint8, size_out: *mut usize) -> *mut uint8;
 }
 unsafe extern "C" {
     #[doc = " Return a circular buffer from its ASCII hex-encoded Well-Known Binary (WKB) representation"]
@@ -12995,7 +12900,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return a circular buffer from its Well-Known Binary (WKB) representation"]
-    pub fn cbuffer_from_wkb(wkb: *const u8, size: usize) -> *mut Cbuffer;
+    pub fn cbuffer_from_wkb(wkb: *const uint8, size: usize) -> *mut Cbuffer;
 }
 unsafe extern "C" {
     #[doc = " Return a circular buffer from its string representation"]
@@ -13074,22 +12979,22 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return a circular buffer with the coordinates set to an SRID"]
-    pub fn cbuffer_set_srid(cb: *const Cbuffer, srid: i32) -> *mut Cbuffer;
+    pub fn cbuffer_set_srid(cb: *const Cbuffer, srid: int32) -> *mut Cbuffer;
 }
 unsafe extern "C" {
     #[doc = " Return the SRID of a circular buffer"]
-    pub fn cbuffer_srid(cb: *const Cbuffer) -> i32;
+    pub fn cbuffer_srid(cb: *const Cbuffer) -> int32;
 }
 unsafe extern "C" {
     #[doc = " Return a circular buffer transformed to another SRID"]
-    pub fn cbuffer_transform(cb: *const Cbuffer, srid: i32) -> *mut Cbuffer;
+    pub fn cbuffer_transform(cb: *const Cbuffer, srid: int32) -> *mut Cbuffer;
 }
 unsafe extern "C" {
     #[doc = " Return a circular buffer transformed to another SRID using a pipeline"]
     pub fn cbuffer_transform_pipeline(
         cb: *const Cbuffer,
         pipelinestr: *const ::std::os::raw::c_char,
-        srid: i32,
+        srid: int32,
         is_forward: bool,
     ) -> *mut Cbuffer;
 }
@@ -14408,7 +14313,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return an h3index from its Well-Known Binary (WKB) representation"]
-    pub fn h3index_from_wkb(wkb: *const u8, size: usize) -> H3Index;
+    pub fn h3index_from_wkb(wkb: *const uint8, size: usize) -> H3Index;
 }
 unsafe extern "C" {
     #[doc = " Return an h3index from its ASCII hex-encoded Well-Known Binary (HexWKB) representation"]
@@ -14416,23 +14321,23 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the Well-Known Binary (WKB) representation of an h3index"]
-    pub fn h3index_as_wkb(cell: H3Index, variant: u8, size_out: *mut usize) -> *mut u8;
+    pub fn h3index_as_wkb(cell: H3Index, variant: uint8, size_out: *mut usize) -> *mut uint8;
 }
 unsafe extern "C" {
     #[doc = " Return the ASCII hex-encoded Well-Known Binary (HexWKB) representation of an h3index"]
     pub fn h3index_as_hexwkb(
         cell: H3Index,
-        variant: u8,
+        variant: uint8,
         size_out: *mut usize,
     ) -> *mut ::std::os::raw::c_char;
 }
 unsafe extern "C" {
     #[doc = " Return the resolution of an H3 cell"]
-    pub fn h3index_get_resolution(cell: H3Index) -> u32;
+    pub fn h3index_get_resolution(cell: H3Index) -> uint32;
 }
 unsafe extern "C" {
     #[doc = " Return the parent of an H3 cell at a coarser resolution"]
-    pub fn h3index_cell_to_parent(cell: H3Index, resolution: u32) -> H3Index;
+    pub fn h3index_cell_to_parent(cell: H3Index, resolution: uint32) -> H3Index;
 }
 unsafe extern "C" {
     #[doc = " Return the centroid of an H3 cell as a geometry point"]
@@ -15229,15 +15134,15 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the sort key of a set"]
-    pub fn set_sortkey_intl(s: *const Set, size: *mut usize) -> *mut u8;
+    pub fn set_sortkey_intl(s: *const Set, size: *mut usize) -> *mut uint8;
 }
 unsafe extern "C" {
     #[doc = " Return the sort key of a span"]
-    pub fn span_sortkey_intl(s: *const Span, size: *mut usize) -> *mut u8;
+    pub fn span_sortkey_intl(s: *const Span, size: *mut usize) -> *mut uint8;
 }
 unsafe extern "C" {
     #[doc = " Return the sort key of a span set"]
-    pub fn spanset_sortkey_intl(ss: *const SpanSet, size: *mut usize) -> *mut u8;
+    pub fn spanset_sortkey_intl(ss: *const SpanSet, size: *mut usize) -> *mut uint8;
 }
 unsafe extern "C" {
     #[doc = " Convert a set into a span"]
@@ -16010,7 +15915,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the sort key of a temporal box"]
-    pub fn tbox_sortkey_intl(bbox: *const TBox, size: *mut usize) -> *mut u8;
+    pub fn tbox_sortkey_intl(bbox: *const TBox, size: *mut usize) -> *mut uint8;
 }
 unsafe extern "C" {
     #[doc = " Return a temporal boolean instant from its MF-JSON representation"]
@@ -16072,7 +15977,7 @@ unsafe extern "C" {
     pub fn tinstant_from_mfjson(
         mfjson: *mut json_object,
         spatial: bool,
-        srid: i32,
+        srid: int32,
         temptype: MeosType,
     ) -> *mut TInstant;
 }
@@ -16142,7 +16047,7 @@ unsafe extern "C" {
     pub fn tsequence_from_mfjson(
         mfjson: *mut json_object,
         spatial: bool,
-        srid: i32,
+        srid: int32,
         temptype: MeosType,
         interp: interpType,
     ) -> *mut TSequence;
@@ -16168,7 +16073,7 @@ unsafe extern "C" {
     pub fn tsequenceset_from_mfjson(
         mfjson: *mut json_object,
         spatial: bool,
-        srid: i32,
+        srid: int32,
         temptype: MeosType,
         interp: interpType,
     ) -> *mut TSequenceSet;
@@ -17585,7 +17490,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the sort key of a temporal value"]
-    pub fn temporal_sortkey_intl(temp: *const Temporal, size: *mut usize) -> *mut u8;
+    pub fn temporal_sortkey_intl(temp: *const Temporal, size: *mut usize) -> *mut uint8;
 }
 unsafe extern "C" {
     #[doc = " Return true if two temporal instants are equal"]
@@ -18241,7 +18146,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Set the a spatiotemporal box in the last argument from the `GBOX` and the SRID"]
-    pub fn gbox_set_stbox(bbox: *const GBOX, srid: i32, result: *mut STBox);
+    pub fn gbox_set_stbox(bbox: *const GBOX, srid: int32, result: *mut STBox);
 }
 unsafe extern "C" {
     #[doc = " Return in the last argument the spatiotemporal box of a geometry/geography"]
@@ -18401,11 +18306,11 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the sort key of a spatiotemporal box"]
-    pub fn stbox_sortkey_intl(bbox: *const STBox, size: *mut usize) -> *mut u8;
+    pub fn stbox_sortkey_intl(bbox: *const STBox, size: *mut usize) -> *mut uint8;
 }
 unsafe extern "C" {
     #[doc = " Return a temporal geography point instant from its MF-JSON representation"]
-    pub fn tgeogpointinst_from_mfjson(mfjson: *mut json_object, srid: i32) -> *mut TInstant;
+    pub fn tgeogpointinst_from_mfjson(mfjson: *mut json_object, srid: int32) -> *mut TInstant;
 }
 unsafe extern "C" {
     #[doc = " Return a temporal instant geography point from its Well-Known Text (WKT) representation"]
@@ -18415,7 +18320,7 @@ unsafe extern "C" {
     #[doc = " Return a temporal geography point sequence from its MF-JSON representation"]
     pub fn tgeogpointseq_from_mfjson(
         mfjson: *mut json_object,
-        srid: i32,
+        srid: int32,
         interp: interpType,
     ) -> *mut TSequence;
 }
@@ -18430,7 +18335,7 @@ unsafe extern "C" {
     #[doc = " Return a temporal geography point sequence set from its MF-JSON representation"]
     pub fn tgeogpointseqset_from_mfjson(
         mfjson: *mut json_object,
-        srid: i32,
+        srid: int32,
         interp: interpType,
     ) -> *mut TSequenceSet;
 }
@@ -18440,7 +18345,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return a temporal geometry point instant from its MF-JSON representation"]
-    pub fn tgeompointinst_from_mfjson(mfjson: *mut json_object, srid: i32) -> *mut TInstant;
+    pub fn tgeompointinst_from_mfjson(mfjson: *mut json_object, srid: int32) -> *mut TInstant;
 }
 unsafe extern "C" {
     #[doc = " Functions for temporal geos"]
@@ -18450,7 +18355,7 @@ unsafe extern "C" {
     #[doc = " Return a temporal geometry point sequence from its MF-JSON representation"]
     pub fn tgeompointseq_from_mfjson(
         mfjson: *mut json_object,
-        srid: i32,
+        srid: int32,
         interp: interpType,
     ) -> *mut TSequence;
 }
@@ -18465,7 +18370,7 @@ unsafe extern "C" {
     #[doc = " Return a temporal geometry point sequence set from its MF-JSON representation"]
     pub fn tgeompointseqset_from_mfjson(
         mfjson: *mut json_object,
-        srid: i32,
+        srid: int32,
         interp: interpType,
     ) -> *mut TSequenceSet;
 }
@@ -18475,7 +18380,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return a temporal geography instant from its MF-JSON representation"]
-    pub fn tgeographyinst_from_mfjson(mfjson: *mut json_object, srid: i32) -> *mut TInstant;
+    pub fn tgeographyinst_from_mfjson(mfjson: *mut json_object, srid: int32) -> *mut TInstant;
 }
 unsafe extern "C" {
     #[doc = " Return a temporal geography instant from its Well-Known Text (WKT) representation"]
@@ -18485,7 +18390,7 @@ unsafe extern "C" {
     #[doc = " Return a temporal geography sequence from its MF-JSON representation"]
     pub fn tgeographyseq_from_mfjson(
         mfjson: *mut json_object,
-        srid: i32,
+        srid: int32,
         interp: interpType,
     ) -> *mut TSequence;
 }
@@ -18500,7 +18405,7 @@ unsafe extern "C" {
     #[doc = " Return a temporal geography sequence set from its MF-JSON representation"]
     pub fn tgeographyseqset_from_mfjson(
         mfjson: *mut json_object,
-        srid: i32,
+        srid: int32,
         interp: interpType,
     ) -> *mut TSequenceSet;
 }
@@ -18510,7 +18415,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return a temporal geometry instant from its MF-JSON representation"]
-    pub fn tgeometryinst_from_mfjson(mfjson: *mut json_object, srid: i32) -> *mut TInstant;
+    pub fn tgeometryinst_from_mfjson(mfjson: *mut json_object, srid: int32) -> *mut TInstant;
 }
 unsafe extern "C" {
     #[doc = " Return a temporal geometry instant from its Well-Known Text (WKT) representation"]
@@ -18520,7 +18425,7 @@ unsafe extern "C" {
     #[doc = " Return a temporal geometry sequence from its MF-JSON representation"]
     pub fn tgeometryseq_from_mfjson(
         mfjson: *mut json_object,
-        srid: i32,
+        srid: int32,
         interp: interpType,
     ) -> *mut TSequence;
 }
@@ -18535,7 +18440,7 @@ unsafe extern "C" {
     #[doc = " Return a temporal geometry sequence set from its MF-JSON representation"]
     pub fn tgeometryseqset_from_mfjson(
         mfjson: *mut json_object,
-        srid: i32,
+        srid: int32,
         interp: interpType,
     ) -> *mut TSequenceSet;
 }
@@ -18661,7 +18566,7 @@ unsafe extern "C" {
     ) -> *mut TSequenceSet;
 }
 unsafe extern "C" {
-    #[doc = " Structure keeping the reusable decomposition of a geometry"]
+    #[doc = " Return the edge context of a geometry, or NULL if the geometry is empty"]
     pub fn geo_edge_ctx_make(gs: *const GSERIALIZED) -> *mut ::std::os::raw::c_void;
 }
 unsafe extern "C" {
@@ -18769,11 +18674,11 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " SRID functions for spatial types"]
-    pub fn spatial_srid(d: Datum, basetype: MeosType) -> i32;
+    pub fn spatial_srid(d: Datum, basetype: MeosType) -> int32;
 }
 unsafe extern "C" {
     #[doc = " Return true if the first argument has been successfully transformed to another SRID"]
-    pub fn spatial_set_srid(d: Datum, basetype: MeosType, srid: i32) -> bool;
+    pub fn spatial_set_srid(d: Datum, basetype: MeosType, srid: int32) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return the SRID of a spatiotemporal instant"]
@@ -18945,7 +18850,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Set the coordinates of a spatiotemporal instant to an SRID"]
-    pub fn tspatialinst_set_srid(inst: *mut TInstant, srid: i32);
+    pub fn tspatialinst_set_srid(inst: *mut TInstant, srid: int32);
 }
 unsafe extern "C" {
     #[doc = " Return a temporal point sequence split into an array of non self-intersecting fragments"]
@@ -18956,7 +18861,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Set the coordinates of a spatiotemporal sequence to an SRID"]
-    pub fn tspatialseq_set_srid(seq: *mut TSequence, srid: i32);
+    pub fn tspatialseq_set_srid(seq: *mut TSequence, srid: int32);
 }
 unsafe extern "C" {
     #[doc = " Return a temporal point sequence set split into an array of non self-intersecting fragments"]
@@ -18967,7 +18872,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Set the coordinates of a spatiotemporal sequence set to an SRID"]
-    pub fn tspatialseqset_set_srid(ss: *mut TSequenceSet, srid: i32);
+    pub fn tspatialseqset_set_srid(ss: *mut TSequenceSet, srid: int32);
 }
 unsafe extern "C" {
     #[doc = " Return the time-weighed centroid of a temporal geometry point sequence"]
@@ -20618,7 +20523,7 @@ const _: () = {
 };
 unsafe extern "C" {
     #[doc = " Return the Extended Well-Known Binary (EWKB) representation of a network point"]
-    pub fn npoint_as_ewkb(np: *const Npoint, variant: u8, size_out: *mut usize) -> *mut u8;
+    pub fn npoint_as_ewkb(np: *const Npoint, variant: uint8, size_out: *mut usize) -> *mut uint8;
 }
 unsafe extern "C" {
     #[doc = " Return the Extended Well-Known Text (EWKT) representation of a network point"]
@@ -20632,7 +20537,7 @@ unsafe extern "C" {
     #[doc = " Return the ASCII hex-encoded Extended Well-Known Binary (HexEWKB) representation of a network point"]
     pub fn npoint_as_hexewkb(
         np: *const Npoint,
-        variant: u8,
+        variant: uint8,
         size_out: *mut usize,
     ) -> *mut ::std::os::raw::c_char;
 }
@@ -20640,7 +20545,7 @@ unsafe extern "C" {
     #[doc = " Return the ASCII hex-encoded Well-Known Binary (HexWKB) representation of a network point"]
     pub fn npoint_as_hexwkb(
         np: *const Npoint,
-        variant: u8,
+        variant: uint8,
         size_out: *mut usize,
     ) -> *mut ::std::os::raw::c_char;
 }
@@ -20670,7 +20575,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the Well-Known Binary (WKB) representation of a network point"]
-    pub fn npoint_as_wkb(np: *const Npoint, variant: u8, size_out: *mut usize) -> *mut u8;
+    pub fn npoint_as_wkb(np: *const Npoint, variant: uint8, size_out: *mut usize) -> *mut uint8;
 }
 unsafe extern "C" {
     #[doc = " Return a network point from its ASCII hex-encoded Well-Known Binary (WKB) representation"]
@@ -20678,7 +20583,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return a network point from its Well-Known Binary (WKB) representation"]
-    pub fn npoint_from_wkb(wkb: *const u8, size: usize) -> *mut Npoint;
+    pub fn npoint_from_wkb(wkb: *const uint8, size: usize) -> *mut Npoint;
 }
 unsafe extern "C" {
     #[doc = " Return a network point from its string representation"]
@@ -20696,7 +20601,7 @@ unsafe extern "C" {
     #[doc = " Return the ASCII hex-encoded Extended Well-Known Binary (HexEWKB) representation of a network segment"]
     pub fn nsegment_as_hexewkb(
         ns: *const Nsegment,
-        variant: u8,
+        variant: uint8,
         size_out: *mut usize,
     ) -> *mut ::std::os::raw::c_char;
 }
@@ -20704,13 +20609,14 @@ unsafe extern "C" {
     #[doc = " Return the ASCII hex-encoded Well-Known Binary (HexWKB) representation of a network segment"]
     pub fn nsegment_as_hexwkb(
         ns: *const Nsegment,
-        variant: u8,
+        variant: uint8,
         size_out: *mut usize,
     ) -> *mut ::std::os::raw::c_char;
 }
 unsafe extern "C" {
     #[doc = " Return the Well-Known Binary (WKB) representation of a network segment"]
-    pub fn nsegment_as_wkb(ns: *const Nsegment, variant: u8, size_out: *mut usize) -> *mut u8;
+    pub fn nsegment_as_wkb(ns: *const Nsegment, variant: uint8, size_out: *mut usize)
+    -> *mut uint8;
 }
 unsafe extern "C" {
     #[doc = " Return a network segment from its ASCII hex-encoded Well-Known Binary (HexWKB) representation"]
@@ -20718,7 +20624,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return a network segment from its Well-Known Binary (WKB) representation"]
-    pub fn nsegment_from_wkb(wkb: *const u8, size: usize) -> *mut Nsegment;
+    pub fn nsegment_from_wkb(wkb: *const uint8, size: usize) -> *mut Nsegment;
 }
 unsafe extern "C" {
     #[doc = " Return a network segment from its string representation"]
@@ -20734,7 +20640,11 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the Extended Well-Known Binary (EWKB) representation of a network segment"]
-    pub fn nsegment_as_ewkb(ns: *const Nsegment, variant: u8, size_out: *mut usize) -> *mut u8;
+    pub fn nsegment_as_ewkb(
+        ns: *const Nsegment,
+        variant: uint8,
+        size_out: *mut usize,
+    ) -> *mut uint8;
 }
 unsafe extern "C" {
     #[doc = " Return the Extended Well-Known Text (EWKT) representation of a network segment"]
@@ -20858,15 +20768,15 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the SRID of the routes in the ways table"]
-    pub fn get_srid_ways() -> i32;
+    pub fn get_srid_ways() -> int32;
 }
 unsafe extern "C" {
     #[doc = " Return the SRID of a network point"]
-    pub fn npoint_srid(np: *const Npoint) -> i32;
+    pub fn npoint_srid(np: *const Npoint) -> int32;
 }
 unsafe extern "C" {
     #[doc = " Return the SRID of a network segment"]
-    pub fn nsegment_srid(ns: *const Nsegment) -> i32;
+    pub fn nsegment_srid(ns: *const Nsegment) -> int32;
 }
 unsafe extern "C" {
     #[doc = " Return a spatiotemporal box constructed from a network point and a timestamptz"]
@@ -20942,7 +20852,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the sort key of a network segment, the bytes whose unsigned byte order is the order of #nsegment_cmp and whose byte equality is #nsegment_eq"]
-    pub fn nsegment_sortkey(ns: *const Nsegment, size: *mut usize) -> *mut u8;
+    pub fn nsegment_sortkey(ns: *const Nsegment, size: *mut usize) -> *mut uint8;
 }
 unsafe extern "C" {
     #[doc = " Set of network-based static point and segment types"]
@@ -21495,13 +21405,13 @@ unsafe extern "C" {
     #[doc = " Return the ASCII hex-encoded Well-Known Binary (HexWKB) representation of a pcpoint"]
     pub fn pcpoint_as_hexwkb(
         pt: *const Pcpoint,
-        variant: u8,
+        variant: uint8,
         size_out: *mut usize,
     ) -> *mut ::std::os::raw::c_char;
 }
 unsafe extern "C" {
     #[doc = " Return the Well-Known Binary (WKB) representation of a pcpoint"]
-    pub fn pcpoint_as_wkb(pt: *const Pcpoint, variant: u8, size_out: *mut usize) -> *mut u8;
+    pub fn pcpoint_as_wkb(pt: *const Pcpoint, variant: uint8, size_out: *mut usize) -> *mut uint8;
 }
 unsafe extern "C" {
     #[doc = " Return a pcpoint from its ASCII hex-encoded Well-Known Binary (HexWKB) representation"]
@@ -21509,12 +21419,12 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return a pcpoint from its Well-Known Binary (WKB) representation"]
-    pub fn pcpoint_from_wkb(wkb: *const u8, size: usize) -> *mut Pcpoint;
+    pub fn pcpoint_from_wkb(wkb: *const uint8, size: usize) -> *mut Pcpoint;
 }
 unsafe extern "C" {
     #[doc = " Return a pcpoint from the coordinates of the dimensions of the schema a point cloud identifier names"]
     pub fn pcpoint_make(
-        pcid: u32,
+        pcid: uint32,
         values: *const f64,
         count: ::std::os::raw::c_int,
     ) -> *mut Pcpoint;
@@ -21525,7 +21435,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the pcid (schema id) of a pcpoint"]
-    pub fn pcpoint_get_pcid(pt: *const Pcpoint) -> u32;
+    pub fn pcpoint_get_pcid(pt: *const Pcpoint) -> uint32;
 }
 unsafe extern "C" {
     #[doc = " Return the 32-bit hash of a pcpoint"]
@@ -21565,7 +21475,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return a pcpoint transformed into the schema of another pcid, which states the target SRID"]
-    pub fn pcpoint_transform(pt: *const Pcpoint, pcid: u32) -> *mut Pcpoint;
+    pub fn pcpoint_transform(pt: *const Pcpoint, pcid: uint32) -> *mut Pcpoint;
 }
 #[doc = " @brief One dimension of a point cloud schema, as it is stated\n\n The fields are the ones a schema states; @p size and @p byteoffset are\n absent because the engine computes them from @p interpretation and from\n the dimensions before this one."]
 #[repr(C)]
@@ -21576,7 +21486,7 @@ pub struct PCDimensionSpec {
     #[doc = "< Dimension description @nullable"]
     pub description: *const ::std::os::raw::c_char,
     #[doc = "< Position within the schema, from 1"]
-    pub position: i32,
+    pub position: int32,
     #[doc = "< Name of the numeric type stored"]
     pub interpretation: *const ::std::os::raw::c_char,
     #[doc = "< Factor a stored value is multiplied by"]
@@ -21607,17 +21517,17 @@ const _: () = {
 };
 unsafe extern "C" {
     #[doc = " Resolve a parsed PCSCHEMA by pcid, with hook fallback"]
-    pub fn meos_pc_schema(pcid: u32) -> *mut PCSCHEMA;
+    pub fn meos_pc_schema(pcid: uint32) -> *mut PCSCHEMA;
 }
 unsafe extern "C" {
     #[doc = " Register a parsed PCSCHEMA in the MEOS-owned cache"]
-    pub fn meos_pc_schema_register(pcid: u32, schema: *mut PCSCHEMA);
+    pub fn meos_pc_schema_register(pcid: uint32, schema: *mut PCSCHEMA);
 }
 unsafe extern "C" {
     #[doc = " Register the schema that a point cloud identifier names, stated as its dimensions"]
     pub fn meos_pc_schema_from_dims(
-        pcid: u32,
-        srid: i32,
+        pcid: uint32,
+        srid: int32,
         compression: *const ::std::os::raw::c_char,
         dims: *const PCDimensionSpec,
         ndims: ::std::os::raw::c_int,
@@ -21626,8 +21536,8 @@ unsafe extern "C" {
 unsafe extern "C" {
     #[doc = " Register the schema that a point cloud identifier names, stated as its dimensions"]
     pub fn meos_pc_schema_register_dims(
-        pcid: u32,
-        srid: i32,
+        pcid: uint32,
+        srid: int32,
         compression: *const ::std::os::raw::c_char,
         dims: *const PCDimensionSpec,
         ndims: ::std::os::raw::c_int,
@@ -21636,30 +21546,30 @@ unsafe extern "C" {
 unsafe extern "C" {
     #[doc = " Variant of @ref meos_pc_schema_register that also caches the document a schema is stated by"]
     pub fn meos_pc_schema_register_xml(
-        pcid: u32,
+        pcid: uint32,
         schema: *mut PCSCHEMA,
         xml_text: *const ::std::os::raw::c_char,
     );
 }
 unsafe extern "C" {
     #[doc = " Return the pgPointCloud document of a registered pcid"]
-    pub fn meos_pc_schema_xml(pcid: u32) -> *const ::std::os::raw::c_char;
+    pub fn meos_pc_schema_xml(pcid: uint32) -> *const ::std::os::raw::c_char;
 }
 unsafe extern "C" {
     #[doc = " Drop every entry from the MEOS schema cache"]
     pub fn meos_pc_schema_clear();
 }
 unsafe extern "C" {
-    #[doc = " Return the cached SRID for a pcid (SRID_INVALID on miss)"]
-    pub fn meos_pc_schema_srid(pcid: u32) -> i32;
+    #[doc = " Return the cached SRID for a pcid, a miss being an error"]
+    pub fn meos_pc_schema_srid(pcid: uint32) -> int32;
 }
 unsafe extern "C" {
     #[doc = " Return the compression a point cloud schema states"]
-    pub fn meos_pc_schema_compression(pcid: u32) -> *const ::std::os::raw::c_char;
+    pub fn meos_pc_schema_compression(pcid: uint32) -> *const ::std::os::raw::c_char;
 }
 unsafe extern "C" {
     #[doc = " Return the number of active dimensions a point cloud schema states"]
-    pub fn meos_pc_schema_ndims(pcid: u32) -> i32;
+    pub fn meos_pc_schema_ndims(pcid: uint32) -> int32;
 }
 unsafe extern "C" {
     #[doc = " Set the file the point cloud schemas are read from"]
@@ -21721,13 +21631,13 @@ unsafe extern "C" {
     #[doc = " Return the ASCII hex-encoded Well-Known Binary (HexWKB) representation of a pcpatch"]
     pub fn pcpatch_as_hexwkb(
         pa: *const Pcpatch,
-        variant: u8,
+        variant: uint8,
         size_out: *mut usize,
     ) -> *mut ::std::os::raw::c_char;
 }
 unsafe extern "C" {
     #[doc = " Return the Well-Known Binary (WKB) representation of a pcpatch"]
-    pub fn pcpatch_as_wkb(pa: *const Pcpatch, variant: u8, size_out: *mut usize) -> *mut u8;
+    pub fn pcpatch_as_wkb(pa: *const Pcpatch, variant: uint8, size_out: *mut usize) -> *mut uint8;
 }
 unsafe extern "C" {
     #[doc = " Return a pcpatch from its ASCII hex-encoded Well-Known Binary (HexWKB) representation"]
@@ -21735,7 +21645,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return a pcpatch from its Well-Known Binary (WKB) representation"]
-    pub fn pcpatch_from_wkb(wkb: *const u8, size: usize) -> *mut Pcpatch;
+    pub fn pcpatch_from_wkb(wkb: *const uint8, size: usize) -> *mut Pcpatch;
 }
 unsafe extern "C" {
     #[doc = " Return a pcpatch from an array of pcpoints"]
@@ -21744,7 +21654,7 @@ unsafe extern "C" {
 unsafe extern "C" {
     #[doc = " Return a pcpatch from the coordinates of its points"]
     pub fn pcpatch_make_coords(
-        pcid: u32,
+        pcid: uint32,
         values: *const f64,
         count: ::std::os::raw::c_int,
     ) -> *mut Pcpatch;
@@ -21755,11 +21665,11 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the pcid (schema id) of a pcpatch"]
-    pub fn pcpatch_get_pcid(pa: *const Pcpatch) -> u32;
+    pub fn pcpatch_get_pcid(pa: *const Pcpatch) -> uint32;
 }
 unsafe extern "C" {
     #[doc = " Return the number of points stored in a pcpatch"]
-    pub fn pcpatch_num_points(pa: *const Pcpatch) -> u32;
+    pub fn pcpatch_num_points(pa: *const Pcpatch) -> uint32;
 }
 unsafe extern "C" {
     #[doc = " Return a copy of the n-th point of a pcpatch"]
@@ -21794,7 +21704,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Functions on pcpatch that MEOS alone states"]
-    pub fn pcpatch_transform(pa: *const Pcpatch, pcid: u32) -> *mut Pcpatch;
+    pub fn pcpatch_transform(pa: *const Pcpatch, pcid: uint32) -> *mut Pcpatch;
 }
 unsafe extern "C" {
     #[doc = " Compare two pcpatch values, first by their pcid as a number, then by the bytes stored after it"]
@@ -21964,17 +21874,17 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return a point cloud set transformed into the schema of another pcid, which states the target SRID"]
-    pub fn pointcloudset_transform(s: *const Set, pcid: u32) -> *mut Set;
+    pub fn pointcloudset_transform(s: *const Set, pcid: uint32) -> *mut Set;
 }
 unsafe extern "C" {
     #[doc = " Return the Extended Well-Known Binary (EWKB) representation of a point cloud box"]
-    pub fn tpcbox_as_ewkb(bbox: *const TPCBox, variant: u8, size_out: *mut usize) -> *mut u8;
+    pub fn tpcbox_as_ewkb(bbox: *const TPCBox, variant: uint8, size_out: *mut usize) -> *mut uint8;
 }
 unsafe extern "C" {
     #[doc = " Return the ASCII hex-encoded Extended Well-Known Binary (HexEWKB) representation of a point cloud box"]
     pub fn tpcbox_as_hexewkb(
         bbox: *const TPCBox,
-        variant: u8,
+        variant: uint8,
         size_out: *mut usize,
     ) -> *mut ::std::os::raw::c_char;
 }
@@ -21982,13 +21892,13 @@ unsafe extern "C" {
     #[doc = " Return the ASCII hex-encoded Well-Known Binary (HexWKB) representation of a TPCBox"]
     pub fn tpcbox_as_hexwkb(
         bbox: *const TPCBox,
-        variant: u8,
+        variant: uint8,
         size_out: *mut usize,
     ) -> *mut ::std::os::raw::c_char;
 }
 unsafe extern "C" {
     #[doc = " Return the Well-Known Binary (WKB) representation of a TPCBox"]
-    pub fn tpcbox_as_wkb(bbox: *const TPCBox, variant: u8, size_out: *mut usize) -> *mut u8;
+    pub fn tpcbox_as_wkb(bbox: *const TPCBox, variant: uint8, size_out: *mut usize) -> *mut uint8;
 }
 unsafe extern "C" {
     #[doc = " Return a TPCBox from its ASCII hex-encoded Well-Known Binary (HexWKB) representation"]
@@ -21996,7 +21906,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return a TPCBox from its Well-Known Binary (WKB) representation"]
-    pub fn tpcbox_from_wkb(wkb: *const u8, size: usize) -> *mut TPCBox;
+    pub fn tpcbox_from_wkb(wkb: *const uint8, size: usize) -> *mut TPCBox;
 }
 unsafe extern "C" {
     #[doc = " Return the Well-Known Text (WKT) representation of a TPCBox, its text without its SRID, as #stbox_as_text writes a spatiotemporal box"]
@@ -22024,7 +21934,7 @@ unsafe extern "C" {
         hasx: bool,
         hasz: bool,
         geodetic: bool,
-        pcid: u32,
+        pcid: uint32,
         xmin: f64,
         xmax: f64,
         ymin: f64,
@@ -22048,7 +21958,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return a temporal point cloud value transformed into the schema of another pcid, which states the target SRID"]
-    pub fn tpointcloud_transform(temp: *const Temporal, pcid: u32) -> *mut Temporal;
+    pub fn tpointcloud_transform(temp: *const Temporal, pcid: uint32) -> *mut Temporal;
 }
 unsafe extern "C" {
     #[doc = " Return an array of point cloud boxes from the instants or segments of a temporal point cloud value"]
@@ -22155,11 +22065,11 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the SRID of a TPCBox"]
-    pub fn tpcbox_srid(bbox: *const TPCBox) -> i32;
+    pub fn tpcbox_srid(bbox: *const TPCBox) -> int32;
 }
 unsafe extern "C" {
     #[doc = " Return the pgPointCloud schema id (pcid) of a TPCBox"]
-    pub fn tpcbox_pcid(bbox: *const TPCBox) -> u32;
+    pub fn tpcbox_pcid(bbox: *const TPCBox) -> uint32;
 }
 unsafe extern "C" {
     #[doc = " Project a TPCBox to a STBox by dropping the pcid"]
@@ -22171,7 +22081,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return a TPCBox transformed into the schema of another pcid, which states the target SRID"]
-    pub fn tpcbox_transform(bbox: *const TPCBox, pcid: u32) -> *mut TPCBox;
+    pub fn tpcbox_transform(bbox: *const TPCBox, pcid: uint32) -> *mut TPCBox;
 }
 unsafe extern "C" {
     #[doc = " Return the union of two TPCBoxes"]
@@ -22227,7 +22137,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the sort key of a point cloud box"]
-    pub fn tpcbox_sortkey(bbox: *const TPCBox, size: *mut usize) -> *mut u8;
+    pub fn tpcbox_sortkey(bbox: *const TPCBox, size: *mut usize) -> *mut uint8;
 }
 unsafe extern "C" {
     #[doc = " Return @p true if box1 strictly precedes box2 in total order"]
@@ -22488,7 +22398,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the pgPointCloud schema id (pcid) of a temporal pgpointcloud point"]
-    pub fn tpcpoint_pcid(temp: *const Temporal) -> u32;
+    pub fn tpcpoint_pcid(temp: *const Temporal) -> uint32;
 }
 unsafe extern "C" {
     #[doc = " Return a temporal pgpointcloud patch instant from a pgpointcloud patch and a timestamptz"]
@@ -22599,15 +22509,15 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the pgPointCloud schema id (pcid) of a temporal pgpointcloud patch"]
-    pub fn tpcpatch_pcid(temp: *const Temporal) -> u32;
+    pub fn tpcpatch_pcid(temp: *const Temporal) -> uint32;
 }
 unsafe extern "C" {
     #[doc = " Return the number of points of the start value of a temporal pgpointcloud patch"]
-    pub fn tpcpatch_start_num_points(temp: *const Temporal) -> u32;
+    pub fn tpcpatch_start_num_points(temp: *const Temporal) -> uint32;
 }
 unsafe extern "C" {
     #[doc = " Return the number of points of the end value of a temporal pgpointcloud patch"]
-    pub fn tpcpatch_end_num_points(temp: *const Temporal) -> u32;
+    pub fn tpcpatch_end_num_points(temp: *const Temporal) -> uint32;
 }
 unsafe extern "C" {
     #[doc = " Return the total number of points of the instants of a temporal pgpointcloud patch"]
@@ -23197,7 +23107,7 @@ pub struct Pose {
 }
 unsafe extern "C" {
     #[doc = " Return the Extended Well-Known Binary (EWKB) representation of a pose"]
-    pub fn pose_as_ewkb(pose: *const Pose, variant: u8, size_out: *mut usize) -> *mut u8;
+    pub fn pose_as_ewkb(pose: *const Pose, variant: uint8, size_out: *mut usize) -> *mut uint8;
 }
 unsafe extern "C" {
     #[doc = " Return the Extended Well-Known Text (EWKT) representation of a pose"]
@@ -23211,7 +23121,7 @@ unsafe extern "C" {
     #[doc = " Return the ASCII hex-encoded Extended Well-Known Binary (HexEWKB) representation of a pose"]
     pub fn pose_as_hexewkb(
         pose: *const Pose,
-        variant: u8,
+        variant: uint8,
         size_out: *mut usize,
     ) -> *mut ::std::os::raw::c_char;
 }
@@ -23219,7 +23129,7 @@ unsafe extern "C" {
     #[doc = " Return the ASCII hex-encoded Well-Known Binary (HexWKB) representation of a pose"]
     pub fn pose_as_hexwkb(
         pose: *const Pose,
-        variant: u8,
+        variant: uint8,
         size_out: *mut usize,
     ) -> *mut ::std::os::raw::c_char;
 }
@@ -23249,11 +23159,11 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the Well-Known Binary (WKB) representation of a pose"]
-    pub fn pose_as_wkb(pose: *const Pose, variant: u8, size_out: *mut usize) -> *mut u8;
+    pub fn pose_as_wkb(pose: *const Pose, variant: uint8, size_out: *mut usize) -> *mut uint8;
 }
 unsafe extern "C" {
     #[doc = " Return a pose from its Well-Known Binary (WKB) representation"]
-    pub fn pose_from_wkb(wkb: *const u8, size: usize) -> *mut Pose;
+    pub fn pose_from_wkb(wkb: *const uint8, size: usize) -> *mut Pose;
 }
 unsafe extern "C" {
     #[doc = " Return a pose from its ASCII hex-encoded Well-Known Binary (WKB) representation"]
@@ -23331,7 +23241,7 @@ unsafe extern "C" {
 #[derive(Debug, Copy, Clone)]
 pub struct GeoPoseFrame {
     #[doc = "< Stable key the registry states the frame under"]
-    pub frame_id: i32,
+    pub frame_id: int32,
     #[doc = "< Naming authority: EPSG, OGC or /geopose/1.0"]
     pub authority: *const ::std::os::raw::c_char,
     #[doc = "< Identifier the authority names the frame by"]
@@ -23339,7 +23249,7 @@ pub struct GeoPoseFrame {
     #[doc = "< Human-readable frame name"]
     pub name: *const ::std::os::raw::c_char,
     #[doc = "< Spatial reference system, 0 where parametric"]
-    pub srid: i32,
+    pub srid: int32,
     #[doc = "< True for a lat/lon/h frame"]
     pub is_geographic: bool,
     #[doc = "< Free-form description for human readers"]
@@ -23367,19 +23277,20 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the frame the registry states under an identifier, or `NULL` where it states none"]
-    pub fn geopose_frame(frame_id: i32) -> *const GeoPoseFrame;
+    pub fn geopose_frame(frame_id: int32) -> *const GeoPoseFrame;
 }
 unsafe extern "C" {
     #[doc = " Return the name of a frame of the OGC GeoPose registry"]
-    pub fn geopose_frame_name(frame_id: i32, size_out: *mut usize) -> *mut ::std::os::raw::c_char;
+    pub fn geopose_frame_name(frame_id: int32, size_out: *mut usize)
+    -> *mut ::std::os::raw::c_char;
 }
 unsafe extern "C" {
     #[doc = " Return the spatial reference system of a frame of the OGC GeoPose registry, 0 (`SRID_UNKNOWN`) for a frame parameterised at runtime"]
-    pub fn geopose_frame_srid(frame_id: i32) -> i32;
+    pub fn geopose_frame_srid(frame_id: int32) -> int32;
 }
 unsafe extern "C" {
     #[doc = " Return true if a frame of the OGC GeoPose registry is a geographic (latitude, longitude, height) frame"]
-    pub fn geopose_frame_is_geographic(frame_id: i32) -> bool;
+    pub fn geopose_frame_is_geographic(frame_id: int32) -> bool;
 }
 unsafe extern "C" {
     #[doc = " Return the world-frame geometry obtained by applying a pose's rigid-body transform to a body-frame geometry"]
@@ -23440,7 +23351,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Construct a 2D pose value from the arguments"]
-    pub fn pose_make_2d(x: f64, y: f64, theta: f64, geodetic: bool, srid: i32) -> *mut Pose;
+    pub fn pose_make_2d(x: f64, y: f64, theta: f64, geodetic: bool, srid: int32) -> *mut Pose;
 }
 unsafe extern "C" {
     #[doc = " Construct a 3D pose value from the arguments"]
@@ -23453,7 +23364,7 @@ unsafe extern "C" {
         Y: f64,
         Z: f64,
         geodetic: bool,
-        srid: i32,
+        srid: int32,
     ) -> *mut Pose;
 }
 unsafe extern "C" {
@@ -23547,22 +23458,22 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return a pose with the coordinates set to an SRID"]
-    pub fn pose_set_srid(pose: *const Pose, srid: i32) -> *mut Pose;
+    pub fn pose_set_srid(pose: *const Pose, srid: int32) -> *mut Pose;
 }
 unsafe extern "C" {
     #[doc = " Return the SRID"]
-    pub fn pose_srid(pose: *const Pose) -> i32;
+    pub fn pose_srid(pose: *const Pose) -> int32;
 }
 unsafe extern "C" {
     #[doc = " Return a pose transformed to another SRID"]
-    pub fn pose_transform(pose: *const Pose, srid: i32) -> *mut Pose;
+    pub fn pose_transform(pose: *const Pose, srid: int32) -> *mut Pose;
 }
 unsafe extern "C" {
     #[doc = " Return a pose transformed to another SRID using a pipeline"]
     pub fn pose_transform_pipeline(
         pose: *const Pose,
         pipelinestr: *const ::std::os::raw::c_char,
-        srid: i32,
+        srid: int32,
         is_forward: bool,
     ) -> *mut Pose;
 }
@@ -24064,7 +23975,11 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the Extended Well-Known Binary (EWKB) representation of a pose chain"]
-    pub fn posechain_as_ewkb(pc: *const PoseChain, variant: u8, size_out: *mut usize) -> *mut u8;
+    pub fn posechain_as_ewkb(
+        pc: *const PoseChain,
+        variant: uint8,
+        size_out: *mut usize,
+    ) -> *mut uint8;
 }
 unsafe extern "C" {
     #[doc = " Return the Extended Well-Known Text (EWKT) representation of a pose chain"]
@@ -24076,13 +23991,17 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the Well-Known Binary (WKB) representation of a pose chain"]
-    pub fn posechain_as_wkb(pc: *const PoseChain, variant: u8, size_out: *mut usize) -> *mut u8;
+    pub fn posechain_as_wkb(
+        pc: *const PoseChain,
+        variant: uint8,
+        size_out: *mut usize,
+    ) -> *mut uint8;
 }
 unsafe extern "C" {
     #[doc = " Return the ASCII hex-encoded Extended Well-Known Binary (HexEWKB) representation of a pose chain"]
     pub fn posechain_as_hexewkb(
         pc: *const PoseChain,
-        variant: u8,
+        variant: uint8,
         size_out: *mut usize,
     ) -> *mut ::std::os::raw::c_char;
 }
@@ -24090,13 +24009,13 @@ unsafe extern "C" {
     #[doc = " Return the ASCII hex-encoded Well-Known Binary (WKB) representation of a pose chain"]
     pub fn posechain_as_hexwkb(
         pc: *const PoseChain,
-        variant: u8,
+        variant: uint8,
         size_out: *mut usize,
     ) -> *mut ::std::os::raw::c_char;
 }
 unsafe extern "C" {
     #[doc = " Return a pose chain from its Well-Known Binary (WKB) representation"]
-    pub fn posechain_from_wkb(wkb: *const u8, size: usize) -> *mut PoseChain;
+    pub fn posechain_from_wkb(wkb: *const uint8, size: usize) -> *mut PoseChain;
 }
 unsafe extern "C" {
     #[doc = " Return a pose chain from its ASCII hex-encoded Well-Known Binary (WKB) representation"]
@@ -24187,22 +24106,22 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the SRID of the outer frame of a pose chain"]
-    pub fn posechain_srid(pc: *const PoseChain) -> i32;
+    pub fn posechain_srid(pc: *const PoseChain) -> int32;
 }
 unsafe extern "C" {
     #[doc = " Return a pose chain with its outer frame set to an SRID"]
-    pub fn posechain_set_srid(pc: *const PoseChain, srid: i32) -> *mut PoseChain;
+    pub fn posechain_set_srid(pc: *const PoseChain, srid: int32) -> *mut PoseChain;
 }
 unsafe extern "C" {
     #[doc = " Return a pose chain transformed to another SRID"]
-    pub fn posechain_transform(pc: *const PoseChain, srid_to: i32) -> *mut PoseChain;
+    pub fn posechain_transform(pc: *const PoseChain, srid_to: int32) -> *mut PoseChain;
 }
 unsafe extern "C" {
     #[doc = " Return a pose chain transformed to another SRID using a transformation pipeline"]
     pub fn posechain_transform_pipeline(
         pc: *const PoseChain,
         pipelinestr: *const ::std::os::raw::c_char,
-        srid: i32,
+        srid: int32,
         is_forward: bool,
     ) -> *mut PoseChain;
 }
@@ -24707,13 +24626,13 @@ unsafe extern "C" {
     #[doc = " Return the ASCII hex-encoded Well-Known Binary (HexWKB) representation of a quadbin"]
     pub fn quadbin_as_hexwkb(
         cell: Quadbin,
-        variant: u8,
+        variant: uint8,
         size_out: *mut usize,
     ) -> *mut ::std::os::raw::c_char;
 }
 unsafe extern "C" {
     #[doc = " Return the Well-Known Binary (WKB) representation of a quadbin"]
-    pub fn quadbin_as_wkb(cell: Quadbin, variant: u8, size_out: *mut usize) -> *mut u8;
+    pub fn quadbin_as_wkb(cell: Quadbin, variant: uint8, size_out: *mut usize) -> *mut uint8;
 }
 unsafe extern "C" {
     #[doc = " Return a quadbin from its ASCII hex-encoded Well-Known Binary (HexWKB) representation"]
@@ -24721,7 +24640,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return a quadbin from its Well-Known Binary (WKB) representation"]
-    pub fn quadbin_from_wkb(wkb: *const u8, size: usize) -> Quadbin;
+    pub fn quadbin_from_wkb(wkb: *const uint8, size: usize) -> Quadbin;
 }
 unsafe extern "C" {
     #[doc = " Return a quadbin from its string representation"]
@@ -24781,7 +24700,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the quadbin cell of a Web-Mercator tile"]
-    pub fn quadbin_tile_to_cell(x: u32, y: u32, z: u32) -> Quadbin;
+    pub fn quadbin_tile_to_cell(x: uint32, y: uint32, z: uint32) -> Quadbin;
 }
 unsafe extern "C" {
     #[doc = " Return the Web-Mercator tile of a quadbin cell as the array of its column, row and zoom"]
@@ -24792,17 +24711,17 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the resolution (zoom) of a quadbin cell"]
-    pub fn quadbin_get_resolution(cell: Quadbin) -> u32;
+    pub fn quadbin_get_resolution(cell: Quadbin) -> uint32;
 }
 unsafe extern "C" {
     #[doc = " Return the parent of a quadbin cell at a coarser resolution"]
-    pub fn quadbin_cell_to_parent(cell: Quadbin, resolution: u32) -> Quadbin;
+    pub fn quadbin_cell_to_parent(cell: Quadbin, resolution: uint32) -> Quadbin;
 }
 unsafe extern "C" {
     #[doc = " Return the (exactly four-per-level) children of a quadbin cell"]
     pub fn quadbin_cell_to_children(
         cell: Quadbin,
-        resolution: u32,
+        resolution: uint32,
         count: *mut ::std::os::raw::c_int,
     ) -> *mut Quadbin;
 }
@@ -24821,7 +24740,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the quadbin cell containing a lon/lat point at a resolution"]
-    pub fn quadbin_point_to_cell(longitude: f64, latitude: f64, resolution: u32) -> Quadbin;
+    pub fn quadbin_point_to_cell(longitude: f64, latitude: f64, resolution: uint32) -> Quadbin;
 }
 unsafe extern "C" {
     #[doc = " Geometry adapters between a QUADBIN cell and PostGIS geometries"]
@@ -25322,7 +25241,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return a Raquet tile from its Well-Known Binary (WKB) representation"]
-    pub fn raquet_from_wkb(wkb: *const u8, size: usize) -> *mut Raquet;
+    pub fn raquet_from_wkb(wkb: *const uint8, size: usize) -> *mut Raquet;
 }
 unsafe extern "C" {
     #[doc = " Return a Raquet tile from its ASCII hex-encoded Well-Known Binary (HexWKB) representation"]
@@ -25330,13 +25249,13 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the Well-Known Binary (WKB) representation of a Raquet tile"]
-    pub fn raquet_as_wkb(rq: *const Raquet, variant: u8, size_out: *mut usize) -> *mut u8;
+    pub fn raquet_as_wkb(rq: *const Raquet, variant: uint8, size_out: *mut usize) -> *mut uint8;
 }
 unsafe extern "C" {
     #[doc = " Return the ASCII hex-encoded Well-Known Binary (HexWKB) representation of a Raquet tile"]
     pub fn raquet_as_hexwkb(
         rq: *const Raquet,
-        variant: u8,
+        variant: uint8,
         size_out: *mut usize,
     ) -> *mut ::std::os::raw::c_char;
 }
@@ -25356,7 +25275,7 @@ unsafe extern "C" {
         pixtype: MeosPixType,
         nodata: f64,
         has_nodata: bool,
-        pixels: *const u8,
+        pixels: *const uint8,
         pixels_size: usize,
     ) -> *mut Raquet;
 }
@@ -25370,13 +25289,13 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return a Raquet tile decoded from an in-memory raster file via GDAL"]
-    pub fn raquet_read_bytes(data: *const u8, size: usize, quadbin: Quadbin) -> *mut Raquet;
+    pub fn raquet_read_bytes(data: *const uint8, size: usize, quadbin: Quadbin) -> *mut Raquet;
 }
 unsafe extern "C" {
     #[doc = " Return the tile of one band of a row of a Raquet file"]
     pub fn raquet_from_row(
         block: Quadbin,
-        data: *const u8,
+        data: *const uint8,
         size: usize,
         metadata: *const ::std::os::raw::c_char,
         band: ::std::os::raw::c_int,
@@ -25411,7 +25330,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return a copy of the pixel bytes of a Raquet tile"]
-    pub fn raquet_pixels(rq: *const Raquet, size_out: *mut usize) -> *mut u8;
+    pub fn raquet_pixels(rq: *const Raquet, size_out: *mut usize) -> *mut uint8;
 }
 unsafe extern "C" {
     #[doc = " Return the 32-bit hash of a Raquet tile"]
@@ -25476,7 +25395,7 @@ const _: () = {
 #[derive(Debug, Copy, Clone)]
 pub struct BandStats {
     #[doc = "< Number of pixels the statistics are taken over"]
-    pub count: u32,
+    pub count: uint32,
     #[doc = "< Sum of their values"]
     pub sum: f64,
     #[doc = "< Mean of their values"]
@@ -25506,7 +25425,7 @@ pub struct ValueCount {
     #[doc = "< The value"]
     pub value: f64,
     #[doc = "< Number of pixels holding it"]
-    pub count: u32,
+    pub count: uint32,
     #[doc = "< Their share of the pixels read, between 0 and 1"]
     pub percent: f64,
 }
@@ -25613,7 +25532,7 @@ const _: () = {
 };
 unsafe extern "C" {
     #[doc = " Return a raster from its Well-Known Binary (WKB) representation"]
-    pub fn raster_from_wkb(wkb: *const u8, size: usize) -> *mut Raster;
+    pub fn raster_from_wkb(wkb: *const uint8, size: usize) -> *mut Raster;
 }
 unsafe extern "C" {
     #[doc = " Return a raster as a CoverageJSON grid coverage"]
@@ -25629,9 +25548,9 @@ unsafe extern "C" {
         format: *const ::std::os::raw::c_char,
         options: *mut *mut text,
         count: ::std::os::raw::c_int,
-        srid: i32,
+        srid: int32,
         size_out: *mut usize,
-    ) -> *mut u8;
+    ) -> *mut uint8;
 }
 unsafe extern "C" {
     #[doc = " Return a raster written as a GeoTIFF"]
@@ -25639,9 +25558,9 @@ unsafe extern "C" {
         rast: *const Raster,
         options: *mut *mut text,
         count: ::std::os::raw::c_int,
-        srid: i32,
+        srid: int32,
         size_out: *mut usize,
-    ) -> *mut u8;
+    ) -> *mut uint8;
 }
 unsafe extern "C" {
     #[doc = " Return a raster written as a PNG image"]
@@ -25650,7 +25569,7 @@ unsafe extern "C" {
         options: *mut *mut text,
         count: ::std::os::raw::c_int,
         size_out: *mut usize,
-    ) -> *mut u8;
+    ) -> *mut uint8;
 }
 unsafe extern "C" {
     #[doc = " Return a raster written as a JPEG image"]
@@ -25659,11 +25578,11 @@ unsafe extern "C" {
         options: *mut *mut text,
         count: ::std::os::raw::c_int,
         size_out: *mut usize,
-    ) -> *mut u8;
+    ) -> *mut uint8;
 }
 unsafe extern "C" {
     #[doc = " Return a raster read from the bytes of a file in a format of GDAL"]
-    pub fn raster_from_gdal(data: *const u8, size: usize, srid: i32) -> *mut Raster;
+    pub fn raster_from_gdal(data: *const uint8, size: usize, srid: int32) -> *mut Raster;
 }
 unsafe extern "C" {
     #[doc = " Return a raster from its ASCII hex-encoded Well-Known Binary (HexWKB) representation"]
@@ -25671,13 +25590,13 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the Well-Known Binary (WKB) representation of a raster"]
-    pub fn raster_as_wkb(rast: *const Raster, variant: u8, size_out: *mut usize) -> *mut u8;
+    pub fn raster_as_wkb(rast: *const Raster, variant: uint8, size_out: *mut usize) -> *mut uint8;
 }
 unsafe extern "C" {
     #[doc = " Return the ASCII hex-encoded Well-Known Binary (HexWKB) representation of a raster"]
     pub fn raster_as_hexwkb(
         rast: *const Raster,
-        variant: u8,
+        variant: uint8,
         size_out: *mut usize,
     ) -> *mut ::std::os::raw::c_char;
 }
@@ -25696,11 +25615,11 @@ unsafe extern "C" {
         scaley: f64,
         skewx: f64,
         skewy: f64,
-        srid: i32,
+        srid: int32,
         pixeltype: *const ::std::os::raw::c_char,
         nodataval: f64,
         has_nodata: bool,
-        pixels: *const u8,
+        pixels: *const uint8,
         size: usize,
     ) -> *mut Raster;
 }
@@ -25715,7 +25634,7 @@ unsafe extern "C" {
         scaley: f64,
         skewx: f64,
         skewy: f64,
-        srid: i32,
+        srid: int32,
     ) -> *mut Raster;
 }
 unsafe extern "C" {
@@ -25756,7 +25675,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the spatial reference system identifier of a raster"]
-    pub fn raster_srid(rast: *const Raster) -> i32;
+    pub fn raster_srid(rast: *const Raster) -> int32;
 }
 unsafe extern "C" {
     #[doc = " Return the X coordinate of the upper left corner of a raster"]
@@ -25808,7 +25727,7 @@ unsafe extern "C" {
         rast: *const Raster,
         band: ::std::os::raw::c_int,
         size_out: *mut usize,
-    ) -> *mut u8;
+    ) -> *mut uint8;
 }
 unsafe extern "C" {
     #[doc = " Return the number of pixels of raster band statistics"]
@@ -25866,7 +25785,7 @@ unsafe extern "C" {
     #[doc = " Return a raster stated in another spatial reference system"]
     pub fn raster_transform(
         rast: *const Raster,
-        srid: i32,
+        srid: int32,
         algorithm: *const ::std::os::raw::c_char,
         max_err: f64,
         scale_x: f64,
@@ -25878,7 +25797,7 @@ unsafe extern "C" {
     pub fn raster_transform_pipeline(
         rast: *const Raster,
         pipelinestr: *const ::std::os::raw::c_char,
-        srid: i32,
+        srid: int32,
         is_forward: bool,
         algorithm: *const ::std::os::raw::c_char,
         max_err: f64,
@@ -26155,36 +26074,36 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the state of the aggregate testing whether rasters lie on the same grid, written by #rasteralignstate_serialize"]
-    pub fn rasteralignstate_deserialize(bytes: *const u8, size: usize) -> *mut RasterAlignState;
+    pub fn rasteralignstate_deserialize(bytes: *const uint8, size: usize) -> *mut RasterAlignState;
 }
 unsafe extern "C" {
     #[doc = " Return the bytes of the state of the aggregate testing whether rasters lie on the same grid, read back by #rasteralignstate_deserialize"]
     pub fn rasteralignstate_serialize(
         state: *const RasterAlignState,
         size_out: *mut usize,
-    ) -> *mut u8;
+    ) -> *mut uint8;
 }
 unsafe extern "C" {
     #[doc = " Return the state of the aggregate summarizing the pixels of rasters, written by #rasterstatsstate_serialize"]
-    pub fn rasterstatsstate_deserialize(bytes: *const u8, size: usize) -> *mut RasterStatsState;
+    pub fn rasterstatsstate_deserialize(bytes: *const uint8, size: usize) -> *mut RasterStatsState;
 }
 unsafe extern "C" {
     #[doc = " Return the bytes of the state of the aggregate summarizing the pixels of rasters, read back by #rasterstatsstate_deserialize"]
     pub fn rasterstatsstate_serialize(
         state: *const RasterStatsState,
         size_out: *mut usize,
-    ) -> *mut u8;
+    ) -> *mut uint8;
 }
 unsafe extern "C" {
     #[doc = " Return the state of the aggregate uniting rasters, written by #rasterunionstate_serialize"]
-    pub fn rasterunionstate_deserialize(bytes: *const u8, size: usize) -> *mut RasterUnionState;
+    pub fn rasterunionstate_deserialize(bytes: *const uint8, size: usize) -> *mut RasterUnionState;
 }
 unsafe extern "C" {
     #[doc = " Return the bytes of the state of the aggregate uniting rasters, read back by #rasterunionstate_deserialize"]
     pub fn rasterunionstate_serialize(
         state: *const RasterUnionState,
         size_out: *mut usize,
-    ) -> *mut u8;
+    ) -> *mut uint8;
 }
 unsafe extern "C" {
     #[doc = " Convert a Raquet tile into a spatiotemporal box"]
@@ -26240,7 +26159,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the sort key of a Raquet tile, the bytes whose unsigned byte order is the order of #raquet_cmp and whose byte equality is #raquet_eq"]
-    pub fn raquet_sortkey(rq: *const Raquet, size: *mut usize) -> *mut u8;
+    pub fn raquet_sortkey(rq: *const Raquet, size: *mut usize) -> *mut uint8;
 }
 unsafe extern "C" {
     #[doc = " Return the values of a raster band read along a trajectory"]
@@ -26336,7 +26255,7 @@ unsafe extern "C" {
     #[doc = " Sample a Raquet raster chip along a tgeompoint trajectory"]
     pub fn raster_tile_value_quadbin(
         traj: *const Temporal,
-        pixels: *const u8,
+        pixels: *const uint8,
         pixels_size: usize,
         width: int32,
         height: int32,
@@ -27320,13 +27239,13 @@ unsafe extern "C" {
     #[doc = " Return the ASCII hex-encoded Well-Known Binary (HexWKB) representation of a S2 cell"]
     pub fn s2cell_as_hexwkb(
         cell: S2CellId,
-        variant: u8,
+        variant: uint8,
         size_out: *mut usize,
     ) -> *mut ::std::os::raw::c_char;
 }
 unsafe extern "C" {
     #[doc = " Return the Well-Known Binary (WKB) representation of a S2 cell"]
-    pub fn s2cell_as_wkb(cell: S2CellId, variant: u8, size_out: *mut usize) -> *mut u8;
+    pub fn s2cell_as_wkb(cell: S2CellId, variant: uint8, size_out: *mut usize) -> *mut uint8;
 }
 unsafe extern "C" {
     #[doc = " Return a S2 cell from its ASCII hex-encoded Well-Known Binary (HexWKB) representation"]
@@ -27334,7 +27253,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return a S2 cell from its Well-Known Binary (WKB) representation"]
-    pub fn s2cell_from_wkb(wkb: *const u8, size: usize) -> S2CellId;
+    pub fn s2cell_from_wkb(wkb: *const uint8, size: usize) -> S2CellId;
 }
 unsafe extern "C" {
     #[doc = " Return an S2 cell from its string representation"]
@@ -27401,25 +27320,25 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the level in `[0, 30]` of an S2 cell"]
-    pub fn s2cell_get_resolution(cell: S2CellId) -> u32;
+    pub fn s2cell_get_resolution(cell: S2CellId) -> uint32;
 }
 unsafe extern "C" {
     #[doc = " Return the cube face in `[0, 5]` containing an S2 cell"]
-    pub fn s2cell_get_face(cell: S2CellId) -> u32;
+    pub fn s2cell_get_face(cell: S2CellId) -> uint32;
 }
 unsafe extern "C" {
     #[doc = " Return the ancestor of @p cell at @p resolution"]
-    pub fn s2cell_cell_to_parent(cell: S2CellId, resolution: u32) -> S2CellId;
+    pub fn s2cell_cell_to_parent(cell: S2CellId, resolution: uint32) -> S2CellId;
 }
 unsafe extern "C" {
     #[doc = " Return the child of @p cell at @p resolution and Hilbert @p position"]
-    pub fn s2cell_cell_to_child(cell: S2CellId, resolution: u32, position: u32) -> S2CellId;
+    pub fn s2cell_cell_to_child(cell: S2CellId, resolution: uint32, position: uint32) -> S2CellId;
 }
 unsafe extern "C" {
     #[doc = " Return the descendants of @p cell at @p resolution"]
     pub fn s2cell_cell_to_children(
         cell: S2CellId,
-        resolution: u32,
+        resolution: uint32,
         count: *mut ::std::os::raw::c_int,
     ) -> *mut S2CellId;
 }
@@ -27448,7 +27367,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the S2 cell of @p resolution containing a geodetic position"]
-    pub fn s2cell_point_to_cell(longitude: f64, latitude: f64, resolution: u32) -> S2CellId;
+    pub fn s2cell_point_to_cell(longitude: f64, latitude: f64, resolution: uint32) -> S2CellId;
 }
 unsafe extern "C" {
     #[doc = " Return the area in square metres of an S2 cell on the WGS84 sphere"]
@@ -27456,7 +27375,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     #[doc = " Return the length in metres of an edge of an S2 cell on the WGS84 sphere"]
-    pub fn s2cell_edge_length(cell: S2CellId, edge: u32) -> f64;
+    pub fn s2cell_edge_length(cell: S2CellId, edge: uint32) -> f64;
 }
 unsafe extern "C" {
     #[doc = " Geometry adapters between an S2 cell and PostGIS geometries"]
