@@ -95,6 +95,9 @@ pub use collections::number::*;
 mod errors;
 pub use errors::ParseError;
 
+mod srs;
+pub use srs::{srid_srs, srs_srid};
+
 mod temporal;
 pub use temporal::*;
 
