@@ -98,6 +98,10 @@ pub use errors::ParseError;
 mod srs;
 pub use srs::{srid_srs, srs_srid};
 
+// The version pair of this binding and of the MEOS it links, which build.rs writes from the
+// binding's name (#binding_version)
+include!(concat!(env!("OUT_DIR"), "/version.rs"));
+
 mod temporal;
 pub use temporal::*;
 
@@ -352,6 +356,24 @@ macro_rules! impl_from_str {
 }
 
 pub(crate) use impl_from_str;
+
+#[cfg(test)]
+#[serial_test::serial]
+mod version_tests {
+    use super::*;
+
+    #[test]
+    fn the_version_of_meos_rs_names_the_binding_and_its_crate_version() {
+        assert_eq!(meos_rs_version(), format!("meos-rs {}", env!("CARGO_PKG_VERSION")));
+    }
+
+    #[test]
+    fn the_full_version_of_meos_rs_names_the_meos_it_links() {
+        meos_initialize();
+        assert!(meos_version().starts_with("MEOS "), "meos_version answered {}", meos_version());
+        assert_eq!(meos_rs_full_version(), format!("{}, {}", meos_rs_version(), meos_full_version()));
+    }
+}
 
 #[cfg(test)]
 #[serial_test::serial]
