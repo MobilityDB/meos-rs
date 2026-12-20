@@ -25,7 +25,8 @@
  *****************************************************************************/
 
 #![crate_type = "lib"]
-#![cfg_attr(doc, doc = include_str!("../README.md"))]
+// The examples of the README read temporal points, which come with the geos feature.
+#![cfg_attr(all(doc, feature = "geos"), doc = include_str!("../README.md"))]
 #![doc(html_logo_url = "https://libmeos.org/brand.svg")]
 #![allow(refining_impl_trait)]
 #![allow(clippy::non_canonical_partial_ord_impl)]

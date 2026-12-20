@@ -33,11 +33,8 @@ pub use number::tnumber::TNumber;
 
 #[cfg(feature = "geos")]
 mod geo;
-pub use geo::tgeogpoint::*;
-pub use geo::tgeompoint::*;
-pub use geo::tgeography::*;
-pub use geo::tgeometry::*;
-pub use geo::tgeo::*;
+#[cfg(feature = "geos")]
+pub use geo::{tgeo::*, tgeogpoint::*, tgeography::*, tgeometry::*, tgeompoint::*};
 
 mod tbool;
 pub use tbool::*;

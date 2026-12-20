@@ -28,3 +28,24 @@ bundled = ["meos-sys/bundled"]
 polars = { version = "0.53", features = ["lazy", "csv"] }
 
 serial_test = "3.1.1"
+
+# The examples read trajectories of temporal points, which come with the geos feature.
+[[example]]
+name = "01_hello_world"
+required-features = ["geos"]
+
+[[example]]
+name = "02_ais_read"
+required-features = ["geos"]
+
+[[example]]
+name = "03_ais_assemble"
+required-features = ["geos"]
+
+[[example]]
+name = "04_ais_polars"
+required-features = ["geos"]
+
+[[example]]
+name = "ais_full_assemble"
+required-features = ["geos"]
