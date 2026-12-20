@@ -260,10 +260,11 @@ impl TsTzSpan {
         unsafe { meos_call!(meos_sys::span_hash_extended(self.inner(), seed.into())) }
     }
 
-    /// Return the intersection of a span and a span set.
+    /// Return the intersection of a span and a set.
     ///
     /// Over each operand type `ops::Intersection` is implemented for.
     #[doc(alias = "intersection_span_timestamptz")]
+    #[doc(alias = "intersection_span_set")]
     #[doc(alias = "intersection_span_span")]
     #[doc(alias = "intersection_span_spanset")]
     pub fn intersection<O: ops::Intersection<TsTzSpan>>(&self, other: O) -> O::Output {
@@ -313,10 +314,11 @@ impl TsTzSpan {
         })
     }
 
-    /// Return the difference of a span and a span set.
+    /// Return the difference of a span and a set.
     ///
     /// Over each operand type `ops::Minus` is implemented for.
     #[doc(alias = "minus_span_timestamptz")]
+    #[doc(alias = "minus_span_set")]
     #[doc(alias = "minus_span_span")]
     #[doc(alias = "minus_span_spanset")]
     pub fn minus<O: ops::Minus<TsTzSpan>>(&self, other: O) -> O::Output {
@@ -451,10 +453,11 @@ impl TsTzSpan {
         })
     }
 
-    /// Return the union of a span and a span set.
+    /// Return the union of a span and a set.
     ///
     /// Over each operand type `ops::Union` is implemented for.
     #[doc(alias = "union_span_timestamptz")]
+    #[doc(alias = "union_span_set")]
     #[doc(alias = "union_span_span")]
     #[doc(alias = "union_span_spanset")]
     pub fn union<O: ops::Union<TsTzSpan>>(&self, other: O) -> O::Output {
@@ -506,6 +509,20 @@ impl Ord for TsTzSpan {
 impl Hash for TsTzSpan {
     fn hash<H: Hasher>(&self, state: &mut H) {
         state.write_u32(unsafe { meos_call!(meos_sys::span_hash(self.inner())) });
+    }
+}
+
+impl std::fmt::Display for TsTzSpan {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        crate::utils::write_meos_text(f, |digits, size| unsafe {
+            meos_sys::span_out(self.inner(), digits, size)
+        })
+    }
+}
+
+impl std::fmt::Debug for TsTzSpan {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        std::fmt::Display::fmt(self, f)
     }
 }
 impl TsTzSpan {

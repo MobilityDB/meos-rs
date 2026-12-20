@@ -26,25 +26,39 @@
 //! The classes of the object layer, generated from the MEOS-API catalog by
 //! tools/objectgen.py; regenerate rather than edit.
 
+mod bigintset;
 mod bigintspan;
 mod bigintspanset;
+mod dateset;
 mod datespan;
 mod datespanset;
+mod floatset;
 mod floatspan;
 mod floatspanset;
+mod intset;
 mod intspan;
 mod intspanset;
+mod jsonbset;
 pub mod ops;
+mod textset;
+mod tstzset;
 mod tstzspan;
 mod tstzspanset;
 
+pub use bigintset::BigIntSet;
 pub use bigintspan::BigIntSpan;
 pub use bigintspanset::BigIntSpanSet;
+pub use dateset::DateSet;
 pub use datespan::DateSpan;
 pub use datespanset::DateSpanSet;
+pub use floatset::FloatSet;
 pub use floatspan::FloatSpan;
 pub use floatspanset::FloatSpanSet;
+pub use intset::IntSet;
 pub use intspan::IntSpan;
 pub use intspanset::IntSpanSet;
+pub use jsonbset::JsonbSet;
+pub use textset::TextSet;
+pub use tstzset::TsTzSet;
 pub use tstzspan::TsTzSpan;
 pub use tstzspanset::TsTzSpanSet;

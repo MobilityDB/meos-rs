@@ -27,7 +27,7 @@
 // The documentation of each member is the catalog's prose.
 #![allow(clippy::doc_markdown)]
 
-use super::{ops, DateSpanSet, TsTzSpan};
+use super::{ops, DateSpanSet, TsTzSet, TsTzSpan};
 use crate::ParseError;
 use chrono::{DateTime, TimeDelta, Utc};
 use std::{ffi::c_void, hash::Hash, hash::Hasher, ptr};
@@ -259,10 +259,11 @@ impl TsTzSpanSet {
         unsafe { meos_call!(meos_sys::spanset_hash_extended(self.inner(), seed.into())) }
     }
 
-    /// Return the intersection of a span set and a span.
+    /// Return the intersection of a span set and a set.
     ///
     /// Over each operand type `ops::Intersection` is implemented for.
     #[doc(alias = "intersection_spanset_timestamptz")]
+    #[doc(alias = "intersection_spanset_set")]
     #[doc(alias = "intersection_spanset_span")]
     #[doc(alias = "intersection_spanset_spanset")]
     pub fn intersection<O: ops::Intersection<TsTzSpanSet>>(&self, other: O) -> O::Output {
@@ -348,10 +349,11 @@ impl TsTzSpanSet {
         )
     }
 
-    /// Return the difference of a span set and a span.
+    /// Return the difference of a span set and a set.
     ///
     /// Over each operand type `ops::Minus` is implemented for.
     #[doc(alias = "minus_spanset_timestamptz")]
+    #[doc(alias = "minus_spanset_set")]
     #[doc(alias = "minus_spanset_span")]
     #[doc(alias = "minus_spanset_spanset")]
     pub fn minus<O: ops::Minus<TsTzSpanSet>>(&self, other: O) -> O::Output {
@@ -547,6 +549,26 @@ impl TsTzSpanSet {
         })
     }
 
+    /// Return the set of timestamps of a span set.
+    #[doc(alias = "tstzspanset_timestamps")]
+    pub fn timestamps(&self) -> TsTzSet {
+        TsTzSet::from_inner(unsafe { meos_call!(meos_sys::tstzspanset_timestamps(self.inner())) })
+    }
+
+    /// Return in the last argument the n-th timestamptz of a span set.
+    #[doc(alias = "tstzspanset_timestamptz_n")]
+    pub fn timestamptz_n(&self, n: impl Into<i32>) -> Option<DateTime<Utc>> {
+        let mut result: meos_sys::TimestampTz = 0;
+        unsafe {
+            meos_call!(meos_sys::tstzspanset_timestamptz_n(
+                self.inner(),
+                n.into(),
+                &raw mut result
+            ))
+        }
+        .then(|| crate::utils::from_meos_timestamp(result))
+    }
+
     /// Convert a timestamptz span set into a date span set.
     #[doc(alias = "tstzspanset_to_datespanset")]
     pub fn to_datespanset(&self) -> DateSpanSet {
@@ -568,10 +590,11 @@ impl TsTzSpanSet {
         })
     }
 
-    /// Return the union of a span set and a span.
+    /// Return the union of a span set and a set.
     ///
     /// Over each operand type `ops::Union` is implemented for.
     #[doc(alias = "union_spanset_timestamptz")]
+    #[doc(alias = "union_spanset_set")]
     #[doc(alias = "union_spanset_span")]
     #[doc(alias = "union_spanset_spanset")]
     pub fn union<O: ops::Union<TsTzSpanSet>>(&self, other: O) -> O::Output {
@@ -623,5 +646,19 @@ impl Ord for TsTzSpanSet {
 impl Hash for TsTzSpanSet {
     fn hash<H: Hasher>(&self, state: &mut H) {
         state.write_u32(unsafe { meos_call!(meos_sys::spanset_hash(self.inner())) });
+    }
+}
+
+impl std::fmt::Display for TsTzSpanSet {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        crate::utils::write_meos_text(f, |digits, size| unsafe {
+            meos_sys::spanset_out(self.inner(), digits, size)
+        })
+    }
+}
+
+impl std::fmt::Debug for TsTzSpanSet {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        std::fmt::Display::fmt(self, f)
     }
 }

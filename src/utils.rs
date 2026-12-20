@@ -174,6 +174,26 @@ pub(crate) unsafe fn take_meos_bytes(bytes: *mut u8, size: usize) -> Vec<u8> {
     owned
 }
 
+/// Reads a text MEOS allocated as a `String`, then frees it, as `take_meos_string` reads a string.
+pub(crate) fn take_text(ctext: *mut meos_sys::text) -> String {
+    let ctext = Owned::new(ctext);
+    unsafe {
+        let cstr = meos_call!(meos_sys::text_to_cstring(ctext.as_ptr()));
+        let string = std::ffi::CStr::from_ptr(cstr).to_str().unwrap();
+        let result = string.to_owned();
+
+        libc::free(cstr.cast());
+
+        result
+    }
+}
+
+/// Converts `string` to a text MEOS allocated, which the returned owner frees.
+pub(crate) fn to_ctext(string: &str) -> Owned<meos_sys::text> {
+    let cstr = std::ffi::CString::new(string).unwrap();
+    Owned::new(unsafe { meos_call!(meos_sys::cstring_to_text(cstr.as_ptr())) })
+}
+
 /// Casts an instant through `unix_us_to_timestamptz`, as `GoMEOS`'s `DatetimeToTimestamptz` does.
 pub(crate) fn to_meos_timestamp<Tz: TimeZone>(dt: &DateTime<Tz>) -> i64 {
     unsafe { meos_call!(meos_sys::unix_us_to_timestamptz(dt.timestamp_micros())) }

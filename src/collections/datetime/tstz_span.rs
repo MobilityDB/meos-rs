@@ -23,11 +23,7 @@
  *
  *****************************************************************************/
 
-use crate::utils::take_meos_string;
-use std::{
-    fmt::Debug,
-    ops::{BitAnd, Range, RangeInclusive},
-};
+use std::ops::{BitAnd, Range, RangeInclusive};
 
 use chrono::{DateTime, TimeDelta, TimeZone, Utc};
 
@@ -352,25 +348,6 @@ impl<Tz: TimeZone> From<RangeInclusive<DateTime<Tz>>> for TsTzSpan {
             ))
         };
         Self::from_inner(inner)
-    }
-}
-
-impl std::fmt::Display for TsTzSpan {
-    /// Writes the value as MEOS writes it, which `FromStr` reads, its floats with 15 decimal
-    /// digits or the precision of the format, as `{:.3}` states.
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        crate::utils::write_meos_text(f, |digits, size| unsafe {
-            meos_sys::span_out(self.inner(), digits, size)
-        })
-    }
-}
-
-impl Debug for TsTzSpan {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        let mut size = 0;
-        let out_str = unsafe { meos_call!(meos_sys::span_out(self.inner(), 0, &raw mut size)) };
-        let string = unsafe { take_meos_string(out_str, size) }.ok_or(std::fmt::Error)?;
-        f.write_str(&string)
     }
 }
 

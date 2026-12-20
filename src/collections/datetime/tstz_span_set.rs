@@ -23,12 +23,10 @@
  *
  *****************************************************************************/
 
-use crate::utils::take_meos_string;
 
 use chrono::DateTime;
 use chrono::TimeDelta;
 use chrono::Utc;
-use std::fmt::Debug;
 use std::ops::{BitAnd, BitOr};
 
 use crate::collections::base::{Collection, SpanSet, impl_collection, impl_iterator};
@@ -269,25 +267,6 @@ impl std::str::FromStr for TsTzSpanSet {
     fn from_str(string: &str) -> Result<Self, Self::Err> {
         crate::read_text(string, |text| unsafe { meos_sys::tstzspanset_in(text) })
             .map(Self::from_inner)
-    }
-}
-
-impl std::fmt::Display for TsTzSpanSet {
-    /// Writes the value as MEOS writes it, which `FromStr` reads, its floats with 15 decimal
-    /// digits or the precision of the format, as `{:.3}` states.
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        crate::utils::write_meos_text(f, |digits, size| unsafe {
-            meos_sys::spanset_out(self.inner(), digits, size)
-        })
-    }
-}
-
-impl Debug for TsTzSpanSet {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        let mut size = 0;
-        let out_str = unsafe { meos_call!(meos_sys::spanset_out(self.inner(), 0, &raw mut size)) };
-        let string = unsafe { take_meos_string(out_str, size) }.ok_or(std::fmt::Error)?;
-        f.write_str(&string)
     }
 }
 

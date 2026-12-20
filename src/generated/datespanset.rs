@@ -27,7 +27,7 @@
 // The documentation of each member is the catalog's prose.
 #![allow(clippy::doc_markdown)]
 
-use super::{ops, DateSpan, TsTzSpanSet};
+use super::{ops, DateSet, DateSpan, TsTzSpanSet};
 use crate::ParseError;
 use chrono::{NaiveDate, TimeDelta};
 use std::{ffi::c_void, hash::Hash, hash::Hasher, ptr};
@@ -184,6 +184,26 @@ impl DateSpanSet {
         unsafe { O::contains_of(self.inner(), other) }
     }
 
+    /// Return in the last argument the n-th date of a date span set.
+    #[doc(alias = "datespanset_date_n")]
+    pub fn date_n(&self, n: impl Into<i32>) -> Option<NaiveDate> {
+        let mut result: meos_sys::DateADT = 0;
+        unsafe {
+            meos_call!(meos_sys::datespanset_date_n(
+                self.inner(),
+                n.into(),
+                &raw mut result
+            ))
+        }
+        .then(|| crate::utils::from_meos_date(result))
+    }
+
+    /// Return the set of dates of a span set.
+    #[doc(alias = "datespanset_dates")]
+    pub fn dates(&self) -> DateSet {
+        DateSet::from_inner(unsafe { meos_call!(meos_sys::datespanset_dates(self.inner())) })
+    }
+
     /// Return the distance in days between a date span set and a span.
     ///
     /// Over each operand type `ops::Distance` is implemented for.
@@ -261,6 +281,7 @@ impl DateSpanSet {
     ///
     /// Over each operand type `ops::Intersection` is implemented for.
     #[doc(alias = "intersection_spanset_date")]
+    #[doc(alias = "intersection_spanset_set")]
     #[doc(alias = "intersection_spanset_span")]
     #[doc(alias = "intersection_spanset_spanset")]
     pub fn intersection<O: ops::Intersection<DateSpanSet>>(&self, other: O) -> O::Output {
@@ -350,6 +371,7 @@ impl DateSpanSet {
     ///
     /// Over each operand type `ops::Minus` is implemented for.
     #[doc(alias = "minus_spanset_date")]
+    #[doc(alias = "minus_spanset_set")]
     #[doc(alias = "minus_spanset_span")]
     #[doc(alias = "minus_spanset_spanset")]
     pub fn minus<O: ops::Minus<DateSpanSet>>(&self, other: O) -> O::Output {
@@ -550,6 +572,7 @@ impl DateSpanSet {
     ///
     /// Over each operand type `ops::Union` is implemented for.
     #[doc(alias = "union_spanset_date")]
+    #[doc(alias = "union_spanset_set")]
     #[doc(alias = "union_spanset_span")]
     #[doc(alias = "union_spanset_spanset")]
     pub fn union<O: ops::Union<DateSpanSet>>(&self, other: O) -> O::Output {
@@ -601,5 +624,19 @@ impl Ord for DateSpanSet {
 impl Hash for DateSpanSet {
     fn hash<H: Hasher>(&self, state: &mut H) {
         state.write_u32(unsafe { meos_call!(meos_sys::spanset_hash(self.inner())) });
+    }
+}
+
+impl std::fmt::Display for DateSpanSet {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        crate::utils::write_meos_text(f, |digits, size| unsafe {
+            meos_sys::spanset_out(self.inner(), digits, size)
+        })
+    }
+}
+
+impl std::fmt::Debug for DateSpanSet {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        std::fmt::Display::fmt(self, f)
     }
 }

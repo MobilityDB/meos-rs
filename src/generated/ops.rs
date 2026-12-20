@@ -29,8 +29,8 @@
 #![allow(clippy::doc_markdown)]
 
 use super::{
-    BigIntSpan, BigIntSpanSet, DateSpan, DateSpanSet, FloatSpan, FloatSpanSet, IntSpan, IntSpanSet,
-    TsTzSpan, TsTzSpanSet,
+    BigIntSet, BigIntSpan, BigIntSpanSet, DateSet, DateSpan, DateSpanSet, FloatSet, FloatSpan,
+    FloatSpanSet, IntSet, IntSpan, IntSpanSet, TextSet, TsTzSet, TsTzSpan, TsTzSpanSet,
 };
 use chrono::{DateTime, NaiveDate, TimeDelta, Utc};
 
@@ -41,12 +41,20 @@ pub trait Class {
     type Ptr;
 }
 
+impl Class for BigIntSet {
+    type Ptr = *const meos_sys::Set;
+}
+
 impl Class for BigIntSpan {
     type Ptr = *const meos_sys::Span;
 }
 
 impl Class for BigIntSpanSet {
     type Ptr = *const meos_sys::SpanSet;
+}
+
+impl Class for DateSet {
+    type Ptr = *const meos_sys::Set;
 }
 
 impl Class for DateSpan {
@@ -57,6 +65,10 @@ impl Class for DateSpanSet {
     type Ptr = *const meos_sys::SpanSet;
 }
 
+impl Class for FloatSet {
+    type Ptr = *const meos_sys::Set;
+}
+
 impl Class for FloatSpan {
     type Ptr = *const meos_sys::Span;
 }
@@ -65,12 +77,24 @@ impl Class for FloatSpanSet {
     type Ptr = *const meos_sys::SpanSet;
 }
 
+impl Class for IntSet {
+    type Ptr = *const meos_sys::Set;
+}
+
 impl Class for IntSpan {
     type Ptr = *const meos_sys::Span;
 }
 
 impl Class for IntSpanSet {
     type Ptr = *const meos_sys::SpanSet;
+}
+
+impl Class for TextSet {
+    type Ptr = *const meos_sys::Set;
+}
+
+impl Class for TsTzSet {
+    type Ptr = *const meos_sys::Set;
 }
 
 impl Class for TsTzSpan {
@@ -463,6 +487,74 @@ pub trait After<R: Class> {
     unsafe fn after_of(receiver: R::Ptr, other: Self) -> Self::Output;
 }
 
+impl After<DateSet> for NaiveDate {
+    type Output = bool;
+    unsafe fn after_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let d = other;
+        unsafe {
+            meos_call!(meos_sys::after_set_date(
+                receiver,
+                crate::utils::to_meos_date(d)
+            ))
+        }
+    }
+}
+
+impl After<DateSet> for &'_ NaiveDate {
+    type Output = bool;
+    unsafe fn after_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let d = *other;
+        unsafe {
+            meos_call!(meos_sys::after_set_date(
+                receiver,
+                crate::utils::to_meos_date(d)
+            ))
+        }
+    }
+}
+
+impl After<DateSet> for &'_ DateSet {
+    type Output = bool;
+    unsafe fn after_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let s2 = other;
+        unsafe { meos_call!(meos_sys::right_set_set(receiver, s2.inner())) }
+    }
+}
+
+impl After<TsTzSet> for DateTime<Utc> {
+    type Output = bool;
+    unsafe fn after_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let t = other;
+        unsafe {
+            meos_call!(meos_sys::after_set_timestamptz(
+                receiver,
+                crate::utils::to_meos_timestamp(&t)
+            ))
+        }
+    }
+}
+
+impl After<TsTzSet> for &'_ DateTime<Utc> {
+    type Output = bool;
+    unsafe fn after_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let t = *other;
+        unsafe {
+            meos_call!(meos_sys::after_set_timestamptz(
+                receiver,
+                crate::utils::to_meos_timestamp(&t)
+            ))
+        }
+    }
+}
+
+impl After<TsTzSet> for &'_ TsTzSet {
+    type Output = bool;
+    unsafe fn after_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let s2 = other;
+        unsafe { meos_call!(meos_sys::right_set_set(receiver, s2.inner())) }
+    }
+}
+
 impl After<DateSpan> for NaiveDate {
     type Output = bool;
     unsafe fn after_of(receiver: *const meos_sys::Span, other: Self) -> Self::Output {
@@ -640,6 +732,74 @@ pub trait Before<R: Class> {
     /// # Safety
     /// `receiver` points to a live value of the class `R`.
     unsafe fn before_of(receiver: R::Ptr, other: Self) -> Self::Output;
+}
+
+impl Before<DateSet> for NaiveDate {
+    type Output = bool;
+    unsafe fn before_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let d = other;
+        unsafe {
+            meos_call!(meos_sys::before_set_date(
+                receiver,
+                crate::utils::to_meos_date(d)
+            ))
+        }
+    }
+}
+
+impl Before<DateSet> for &'_ NaiveDate {
+    type Output = bool;
+    unsafe fn before_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let d = *other;
+        unsafe {
+            meos_call!(meos_sys::before_set_date(
+                receiver,
+                crate::utils::to_meos_date(d)
+            ))
+        }
+    }
+}
+
+impl Before<DateSet> for &'_ DateSet {
+    type Output = bool;
+    unsafe fn before_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let s2 = other;
+        unsafe { meos_call!(meos_sys::left_set_set(receiver, s2.inner())) }
+    }
+}
+
+impl Before<TsTzSet> for DateTime<Utc> {
+    type Output = bool;
+    unsafe fn before_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let t = other;
+        unsafe {
+            meos_call!(meos_sys::before_set_timestamptz(
+                receiver,
+                crate::utils::to_meos_timestamp(&t)
+            ))
+        }
+    }
+}
+
+impl Before<TsTzSet> for &'_ DateTime<Utc> {
+    type Output = bool;
+    unsafe fn before_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let t = *other;
+        unsafe {
+            meos_call!(meos_sys::before_set_timestamptz(
+                receiver,
+                crate::utils::to_meos_timestamp(&t)
+            ))
+        }
+    }
+}
+
+impl Before<TsTzSet> for &'_ TsTzSet {
+    type Output = bool;
+    unsafe fn before_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let s2 = other;
+        unsafe { meos_call!(meos_sys::left_set_set(receiver, s2.inner())) }
+    }
 }
 
 impl Before<DateSpan> for NaiveDate {
@@ -990,6 +1150,163 @@ pub trait Contains<R: Class> {
     /// # Safety
     /// `receiver` points to a live value of the class `R`.
     unsafe fn contains_of(receiver: R::Ptr, other: Self) -> Self::Output;
+}
+
+impl Contains<BigIntSet> for i64 {
+    type Output = bool;
+    unsafe fn contains_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let i = other;
+        unsafe { meos_call!(meos_sys::contains_set_bigint(receiver, i)) }
+    }
+}
+
+impl Contains<BigIntSet> for &'_ i64 {
+    type Output = bool;
+    unsafe fn contains_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let i = *other;
+        unsafe { meos_call!(meos_sys::contains_set_bigint(receiver, i)) }
+    }
+}
+
+impl Contains<BigIntSet> for &'_ BigIntSet {
+    type Output = bool;
+    unsafe fn contains_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let s2 = other;
+        unsafe { meos_call!(meos_sys::contains_set_set(receiver, s2.inner())) }
+    }
+}
+
+impl Contains<DateSet> for NaiveDate {
+    type Output = bool;
+    unsafe fn contains_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let d = other;
+        unsafe {
+            meos_call!(meos_sys::contains_set_date(
+                receiver,
+                crate::utils::to_meos_date(d)
+            ))
+        }
+    }
+}
+
+impl Contains<DateSet> for &'_ NaiveDate {
+    type Output = bool;
+    unsafe fn contains_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let d = *other;
+        unsafe {
+            meos_call!(meos_sys::contains_set_date(
+                receiver,
+                crate::utils::to_meos_date(d)
+            ))
+        }
+    }
+}
+
+impl Contains<DateSet> for &'_ DateSet {
+    type Output = bool;
+    unsafe fn contains_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let s2 = other;
+        unsafe { meos_call!(meos_sys::contains_set_set(receiver, s2.inner())) }
+    }
+}
+
+impl Contains<FloatSet> for f64 {
+    type Output = bool;
+    unsafe fn contains_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let d = other;
+        unsafe { meos_call!(meos_sys::contains_set_float(receiver, d)) }
+    }
+}
+
+impl Contains<FloatSet> for &'_ f64 {
+    type Output = bool;
+    unsafe fn contains_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let d = *other;
+        unsafe { meos_call!(meos_sys::contains_set_float(receiver, d)) }
+    }
+}
+
+impl Contains<FloatSet> for &'_ FloatSet {
+    type Output = bool;
+    unsafe fn contains_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let s2 = other;
+        unsafe { meos_call!(meos_sys::contains_set_set(receiver, s2.inner())) }
+    }
+}
+
+impl Contains<IntSet> for i32 {
+    type Output = bool;
+    unsafe fn contains_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let i = other;
+        unsafe { meos_call!(meos_sys::contains_set_int(receiver, i)) }
+    }
+}
+
+impl Contains<IntSet> for &'_ i32 {
+    type Output = bool;
+    unsafe fn contains_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let i = *other;
+        unsafe { meos_call!(meos_sys::contains_set_int(receiver, i)) }
+    }
+}
+
+impl Contains<IntSet> for &'_ IntSet {
+    type Output = bool;
+    unsafe fn contains_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let s2 = other;
+        unsafe { meos_call!(meos_sys::contains_set_set(receiver, s2.inner())) }
+    }
+}
+
+impl Contains<TextSet> for &'_ str {
+    type Output = bool;
+    unsafe fn contains_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let t = other;
+        let t = crate::utils::to_ctext(t);
+        unsafe { meos_call!(meos_sys::contains_set_text(receiver, t.as_ptr())) }
+    }
+}
+
+impl Contains<TextSet> for &'_ TextSet {
+    type Output = bool;
+    unsafe fn contains_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let s2 = other;
+        unsafe { meos_call!(meos_sys::contains_set_set(receiver, s2.inner())) }
+    }
+}
+
+impl Contains<TsTzSet> for DateTime<Utc> {
+    type Output = bool;
+    unsafe fn contains_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let t = other;
+        unsafe {
+            meos_call!(meos_sys::contains_set_timestamptz(
+                receiver,
+                crate::utils::to_meos_timestamp(&t)
+            ))
+        }
+    }
+}
+
+impl Contains<TsTzSet> for &'_ DateTime<Utc> {
+    type Output = bool;
+    unsafe fn contains_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let t = *other;
+        unsafe {
+            meos_call!(meos_sys::contains_set_timestamptz(
+                receiver,
+                crate::utils::to_meos_timestamp(&t)
+            ))
+        }
+    }
+}
+
+impl Contains<TsTzSet> for &'_ TsTzSet {
+    type Output = bool;
+    unsafe fn contains_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let s2 = other;
+        unsafe { meos_call!(meos_sys::contains_set_set(receiver, s2.inner())) }
+    }
 }
 
 impl Contains<BigIntSpan> for i64 {
@@ -1361,6 +1678,242 @@ pub trait Distance<R: Class> {
     /// # Safety
     /// `receiver` points to a live value of the class `R`.
     unsafe fn distance_of(receiver: R::Ptr, other: Self) -> Self::Output;
+}
+
+impl Distance<BigIntSet> for &'_ BigIntSet {
+    type Output = i64;
+    unsafe fn distance_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let s2 = other;
+        unsafe { meos_call!(meos_sys::distance_bigintset_bigintset(receiver, s2.inner())) }
+    }
+}
+
+impl Distance<BigIntSet> for &'_ BigIntSpan {
+    type Output = i64;
+    unsafe fn distance_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let s = other;
+        unsafe { meos_call!(meos_sys::distance_bigintset_bigintspan(receiver, s.inner())) }
+    }
+}
+
+impl Distance<BigIntSet> for &'_ BigIntSpanSet {
+    type Output = i64;
+    unsafe fn distance_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let ss = other;
+        unsafe {
+            meos_call!(meos_sys::distance_bigintset_bigintspanset(
+                receiver,
+                ss.inner()
+            ))
+        }
+    }
+}
+
+impl Distance<BigIntSet> for i64 {
+    type Output = i64;
+    unsafe fn distance_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let i = other;
+        unsafe { meos_call!(meos_sys::distance_set_bigint(receiver, i)) }
+    }
+}
+
+impl Distance<BigIntSet> for &'_ i64 {
+    type Output = i64;
+    unsafe fn distance_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let i = *other;
+        unsafe { meos_call!(meos_sys::distance_set_bigint(receiver, i)) }
+    }
+}
+
+impl Distance<DateSet> for &'_ DateSet {
+    type Output = i32;
+    unsafe fn distance_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let s2 = other;
+        unsafe { meos_call!(meos_sys::distance_dateset_dateset(receiver, s2.inner())) }
+    }
+}
+
+impl Distance<DateSet> for &'_ DateSpan {
+    type Output = i32;
+    unsafe fn distance_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let s = other;
+        unsafe { meos_call!(meos_sys::distance_dateset_datespan(receiver, s.inner())) }
+    }
+}
+
+impl Distance<DateSet> for &'_ DateSpanSet {
+    type Output = i32;
+    unsafe fn distance_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let ss = other;
+        unsafe { meos_call!(meos_sys::distance_dateset_datespanset(receiver, ss.inner())) }
+    }
+}
+
+impl Distance<DateSet> for NaiveDate {
+    type Output = i32;
+    unsafe fn distance_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let d = other;
+        unsafe {
+            meos_call!(meos_sys::distance_set_date(
+                receiver,
+                crate::utils::to_meos_date(d)
+            ))
+        }
+    }
+}
+
+impl Distance<DateSet> for &'_ NaiveDate {
+    type Output = i32;
+    unsafe fn distance_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let d = *other;
+        unsafe {
+            meos_call!(meos_sys::distance_set_date(
+                receiver,
+                crate::utils::to_meos_date(d)
+            ))
+        }
+    }
+}
+
+impl Distance<FloatSet> for &'_ FloatSet {
+    type Output = f64;
+    unsafe fn distance_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let s2 = other;
+        unsafe { meos_call!(meos_sys::distance_floatset_floatset(receiver, s2.inner())) }
+    }
+}
+
+impl Distance<FloatSet> for &'_ FloatSpan {
+    type Output = f64;
+    unsafe fn distance_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let s = other;
+        unsafe { meos_call!(meos_sys::distance_floatset_floatspan(receiver, s.inner())) }
+    }
+}
+
+impl Distance<FloatSet> for &'_ FloatSpanSet {
+    type Output = f64;
+    unsafe fn distance_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let ss = other;
+        unsafe {
+            meos_call!(meos_sys::distance_floatset_floatspanset(
+                receiver,
+                ss.inner()
+            ))
+        }
+    }
+}
+
+impl Distance<FloatSet> for f64 {
+    type Output = f64;
+    unsafe fn distance_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let d = other;
+        unsafe { meos_call!(meos_sys::distance_set_float(receiver, d)) }
+    }
+}
+
+impl Distance<FloatSet> for &'_ f64 {
+    type Output = f64;
+    unsafe fn distance_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let d = *other;
+        unsafe { meos_call!(meos_sys::distance_set_float(receiver, d)) }
+    }
+}
+
+impl Distance<IntSet> for &'_ IntSet {
+    type Output = i32;
+    unsafe fn distance_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let s2 = other;
+        unsafe { meos_call!(meos_sys::distance_intset_intset(receiver, s2.inner())) }
+    }
+}
+
+impl Distance<IntSet> for &'_ IntSpan {
+    type Output = i32;
+    unsafe fn distance_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let s = other;
+        unsafe { meos_call!(meos_sys::distance_intset_intspan(receiver, s.inner())) }
+    }
+}
+
+impl Distance<IntSet> for &'_ IntSpanSet {
+    type Output = i32;
+    unsafe fn distance_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let ss = other;
+        unsafe { meos_call!(meos_sys::distance_intset_intspanset(receiver, ss.inner())) }
+    }
+}
+
+impl Distance<IntSet> for i32 {
+    type Output = i32;
+    unsafe fn distance_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let i = other;
+        unsafe { meos_call!(meos_sys::distance_set_int(receiver, i)) }
+    }
+}
+
+impl Distance<IntSet> for &'_ i32 {
+    type Output = i32;
+    unsafe fn distance_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let i = *other;
+        unsafe { meos_call!(meos_sys::distance_set_int(receiver, i)) }
+    }
+}
+
+impl Distance<TsTzSet> for DateTime<Utc> {
+    type Output = TimeDelta;
+    unsafe fn distance_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let t = other;
+        crate::utils::from_owned_interval(unsafe {
+            meos_call!(meos_sys::distance_set_timestamptz(
+                receiver,
+                crate::utils::to_meos_timestamp(&t)
+            ))
+        })
+    }
+}
+
+impl Distance<TsTzSet> for &'_ DateTime<Utc> {
+    type Output = TimeDelta;
+    unsafe fn distance_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let t = *other;
+        crate::utils::from_owned_interval(unsafe {
+            meos_call!(meos_sys::distance_set_timestamptz(
+                receiver,
+                crate::utils::to_meos_timestamp(&t)
+            ))
+        })
+    }
+}
+
+impl Distance<TsTzSet> for &'_ TsTzSet {
+    type Output = TimeDelta;
+    unsafe fn distance_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let s2 = other;
+        crate::utils::from_owned_interval(unsafe {
+            meos_call!(meos_sys::distance_tstzset_tstzset(receiver, s2.inner()))
+        })
+    }
+}
+
+impl Distance<TsTzSet> for &'_ TsTzSpan {
+    type Output = TimeDelta;
+    unsafe fn distance_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let s = other;
+        crate::utils::from_owned_interval(unsafe {
+            meos_call!(meos_sys::distance_tstzset_tstzspan(receiver, s.inner()))
+        })
+    }
+}
+
+impl Distance<TsTzSet> for &'_ TsTzSpanSet {
+    type Output = TimeDelta;
+    unsafe fn distance_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let ss = other;
+        crate::utils::from_owned_interval(unsafe {
+            meos_call!(meos_sys::distance_tstzset_tstzspanset(receiver, ss.inner()))
+        })
+    }
 }
 
 impl Distance<BigIntSpan> for &'_ BigIntSpan {
@@ -1738,6 +2291,285 @@ pub trait Intersection<R: Class> {
     unsafe fn intersection_of(receiver: R::Ptr, other: Self) -> Self::Output;
 }
 
+impl Intersection<BigIntSet> for i64 {
+    type Output = Option<BigIntSet>;
+    unsafe fn intersection_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let i = other;
+        BigIntSet::from_nullable(unsafe {
+            meos_call!(meos_sys::intersection_set_bigint(receiver, i))
+        })
+    }
+}
+
+impl Intersection<BigIntSet> for &'_ i64 {
+    type Output = Option<BigIntSet>;
+    unsafe fn intersection_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let i = *other;
+        BigIntSet::from_nullable(unsafe {
+            meos_call!(meos_sys::intersection_set_bigint(receiver, i))
+        })
+    }
+}
+
+impl Intersection<BigIntSet> for &'_ BigIntSet {
+    type Output = Option<BigIntSet>;
+    unsafe fn intersection_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let s2 = other;
+        BigIntSet::from_nullable(unsafe {
+            meos_call!(meos_sys::intersection_set_set(receiver, s2.inner()))
+        })
+    }
+}
+
+impl Intersection<BigIntSet> for &'_ BigIntSpan {
+    type Output = Option<BigIntSpanSet>;
+    unsafe fn intersection_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let s = other;
+        BigIntSpanSet::from_nullable(unsafe {
+            meos_call!(meos_sys::intersection_set_span(receiver, s.inner()))
+        })
+    }
+}
+
+impl Intersection<BigIntSet> for &'_ BigIntSpanSet {
+    type Output = Option<BigIntSpanSet>;
+    unsafe fn intersection_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let ss = other;
+        BigIntSpanSet::from_nullable(unsafe {
+            meos_call!(meos_sys::intersection_set_spanset(receiver, ss.inner()))
+        })
+    }
+}
+
+impl Intersection<DateSet> for NaiveDate {
+    type Output = Option<DateSet>;
+    unsafe fn intersection_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let d = other;
+        DateSet::from_nullable(unsafe {
+            meos_call!(meos_sys::intersection_set_date(
+                receiver,
+                crate::utils::to_meos_date(d)
+            ))
+        })
+    }
+}
+
+impl Intersection<DateSet> for &'_ NaiveDate {
+    type Output = Option<DateSet>;
+    unsafe fn intersection_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let d = *other;
+        DateSet::from_nullable(unsafe {
+            meos_call!(meos_sys::intersection_set_date(
+                receiver,
+                crate::utils::to_meos_date(d)
+            ))
+        })
+    }
+}
+
+impl Intersection<DateSet> for &'_ DateSet {
+    type Output = Option<DateSet>;
+    unsafe fn intersection_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let s2 = other;
+        DateSet::from_nullable(unsafe {
+            meos_call!(meos_sys::intersection_set_set(receiver, s2.inner()))
+        })
+    }
+}
+
+impl Intersection<DateSet> for &'_ DateSpan {
+    type Output = Option<DateSpanSet>;
+    unsafe fn intersection_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let s = other;
+        DateSpanSet::from_nullable(unsafe {
+            meos_call!(meos_sys::intersection_set_span(receiver, s.inner()))
+        })
+    }
+}
+
+impl Intersection<DateSet> for &'_ DateSpanSet {
+    type Output = Option<DateSpanSet>;
+    unsafe fn intersection_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let ss = other;
+        DateSpanSet::from_nullable(unsafe {
+            meos_call!(meos_sys::intersection_set_spanset(receiver, ss.inner()))
+        })
+    }
+}
+
+impl Intersection<FloatSet> for f64 {
+    type Output = Option<FloatSet>;
+    unsafe fn intersection_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let d = other;
+        FloatSet::from_nullable(unsafe {
+            meos_call!(meos_sys::intersection_set_float(receiver, d))
+        })
+    }
+}
+
+impl Intersection<FloatSet> for &'_ f64 {
+    type Output = Option<FloatSet>;
+    unsafe fn intersection_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let d = *other;
+        FloatSet::from_nullable(unsafe {
+            meos_call!(meos_sys::intersection_set_float(receiver, d))
+        })
+    }
+}
+
+impl Intersection<FloatSet> for &'_ FloatSet {
+    type Output = Option<FloatSet>;
+    unsafe fn intersection_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let s2 = other;
+        FloatSet::from_nullable(unsafe {
+            meos_call!(meos_sys::intersection_set_set(receiver, s2.inner()))
+        })
+    }
+}
+
+impl Intersection<FloatSet> for &'_ FloatSpan {
+    type Output = Option<FloatSpanSet>;
+    unsafe fn intersection_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let s = other;
+        FloatSpanSet::from_nullable(unsafe {
+            meos_call!(meos_sys::intersection_set_span(receiver, s.inner()))
+        })
+    }
+}
+
+impl Intersection<FloatSet> for &'_ FloatSpanSet {
+    type Output = Option<FloatSpanSet>;
+    unsafe fn intersection_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let ss = other;
+        FloatSpanSet::from_nullable(unsafe {
+            meos_call!(meos_sys::intersection_set_spanset(receiver, ss.inner()))
+        })
+    }
+}
+
+impl Intersection<IntSet> for i32 {
+    type Output = Option<IntSet>;
+    unsafe fn intersection_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let i = other;
+        IntSet::from_nullable(unsafe { meos_call!(meos_sys::intersection_set_int(receiver, i)) })
+    }
+}
+
+impl Intersection<IntSet> for &'_ i32 {
+    type Output = Option<IntSet>;
+    unsafe fn intersection_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let i = *other;
+        IntSet::from_nullable(unsafe { meos_call!(meos_sys::intersection_set_int(receiver, i)) })
+    }
+}
+
+impl Intersection<IntSet> for &'_ IntSet {
+    type Output = Option<IntSet>;
+    unsafe fn intersection_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let s2 = other;
+        IntSet::from_nullable(unsafe {
+            meos_call!(meos_sys::intersection_set_set(receiver, s2.inner()))
+        })
+    }
+}
+
+impl Intersection<IntSet> for &'_ IntSpan {
+    type Output = Option<IntSpanSet>;
+    unsafe fn intersection_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let s = other;
+        IntSpanSet::from_nullable(unsafe {
+            meos_call!(meos_sys::intersection_set_span(receiver, s.inner()))
+        })
+    }
+}
+
+impl Intersection<IntSet> for &'_ IntSpanSet {
+    type Output = Option<IntSpanSet>;
+    unsafe fn intersection_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let ss = other;
+        IntSpanSet::from_nullable(unsafe {
+            meos_call!(meos_sys::intersection_set_spanset(receiver, ss.inner()))
+        })
+    }
+}
+
+impl Intersection<TextSet> for &'_ str {
+    type Output = Option<TextSet>;
+    unsafe fn intersection_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let txt = other;
+        let txt = crate::utils::to_ctext(txt);
+        TextSet::from_nullable(unsafe {
+            meos_call!(meos_sys::intersection_set_text(receiver, txt.as_ptr()))
+        })
+    }
+}
+
+impl Intersection<TextSet> for &'_ TextSet {
+    type Output = Option<TextSet>;
+    unsafe fn intersection_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let s2 = other;
+        TextSet::from_nullable(unsafe {
+            meos_call!(meos_sys::intersection_set_set(receiver, s2.inner()))
+        })
+    }
+}
+
+impl Intersection<TsTzSet> for DateTime<Utc> {
+    type Output = Option<TsTzSet>;
+    unsafe fn intersection_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let t = other;
+        TsTzSet::from_nullable(unsafe {
+            meos_call!(meos_sys::intersection_set_timestamptz(
+                receiver,
+                crate::utils::to_meos_timestamp(&t)
+            ))
+        })
+    }
+}
+
+impl Intersection<TsTzSet> for &'_ DateTime<Utc> {
+    type Output = Option<TsTzSet>;
+    unsafe fn intersection_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let t = *other;
+        TsTzSet::from_nullable(unsafe {
+            meos_call!(meos_sys::intersection_set_timestamptz(
+                receiver,
+                crate::utils::to_meos_timestamp(&t)
+            ))
+        })
+    }
+}
+
+impl Intersection<TsTzSet> for &'_ TsTzSet {
+    type Output = Option<TsTzSet>;
+    unsafe fn intersection_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let s2 = other;
+        TsTzSet::from_nullable(unsafe {
+            meos_call!(meos_sys::intersection_set_set(receiver, s2.inner()))
+        })
+    }
+}
+
+impl Intersection<TsTzSet> for &'_ TsTzSpan {
+    type Output = Option<TsTzSpanSet>;
+    unsafe fn intersection_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let s = other;
+        TsTzSpanSet::from_nullable(unsafe {
+            meos_call!(meos_sys::intersection_set_span(receiver, s.inner()))
+        })
+    }
+}
+
+impl Intersection<TsTzSet> for &'_ TsTzSpanSet {
+    type Output = Option<TsTzSpanSet>;
+    unsafe fn intersection_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let ss = other;
+        TsTzSpanSet::from_nullable(unsafe {
+            meos_call!(meos_sys::intersection_set_spanset(receiver, ss.inner()))
+        })
+    }
+}
+
 impl Intersection<BigIntSpan> for i64 {
     type Output = Option<BigIntSpan>;
     unsafe fn intersection_of(receiver: *const meos_sys::Span, other: Self) -> Self::Output {
@@ -1754,6 +2586,16 @@ impl Intersection<BigIntSpan> for &'_ i64 {
         let i = *other;
         BigIntSpan::from_nullable(unsafe {
             meos_call!(meos_sys::intersection_span_bigint(receiver, i))
+        })
+    }
+}
+
+impl Intersection<BigIntSpan> for &'_ BigIntSet {
+    type Output = Option<BigIntSpanSet>;
+    unsafe fn intersection_of(receiver: *const meos_sys::Span, other: Self) -> Self::Output {
+        let set = other;
+        BigIntSpanSet::from_nullable(unsafe {
+            meos_call!(meos_sys::intersection_span_set(receiver, set.inner()))
         })
     }
 }
@@ -1804,6 +2646,16 @@ impl Intersection<DateSpan> for &'_ NaiveDate {
     }
 }
 
+impl Intersection<DateSpan> for &'_ DateSet {
+    type Output = Option<DateSpanSet>;
+    unsafe fn intersection_of(receiver: *const meos_sys::Span, other: Self) -> Self::Output {
+        let set = other;
+        DateSpanSet::from_nullable(unsafe {
+            meos_call!(meos_sys::intersection_span_set(receiver, set.inner()))
+        })
+    }
+}
+
 impl Intersection<DateSpan> for &'_ DateSpan {
     type Output = Option<DateSpan>;
     unsafe fn intersection_of(receiver: *const meos_sys::Span, other: Self) -> Self::Output {
@@ -1844,6 +2696,16 @@ impl Intersection<FloatSpan> for &'_ f64 {
     }
 }
 
+impl Intersection<FloatSpan> for &'_ FloatSet {
+    type Output = Option<FloatSpanSet>;
+    unsafe fn intersection_of(receiver: *const meos_sys::Span, other: Self) -> Self::Output {
+        let set = other;
+        FloatSpanSet::from_nullable(unsafe {
+            meos_call!(meos_sys::intersection_span_set(receiver, set.inner()))
+        })
+    }
+}
+
 impl Intersection<FloatSpan> for &'_ FloatSpan {
     type Output = Option<FloatSpan>;
     unsafe fn intersection_of(receiver: *const meos_sys::Span, other: Self) -> Self::Output {
@@ -1877,6 +2739,16 @@ impl Intersection<IntSpan> for &'_ i32 {
     unsafe fn intersection_of(receiver: *const meos_sys::Span, other: Self) -> Self::Output {
         let i = *other;
         IntSpan::from_nullable(unsafe { meos_call!(meos_sys::intersection_span_int(receiver, i)) })
+    }
+}
+
+impl Intersection<IntSpan> for &'_ IntSet {
+    type Output = Option<IntSpanSet>;
+    unsafe fn intersection_of(receiver: *const meos_sys::Span, other: Self) -> Self::Output {
+        let set = other;
+        IntSpanSet::from_nullable(unsafe {
+            meos_call!(meos_sys::intersection_span_set(receiver, set.inner()))
+        })
     }
 }
 
@@ -1926,6 +2798,16 @@ impl Intersection<TsTzSpan> for &'_ DateTime<Utc> {
     }
 }
 
+impl Intersection<TsTzSpan> for &'_ TsTzSet {
+    type Output = Option<TsTzSpanSet>;
+    unsafe fn intersection_of(receiver: *const meos_sys::Span, other: Self) -> Self::Output {
+        let set = other;
+        TsTzSpanSet::from_nullable(unsafe {
+            meos_call!(meos_sys::intersection_span_set(receiver, set.inner()))
+        })
+    }
+}
+
 impl Intersection<TsTzSpan> for &'_ TsTzSpan {
     type Output = Option<TsTzSpan>;
     unsafe fn intersection_of(receiver: *const meos_sys::Span, other: Self) -> Self::Output {
@@ -1962,6 +2844,16 @@ impl Intersection<BigIntSpanSet> for &'_ i64 {
         let i = *other;
         BigIntSpanSet::from_nullable(unsafe {
             meos_call!(meos_sys::intersection_spanset_bigint(receiver, i))
+        })
+    }
+}
+
+impl Intersection<BigIntSpanSet> for &'_ BigIntSet {
+    type Output = Option<BigIntSpanSet>;
+    unsafe fn intersection_of(receiver: *const meos_sys::SpanSet, other: Self) -> Self::Output {
+        let set = other;
+        BigIntSpanSet::from_nullable(unsafe {
+            meos_call!(meos_sys::intersection_spanset_set(receiver, set.inner()))
         })
     }
 }
@@ -2015,6 +2907,16 @@ impl Intersection<DateSpanSet> for &'_ NaiveDate {
     }
 }
 
+impl Intersection<DateSpanSet> for &'_ DateSet {
+    type Output = Option<DateSpanSet>;
+    unsafe fn intersection_of(receiver: *const meos_sys::SpanSet, other: Self) -> Self::Output {
+        let set = other;
+        DateSpanSet::from_nullable(unsafe {
+            meos_call!(meos_sys::intersection_spanset_set(receiver, set.inner()))
+        })
+    }
+}
+
 impl Intersection<DateSpanSet> for &'_ DateSpan {
     type Output = Option<DateSpanSet>;
     unsafe fn intersection_of(receiver: *const meos_sys::SpanSet, other: Self) -> Self::Output {
@@ -2058,6 +2960,16 @@ impl Intersection<FloatSpanSet> for &'_ f64 {
     }
 }
 
+impl Intersection<FloatSpanSet> for &'_ FloatSet {
+    type Output = Option<FloatSpanSet>;
+    unsafe fn intersection_of(receiver: *const meos_sys::SpanSet, other: Self) -> Self::Output {
+        let set = other;
+        FloatSpanSet::from_nullable(unsafe {
+            meos_call!(meos_sys::intersection_spanset_set(receiver, set.inner()))
+        })
+    }
+}
+
 impl Intersection<FloatSpanSet> for &'_ FloatSpan {
     type Output = Option<FloatSpanSet>;
     unsafe fn intersection_of(receiver: *const meos_sys::SpanSet, other: Self) -> Self::Output {
@@ -2097,6 +3009,16 @@ impl Intersection<IntSpanSet> for &'_ i32 {
         let i = *other;
         IntSpanSet::from_nullable(unsafe {
             meos_call!(meos_sys::intersection_spanset_int(receiver, i))
+        })
+    }
+}
+
+impl Intersection<IntSpanSet> for &'_ IntSet {
+    type Output = Option<IntSpanSet>;
+    unsafe fn intersection_of(receiver: *const meos_sys::SpanSet, other: Self) -> Self::Output {
+        let set = other;
+        IntSpanSet::from_nullable(unsafe {
+            meos_call!(meos_sys::intersection_spanset_set(receiver, set.inner()))
         })
     }
 }
@@ -2150,6 +3072,16 @@ impl Intersection<TsTzSpanSet> for &'_ DateTime<Utc> {
     }
 }
 
+impl Intersection<TsTzSpanSet> for &'_ TsTzSet {
+    type Output = Option<TsTzSpanSet>;
+    unsafe fn intersection_of(receiver: *const meos_sys::SpanSet, other: Self) -> Self::Output {
+        let set = other;
+        TsTzSpanSet::from_nullable(unsafe {
+            meos_call!(meos_sys::intersection_spanset_set(receiver, set.inner()))
+        })
+    }
+}
+
 impl Intersection<TsTzSpanSet> for &'_ TsTzSpan {
     type Output = Option<TsTzSpanSet>;
     unsafe fn intersection_of(receiver: *const meos_sys::SpanSet, other: Self) -> Self::Output {
@@ -2182,6 +3114,95 @@ pub trait Left<R: Class> {
     /// # Safety
     /// `receiver` points to a live value of the class `R`.
     unsafe fn left_of(receiver: R::Ptr, other: Self) -> Self::Output;
+}
+
+impl Left<BigIntSet> for i64 {
+    type Output = bool;
+    unsafe fn left_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let i = other;
+        unsafe { meos_call!(meos_sys::left_set_bigint(receiver, i)) }
+    }
+}
+
+impl Left<BigIntSet> for &'_ i64 {
+    type Output = bool;
+    unsafe fn left_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let i = *other;
+        unsafe { meos_call!(meos_sys::left_set_bigint(receiver, i)) }
+    }
+}
+
+impl Left<BigIntSet> for &'_ BigIntSet {
+    type Output = bool;
+    unsafe fn left_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let s2 = other;
+        unsafe { meos_call!(meos_sys::left_set_set(receiver, s2.inner())) }
+    }
+}
+
+impl Left<FloatSet> for f64 {
+    type Output = bool;
+    unsafe fn left_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let d = other;
+        unsafe { meos_call!(meos_sys::left_set_float(receiver, d)) }
+    }
+}
+
+impl Left<FloatSet> for &'_ f64 {
+    type Output = bool;
+    unsafe fn left_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let d = *other;
+        unsafe { meos_call!(meos_sys::left_set_float(receiver, d)) }
+    }
+}
+
+impl Left<FloatSet> for &'_ FloatSet {
+    type Output = bool;
+    unsafe fn left_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let s2 = other;
+        unsafe { meos_call!(meos_sys::left_set_set(receiver, s2.inner())) }
+    }
+}
+
+impl Left<IntSet> for i32 {
+    type Output = bool;
+    unsafe fn left_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let i = other;
+        unsafe { meos_call!(meos_sys::left_set_int(receiver, i)) }
+    }
+}
+
+impl Left<IntSet> for &'_ i32 {
+    type Output = bool;
+    unsafe fn left_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let i = *other;
+        unsafe { meos_call!(meos_sys::left_set_int(receiver, i)) }
+    }
+}
+
+impl Left<IntSet> for &'_ IntSet {
+    type Output = bool;
+    unsafe fn left_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let s2 = other;
+        unsafe { meos_call!(meos_sys::left_set_set(receiver, s2.inner())) }
+    }
+}
+
+impl Left<TextSet> for &'_ str {
+    type Output = bool;
+    unsafe fn left_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let txt = other;
+        let txt = crate::utils::to_ctext(txt);
+        unsafe { meos_call!(meos_sys::left_set_text(receiver, txt.as_ptr())) }
+    }
+}
+
+impl Left<TextSet> for &'_ TextSet {
+    type Output = bool;
+    unsafe fn left_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let s2 = other;
+        unsafe { meos_call!(meos_sys::left_set_set(receiver, s2.inner())) }
+    }
 }
 
 impl Left<BigIntSpan> for i64 {
@@ -2451,6 +3472,269 @@ pub trait Minus<R: Class> {
     unsafe fn minus_of(receiver: R::Ptr, other: Self) -> Self::Output;
 }
 
+impl Minus<BigIntSet> for i64 {
+    type Output = Option<BigIntSet>;
+    unsafe fn minus_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let i = other;
+        BigIntSet::from_nullable(unsafe { meos_call!(meos_sys::minus_set_bigint(receiver, i)) })
+    }
+}
+
+impl Minus<BigIntSet> for &'_ i64 {
+    type Output = Option<BigIntSet>;
+    unsafe fn minus_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let i = *other;
+        BigIntSet::from_nullable(unsafe { meos_call!(meos_sys::minus_set_bigint(receiver, i)) })
+    }
+}
+
+impl Minus<BigIntSet> for &'_ BigIntSet {
+    type Output = Option<BigIntSet>;
+    unsafe fn minus_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let s2 = other;
+        BigIntSet::from_nullable(unsafe {
+            meos_call!(meos_sys::minus_set_set(receiver, s2.inner()))
+        })
+    }
+}
+
+impl Minus<BigIntSet> for &'_ BigIntSpan {
+    type Output = Option<BigIntSpanSet>;
+    unsafe fn minus_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let s = other;
+        BigIntSpanSet::from_nullable(unsafe {
+            meos_call!(meos_sys::minus_set_span(receiver, s.inner()))
+        })
+    }
+}
+
+impl Minus<BigIntSet> for &'_ BigIntSpanSet {
+    type Output = Option<BigIntSpanSet>;
+    unsafe fn minus_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let ss = other;
+        BigIntSpanSet::from_nullable(unsafe {
+            meos_call!(meos_sys::minus_set_spanset(receiver, ss.inner()))
+        })
+    }
+}
+
+impl Minus<DateSet> for NaiveDate {
+    type Output = Option<DateSet>;
+    unsafe fn minus_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let d = other;
+        DateSet::from_nullable(unsafe {
+            meos_call!(meos_sys::minus_set_date(
+                receiver,
+                crate::utils::to_meos_date(d)
+            ))
+        })
+    }
+}
+
+impl Minus<DateSet> for &'_ NaiveDate {
+    type Output = Option<DateSet>;
+    unsafe fn minus_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let d = *other;
+        DateSet::from_nullable(unsafe {
+            meos_call!(meos_sys::minus_set_date(
+                receiver,
+                crate::utils::to_meos_date(d)
+            ))
+        })
+    }
+}
+
+impl Minus<DateSet> for &'_ DateSet {
+    type Output = Option<DateSet>;
+    unsafe fn minus_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let s2 = other;
+        DateSet::from_nullable(unsafe { meos_call!(meos_sys::minus_set_set(receiver, s2.inner())) })
+    }
+}
+
+impl Minus<DateSet> for &'_ DateSpan {
+    type Output = Option<DateSpanSet>;
+    unsafe fn minus_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let s = other;
+        DateSpanSet::from_nullable(unsafe {
+            meos_call!(meos_sys::minus_set_span(receiver, s.inner()))
+        })
+    }
+}
+
+impl Minus<DateSet> for &'_ DateSpanSet {
+    type Output = Option<DateSpanSet>;
+    unsafe fn minus_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let ss = other;
+        DateSpanSet::from_nullable(unsafe {
+            meos_call!(meos_sys::minus_set_spanset(receiver, ss.inner()))
+        })
+    }
+}
+
+impl Minus<FloatSet> for f64 {
+    type Output = Option<FloatSet>;
+    unsafe fn minus_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let d = other;
+        FloatSet::from_nullable(unsafe { meos_call!(meos_sys::minus_set_float(receiver, d)) })
+    }
+}
+
+impl Minus<FloatSet> for &'_ f64 {
+    type Output = Option<FloatSet>;
+    unsafe fn minus_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let d = *other;
+        FloatSet::from_nullable(unsafe { meos_call!(meos_sys::minus_set_float(receiver, d)) })
+    }
+}
+
+impl Minus<FloatSet> for &'_ FloatSet {
+    type Output = Option<FloatSet>;
+    unsafe fn minus_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let s2 = other;
+        FloatSet::from_nullable(unsafe {
+            meos_call!(meos_sys::minus_set_set(receiver, s2.inner()))
+        })
+    }
+}
+
+impl Minus<FloatSet> for &'_ FloatSpan {
+    type Output = Option<FloatSpanSet>;
+    unsafe fn minus_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let s = other;
+        FloatSpanSet::from_nullable(unsafe {
+            meos_call!(meos_sys::minus_set_span(receiver, s.inner()))
+        })
+    }
+}
+
+impl Minus<FloatSet> for &'_ FloatSpanSet {
+    type Output = Option<FloatSpanSet>;
+    unsafe fn minus_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let ss = other;
+        FloatSpanSet::from_nullable(unsafe {
+            meos_call!(meos_sys::minus_set_spanset(receiver, ss.inner()))
+        })
+    }
+}
+
+impl Minus<IntSet> for i32 {
+    type Output = Option<IntSet>;
+    unsafe fn minus_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let i = other;
+        IntSet::from_nullable(unsafe { meos_call!(meos_sys::minus_set_int(receiver, i)) })
+    }
+}
+
+impl Minus<IntSet> for &'_ i32 {
+    type Output = Option<IntSet>;
+    unsafe fn minus_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let i = *other;
+        IntSet::from_nullable(unsafe { meos_call!(meos_sys::minus_set_int(receiver, i)) })
+    }
+}
+
+impl Minus<IntSet> for &'_ IntSet {
+    type Output = Option<IntSet>;
+    unsafe fn minus_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let s2 = other;
+        IntSet::from_nullable(unsafe { meos_call!(meos_sys::minus_set_set(receiver, s2.inner())) })
+    }
+}
+
+impl Minus<IntSet> for &'_ IntSpan {
+    type Output = Option<IntSpanSet>;
+    unsafe fn minus_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let s = other;
+        IntSpanSet::from_nullable(unsafe {
+            meos_call!(meos_sys::minus_set_span(receiver, s.inner()))
+        })
+    }
+}
+
+impl Minus<IntSet> for &'_ IntSpanSet {
+    type Output = Option<IntSpanSet>;
+    unsafe fn minus_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let ss = other;
+        IntSpanSet::from_nullable(unsafe {
+            meos_call!(meos_sys::minus_set_spanset(receiver, ss.inner()))
+        })
+    }
+}
+
+impl Minus<TextSet> for &'_ str {
+    type Output = Option<TextSet>;
+    unsafe fn minus_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let txt = other;
+        let txt = crate::utils::to_ctext(txt);
+        TextSet::from_nullable(unsafe {
+            meos_call!(meos_sys::minus_set_text(receiver, txt.as_ptr()))
+        })
+    }
+}
+
+impl Minus<TextSet> for &'_ TextSet {
+    type Output = Option<TextSet>;
+    unsafe fn minus_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let s2 = other;
+        TextSet::from_nullable(unsafe { meos_call!(meos_sys::minus_set_set(receiver, s2.inner())) })
+    }
+}
+
+impl Minus<TsTzSet> for DateTime<Utc> {
+    type Output = Option<TsTzSet>;
+    unsafe fn minus_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let t = other;
+        TsTzSet::from_nullable(unsafe {
+            meos_call!(meos_sys::minus_set_timestamptz(
+                receiver,
+                crate::utils::to_meos_timestamp(&t)
+            ))
+        })
+    }
+}
+
+impl Minus<TsTzSet> for &'_ DateTime<Utc> {
+    type Output = Option<TsTzSet>;
+    unsafe fn minus_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let t = *other;
+        TsTzSet::from_nullable(unsafe {
+            meos_call!(meos_sys::minus_set_timestamptz(
+                receiver,
+                crate::utils::to_meos_timestamp(&t)
+            ))
+        })
+    }
+}
+
+impl Minus<TsTzSet> for &'_ TsTzSet {
+    type Output = Option<TsTzSet>;
+    unsafe fn minus_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let s2 = other;
+        TsTzSet::from_nullable(unsafe { meos_call!(meos_sys::minus_set_set(receiver, s2.inner())) })
+    }
+}
+
+impl Minus<TsTzSet> for &'_ TsTzSpan {
+    type Output = Option<TsTzSpanSet>;
+    unsafe fn minus_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let s = other;
+        TsTzSpanSet::from_nullable(unsafe {
+            meos_call!(meos_sys::minus_set_span(receiver, s.inner()))
+        })
+    }
+}
+
+impl Minus<TsTzSet> for &'_ TsTzSpanSet {
+    type Output = Option<TsTzSpanSet>;
+    unsafe fn minus_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let ss = other;
+        TsTzSpanSet::from_nullable(unsafe {
+            meos_call!(meos_sys::minus_set_spanset(receiver, ss.inner()))
+        })
+    }
+}
+
 impl Minus<BigIntSpan> for i64 {
     type Output = Option<BigIntSpanSet>;
     unsafe fn minus_of(receiver: *const meos_sys::Span, other: Self) -> Self::Output {
@@ -2467,6 +3751,16 @@ impl Minus<BigIntSpan> for &'_ i64 {
         let i = *other;
         BigIntSpanSet::from_nullable(unsafe {
             meos_call!(meos_sys::minus_span_bigint(receiver, i))
+        })
+    }
+}
+
+impl Minus<BigIntSpan> for &'_ BigIntSet {
+    type Output = Option<BigIntSpanSet>;
+    unsafe fn minus_of(receiver: *const meos_sys::Span, other: Self) -> Self::Output {
+        let set = other;
+        BigIntSpanSet::from_nullable(unsafe {
+            meos_call!(meos_sys::minus_span_set(receiver, set.inner()))
         })
     }
 }
@@ -2517,6 +3811,16 @@ impl Minus<DateSpan> for &'_ NaiveDate {
     }
 }
 
+impl Minus<DateSpan> for &'_ DateSet {
+    type Output = Option<DateSpanSet>;
+    unsafe fn minus_of(receiver: *const meos_sys::Span, other: Self) -> Self::Output {
+        let set = other;
+        DateSpanSet::from_nullable(unsafe {
+            meos_call!(meos_sys::minus_span_set(receiver, set.inner()))
+        })
+    }
+}
+
 impl Minus<DateSpan> for &'_ DateSpan {
     type Output = Option<DateSpanSet>;
     unsafe fn minus_of(receiver: *const meos_sys::Span, other: Self) -> Self::Output {
@@ -2553,6 +3857,16 @@ impl Minus<FloatSpan> for &'_ f64 {
     }
 }
 
+impl Minus<FloatSpan> for &'_ FloatSet {
+    type Output = Option<FloatSpanSet>;
+    unsafe fn minus_of(receiver: *const meos_sys::Span, other: Self) -> Self::Output {
+        let set = other;
+        FloatSpanSet::from_nullable(unsafe {
+            meos_call!(meos_sys::minus_span_set(receiver, set.inner()))
+        })
+    }
+}
+
 impl Minus<FloatSpan> for &'_ FloatSpan {
     type Output = Option<FloatSpanSet>;
     unsafe fn minus_of(receiver: *const meos_sys::Span, other: Self) -> Self::Output {
@@ -2586,6 +3900,16 @@ impl Minus<IntSpan> for &'_ i32 {
     unsafe fn minus_of(receiver: *const meos_sys::Span, other: Self) -> Self::Output {
         let i = *other;
         IntSpanSet::from_nullable(unsafe { meos_call!(meos_sys::minus_span_int(receiver, i)) })
+    }
+}
+
+impl Minus<IntSpan> for &'_ IntSet {
+    type Output = Option<IntSpanSet>;
+    unsafe fn minus_of(receiver: *const meos_sys::Span, other: Self) -> Self::Output {
+        let set = other;
+        IntSpanSet::from_nullable(unsafe {
+            meos_call!(meos_sys::minus_span_set(receiver, set.inner()))
+        })
     }
 }
 
@@ -2635,6 +3959,16 @@ impl Minus<TsTzSpan> for &'_ DateTime<Utc> {
     }
 }
 
+impl Minus<TsTzSpan> for &'_ TsTzSet {
+    type Output = Option<TsTzSpanSet>;
+    unsafe fn minus_of(receiver: *const meos_sys::Span, other: Self) -> Self::Output {
+        let set = other;
+        TsTzSpanSet::from_nullable(unsafe {
+            meos_call!(meos_sys::minus_span_set(receiver, set.inner()))
+        })
+    }
+}
+
 impl Minus<TsTzSpan> for &'_ TsTzSpan {
     type Output = Option<TsTzSpanSet>;
     unsafe fn minus_of(receiver: *const meos_sys::Span, other: Self) -> Self::Output {
@@ -2671,6 +4005,16 @@ impl Minus<BigIntSpanSet> for &'_ i64 {
         let i = *other;
         BigIntSpanSet::from_nullable(unsafe {
             meos_call!(meos_sys::minus_spanset_bigint(receiver, i))
+        })
+    }
+}
+
+impl Minus<BigIntSpanSet> for &'_ BigIntSet {
+    type Output = Option<BigIntSpanSet>;
+    unsafe fn minus_of(receiver: *const meos_sys::SpanSet, other: Self) -> Self::Output {
+        let set = other;
+        BigIntSpanSet::from_nullable(unsafe {
+            meos_call!(meos_sys::minus_spanset_set(receiver, set.inner()))
         })
     }
 }
@@ -2721,6 +4065,16 @@ impl Minus<DateSpanSet> for &'_ NaiveDate {
     }
 }
 
+impl Minus<DateSpanSet> for &'_ DateSet {
+    type Output = Option<DateSpanSet>;
+    unsafe fn minus_of(receiver: *const meos_sys::SpanSet, other: Self) -> Self::Output {
+        let set = other;
+        DateSpanSet::from_nullable(unsafe {
+            meos_call!(meos_sys::minus_spanset_set(receiver, set.inner()))
+        })
+    }
+}
+
 impl Minus<DateSpanSet> for &'_ DateSpan {
     type Output = Option<DateSpanSet>;
     unsafe fn minus_of(receiver: *const meos_sys::SpanSet, other: Self) -> Self::Output {
@@ -2761,6 +4115,16 @@ impl Minus<FloatSpanSet> for &'_ f64 {
     }
 }
 
+impl Minus<FloatSpanSet> for &'_ FloatSet {
+    type Output = Option<FloatSpanSet>;
+    unsafe fn minus_of(receiver: *const meos_sys::SpanSet, other: Self) -> Self::Output {
+        let set = other;
+        FloatSpanSet::from_nullable(unsafe {
+            meos_call!(meos_sys::minus_spanset_set(receiver, set.inner()))
+        })
+    }
+}
+
 impl Minus<FloatSpanSet> for &'_ FloatSpan {
     type Output = Option<FloatSpanSet>;
     unsafe fn minus_of(receiver: *const meos_sys::SpanSet, other: Self) -> Self::Output {
@@ -2794,6 +4158,16 @@ impl Minus<IntSpanSet> for &'_ i32 {
     unsafe fn minus_of(receiver: *const meos_sys::SpanSet, other: Self) -> Self::Output {
         let i = *other;
         IntSpanSet::from_nullable(unsafe { meos_call!(meos_sys::minus_spanset_int(receiver, i)) })
+    }
+}
+
+impl Minus<IntSpanSet> for &'_ IntSet {
+    type Output = Option<IntSpanSet>;
+    unsafe fn minus_of(receiver: *const meos_sys::SpanSet, other: Self) -> Self::Output {
+        let set = other;
+        IntSpanSet::from_nullable(unsafe {
+            meos_call!(meos_sys::minus_spanset_set(receiver, set.inner()))
+        })
     }
 }
 
@@ -2843,6 +4217,16 @@ impl Minus<TsTzSpanSet> for &'_ DateTime<Utc> {
     }
 }
 
+impl Minus<TsTzSpanSet> for &'_ TsTzSet {
+    type Output = Option<TsTzSpanSet>;
+    unsafe fn minus_of(receiver: *const meos_sys::SpanSet, other: Self) -> Self::Output {
+        let set = other;
+        TsTzSpanSet::from_nullable(unsafe {
+            meos_call!(meos_sys::minus_spanset_set(receiver, set.inner()))
+        })
+    }
+}
+
 impl Minus<TsTzSpanSet> for &'_ TsTzSpan {
     type Output = Option<TsTzSpanSet>;
     unsafe fn minus_of(receiver: *const meos_sys::SpanSet, other: Self) -> Self::Output {
@@ -2872,6 +4256,74 @@ pub trait Overafter<R: Class> {
     /// # Safety
     /// `receiver` points to a live value of the class `R`.
     unsafe fn overafter_of(receiver: R::Ptr, other: Self) -> Self::Output;
+}
+
+impl Overafter<DateSet> for NaiveDate {
+    type Output = bool;
+    unsafe fn overafter_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let d = other;
+        unsafe {
+            meos_call!(meos_sys::overafter_set_date(
+                receiver,
+                crate::utils::to_meos_date(d)
+            ))
+        }
+    }
+}
+
+impl Overafter<DateSet> for &'_ NaiveDate {
+    type Output = bool;
+    unsafe fn overafter_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let d = *other;
+        unsafe {
+            meos_call!(meos_sys::overafter_set_date(
+                receiver,
+                crate::utils::to_meos_date(d)
+            ))
+        }
+    }
+}
+
+impl Overafter<DateSet> for &'_ DateSet {
+    type Output = bool;
+    unsafe fn overafter_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let s2 = other;
+        unsafe { meos_call!(meos_sys::overright_set_set(receiver, s2.inner())) }
+    }
+}
+
+impl Overafter<TsTzSet> for DateTime<Utc> {
+    type Output = bool;
+    unsafe fn overafter_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let t = other;
+        unsafe {
+            meos_call!(meos_sys::overafter_set_timestamptz(
+                receiver,
+                crate::utils::to_meos_timestamp(&t)
+            ))
+        }
+    }
+}
+
+impl Overafter<TsTzSet> for &'_ DateTime<Utc> {
+    type Output = bool;
+    unsafe fn overafter_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let t = *other;
+        unsafe {
+            meos_call!(meos_sys::overafter_set_timestamptz(
+                receiver,
+                crate::utils::to_meos_timestamp(&t)
+            ))
+        }
+    }
+}
+
+impl Overafter<TsTzSet> for &'_ TsTzSet {
+    type Output = bool;
+    unsafe fn overafter_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let s2 = other;
+        unsafe { meos_call!(meos_sys::overright_set_set(receiver, s2.inner())) }
+    }
 }
 
 impl Overafter<DateSpan> for NaiveDate {
@@ -3051,6 +4503,74 @@ pub trait Overbefore<R: Class> {
     /// # Safety
     /// `receiver` points to a live value of the class `R`.
     unsafe fn overbefore_of(receiver: R::Ptr, other: Self) -> Self::Output;
+}
+
+impl Overbefore<DateSet> for NaiveDate {
+    type Output = bool;
+    unsafe fn overbefore_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let d = other;
+        unsafe {
+            meos_call!(meos_sys::overbefore_set_date(
+                receiver,
+                crate::utils::to_meos_date(d)
+            ))
+        }
+    }
+}
+
+impl Overbefore<DateSet> for &'_ NaiveDate {
+    type Output = bool;
+    unsafe fn overbefore_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let d = *other;
+        unsafe {
+            meos_call!(meos_sys::overbefore_set_date(
+                receiver,
+                crate::utils::to_meos_date(d)
+            ))
+        }
+    }
+}
+
+impl Overbefore<DateSet> for &'_ DateSet {
+    type Output = bool;
+    unsafe fn overbefore_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let s2 = other;
+        unsafe { meos_call!(meos_sys::overleft_set_set(receiver, s2.inner())) }
+    }
+}
+
+impl Overbefore<TsTzSet> for DateTime<Utc> {
+    type Output = bool;
+    unsafe fn overbefore_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let t = other;
+        unsafe {
+            meos_call!(meos_sys::overbefore_set_timestamptz(
+                receiver,
+                crate::utils::to_meos_timestamp(&t)
+            ))
+        }
+    }
+}
+
+impl Overbefore<TsTzSet> for &'_ DateTime<Utc> {
+    type Output = bool;
+    unsafe fn overbefore_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let t = *other;
+        unsafe {
+            meos_call!(meos_sys::overbefore_set_timestamptz(
+                receiver,
+                crate::utils::to_meos_timestamp(&t)
+            ))
+        }
+    }
+}
+
+impl Overbefore<TsTzSet> for &'_ TsTzSet {
+    type Output = bool;
+    unsafe fn overbefore_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let s2 = other;
+        unsafe { meos_call!(meos_sys::overleft_set_set(receiver, s2.inner())) }
+    }
 }
 
 impl Overbefore<DateSpan> for NaiveDate {
@@ -3403,6 +4923,95 @@ pub trait Overleft<R: Class> {
     unsafe fn overleft_of(receiver: R::Ptr, other: Self) -> Self::Output;
 }
 
+impl Overleft<BigIntSet> for i64 {
+    type Output = bool;
+    unsafe fn overleft_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let i = other;
+        unsafe { meos_call!(meos_sys::overleft_set_bigint(receiver, i)) }
+    }
+}
+
+impl Overleft<BigIntSet> for &'_ i64 {
+    type Output = bool;
+    unsafe fn overleft_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let i = *other;
+        unsafe { meos_call!(meos_sys::overleft_set_bigint(receiver, i)) }
+    }
+}
+
+impl Overleft<BigIntSet> for &'_ BigIntSet {
+    type Output = bool;
+    unsafe fn overleft_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let s2 = other;
+        unsafe { meos_call!(meos_sys::overleft_set_set(receiver, s2.inner())) }
+    }
+}
+
+impl Overleft<FloatSet> for f64 {
+    type Output = bool;
+    unsafe fn overleft_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let d = other;
+        unsafe { meos_call!(meos_sys::overleft_set_float(receiver, d)) }
+    }
+}
+
+impl Overleft<FloatSet> for &'_ f64 {
+    type Output = bool;
+    unsafe fn overleft_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let d = *other;
+        unsafe { meos_call!(meos_sys::overleft_set_float(receiver, d)) }
+    }
+}
+
+impl Overleft<FloatSet> for &'_ FloatSet {
+    type Output = bool;
+    unsafe fn overleft_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let s2 = other;
+        unsafe { meos_call!(meos_sys::overleft_set_set(receiver, s2.inner())) }
+    }
+}
+
+impl Overleft<IntSet> for i32 {
+    type Output = bool;
+    unsafe fn overleft_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let i = other;
+        unsafe { meos_call!(meos_sys::overleft_set_int(receiver, i)) }
+    }
+}
+
+impl Overleft<IntSet> for &'_ i32 {
+    type Output = bool;
+    unsafe fn overleft_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let i = *other;
+        unsafe { meos_call!(meos_sys::overleft_set_int(receiver, i)) }
+    }
+}
+
+impl Overleft<IntSet> for &'_ IntSet {
+    type Output = bool;
+    unsafe fn overleft_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let s2 = other;
+        unsafe { meos_call!(meos_sys::overleft_set_set(receiver, s2.inner())) }
+    }
+}
+
+impl Overleft<TextSet> for &'_ str {
+    type Output = bool;
+    unsafe fn overleft_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let txt = other;
+        let txt = crate::utils::to_ctext(txt);
+        unsafe { meos_call!(meos_sys::overleft_set_text(receiver, txt.as_ptr())) }
+    }
+}
+
+impl Overleft<TextSet> for &'_ TextSet {
+    type Output = bool;
+    unsafe fn overleft_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let s2 = other;
+        unsafe { meos_call!(meos_sys::overleft_set_set(receiver, s2.inner())) }
+    }
+}
+
 impl Overleft<BigIntSpan> for i64 {
     type Output = bool;
     unsafe fn overleft_of(receiver: *const meos_sys::Span, other: Self) -> Self::Output {
@@ -3668,6 +5277,95 @@ pub trait Overright<R: Class> {
     /// # Safety
     /// `receiver` points to a live value of the class `R`.
     unsafe fn overright_of(receiver: R::Ptr, other: Self) -> Self::Output;
+}
+
+impl Overright<BigIntSet> for i64 {
+    type Output = bool;
+    unsafe fn overright_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let i = other;
+        unsafe { meos_call!(meos_sys::overright_set_bigint(receiver, i)) }
+    }
+}
+
+impl Overright<BigIntSet> for &'_ i64 {
+    type Output = bool;
+    unsafe fn overright_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let i = *other;
+        unsafe { meos_call!(meos_sys::overright_set_bigint(receiver, i)) }
+    }
+}
+
+impl Overright<BigIntSet> for &'_ BigIntSet {
+    type Output = bool;
+    unsafe fn overright_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let s2 = other;
+        unsafe { meos_call!(meos_sys::overright_set_set(receiver, s2.inner())) }
+    }
+}
+
+impl Overright<FloatSet> for f64 {
+    type Output = bool;
+    unsafe fn overright_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let d = other;
+        unsafe { meos_call!(meos_sys::overright_set_float(receiver, d)) }
+    }
+}
+
+impl Overright<FloatSet> for &'_ f64 {
+    type Output = bool;
+    unsafe fn overright_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let d = *other;
+        unsafe { meos_call!(meos_sys::overright_set_float(receiver, d)) }
+    }
+}
+
+impl Overright<FloatSet> for &'_ FloatSet {
+    type Output = bool;
+    unsafe fn overright_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let s2 = other;
+        unsafe { meos_call!(meos_sys::overright_set_set(receiver, s2.inner())) }
+    }
+}
+
+impl Overright<IntSet> for i32 {
+    type Output = bool;
+    unsafe fn overright_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let i = other;
+        unsafe { meos_call!(meos_sys::overright_set_int(receiver, i)) }
+    }
+}
+
+impl Overright<IntSet> for &'_ i32 {
+    type Output = bool;
+    unsafe fn overright_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let i = *other;
+        unsafe { meos_call!(meos_sys::overright_set_int(receiver, i)) }
+    }
+}
+
+impl Overright<IntSet> for &'_ IntSet {
+    type Output = bool;
+    unsafe fn overright_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let s2 = other;
+        unsafe { meos_call!(meos_sys::overright_set_set(receiver, s2.inner())) }
+    }
+}
+
+impl Overright<TextSet> for &'_ str {
+    type Output = bool;
+    unsafe fn overright_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let txt = other;
+        let txt = crate::utils::to_ctext(txt);
+        unsafe { meos_call!(meos_sys::overright_set_text(receiver, txt.as_ptr())) }
+    }
+}
+
+impl Overright<TextSet> for &'_ TextSet {
+    type Output = bool;
+    unsafe fn overright_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let s2 = other;
+        unsafe { meos_call!(meos_sys::overright_set_set(receiver, s2.inner())) }
+    }
 }
 
 impl Overright<BigIntSpan> for i64 {
@@ -3937,6 +5635,95 @@ pub trait Right<R: Class> {
     unsafe fn right_of(receiver: R::Ptr, other: Self) -> Self::Output;
 }
 
+impl Right<BigIntSet> for i64 {
+    type Output = bool;
+    unsafe fn right_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let i = other;
+        unsafe { meos_call!(meos_sys::right_set_bigint(receiver, i)) }
+    }
+}
+
+impl Right<BigIntSet> for &'_ i64 {
+    type Output = bool;
+    unsafe fn right_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let i = *other;
+        unsafe { meos_call!(meos_sys::right_set_bigint(receiver, i)) }
+    }
+}
+
+impl Right<BigIntSet> for &'_ BigIntSet {
+    type Output = bool;
+    unsafe fn right_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let s2 = other;
+        unsafe { meos_call!(meos_sys::right_set_set(receiver, s2.inner())) }
+    }
+}
+
+impl Right<FloatSet> for f64 {
+    type Output = bool;
+    unsafe fn right_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let d = other;
+        unsafe { meos_call!(meos_sys::right_set_float(receiver, d)) }
+    }
+}
+
+impl Right<FloatSet> for &'_ f64 {
+    type Output = bool;
+    unsafe fn right_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let d = *other;
+        unsafe { meos_call!(meos_sys::right_set_float(receiver, d)) }
+    }
+}
+
+impl Right<FloatSet> for &'_ FloatSet {
+    type Output = bool;
+    unsafe fn right_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let s2 = other;
+        unsafe { meos_call!(meos_sys::right_set_set(receiver, s2.inner())) }
+    }
+}
+
+impl Right<IntSet> for i32 {
+    type Output = bool;
+    unsafe fn right_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let i = other;
+        unsafe { meos_call!(meos_sys::right_set_int(receiver, i)) }
+    }
+}
+
+impl Right<IntSet> for &'_ i32 {
+    type Output = bool;
+    unsafe fn right_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let i = *other;
+        unsafe { meos_call!(meos_sys::right_set_int(receiver, i)) }
+    }
+}
+
+impl Right<IntSet> for &'_ IntSet {
+    type Output = bool;
+    unsafe fn right_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let s2 = other;
+        unsafe { meos_call!(meos_sys::right_set_set(receiver, s2.inner())) }
+    }
+}
+
+impl Right<TextSet> for &'_ str {
+    type Output = bool;
+    unsafe fn right_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let txt = other;
+        let txt = crate::utils::to_ctext(txt);
+        unsafe { meos_call!(meos_sys::right_set_text(receiver, txt.as_ptr())) }
+    }
+}
+
+impl Right<TextSet> for &'_ TextSet {
+    type Output = bool;
+    unsafe fn right_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let s2 = other;
+        unsafe { meos_call!(meos_sys::right_set_set(receiver, s2.inner())) }
+    }
+}
+
 impl Right<BigIntSpan> for i64 {
     type Output = bool;
     unsafe fn right_of(receiver: *const meos_sys::Span, other: Self) -> Self::Output {
@@ -4204,6 +5991,269 @@ pub trait Union<R: Class> {
     unsafe fn union_of(receiver: R::Ptr, other: Self) -> Self::Output;
 }
 
+impl Union<BigIntSet> for i64 {
+    type Output = Option<BigIntSet>;
+    unsafe fn union_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let i = other;
+        BigIntSet::from_nullable(unsafe { meos_call!(meos_sys::union_set_bigint(receiver, i)) })
+    }
+}
+
+impl Union<BigIntSet> for &'_ i64 {
+    type Output = Option<BigIntSet>;
+    unsafe fn union_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let i = *other;
+        BigIntSet::from_nullable(unsafe { meos_call!(meos_sys::union_set_bigint(receiver, i)) })
+    }
+}
+
+impl Union<BigIntSet> for &'_ BigIntSet {
+    type Output = Option<BigIntSet>;
+    unsafe fn union_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let s2 = other;
+        BigIntSet::from_nullable(unsafe {
+            meos_call!(meos_sys::union_set_set(receiver, s2.inner()))
+        })
+    }
+}
+
+impl Union<BigIntSet> for &'_ BigIntSpan {
+    type Output = Option<BigIntSpanSet>;
+    unsafe fn union_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let s = other;
+        BigIntSpanSet::from_nullable(unsafe {
+            meos_call!(meos_sys::union_set_span(receiver, s.inner()))
+        })
+    }
+}
+
+impl Union<BigIntSet> for &'_ BigIntSpanSet {
+    type Output = Option<BigIntSpanSet>;
+    unsafe fn union_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let ss = other;
+        BigIntSpanSet::from_nullable(unsafe {
+            meos_call!(meos_sys::union_set_spanset(receiver, ss.inner()))
+        })
+    }
+}
+
+impl Union<DateSet> for NaiveDate {
+    type Output = Option<DateSet>;
+    unsafe fn union_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let d = other;
+        DateSet::from_nullable(unsafe {
+            meos_call!(meos_sys::union_set_date(
+                receiver,
+                crate::utils::to_meos_date(d)
+            ))
+        })
+    }
+}
+
+impl Union<DateSet> for &'_ NaiveDate {
+    type Output = Option<DateSet>;
+    unsafe fn union_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let d = *other;
+        DateSet::from_nullable(unsafe {
+            meos_call!(meos_sys::union_set_date(
+                receiver,
+                crate::utils::to_meos_date(d)
+            ))
+        })
+    }
+}
+
+impl Union<DateSet> for &'_ DateSet {
+    type Output = Option<DateSet>;
+    unsafe fn union_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let s2 = other;
+        DateSet::from_nullable(unsafe { meos_call!(meos_sys::union_set_set(receiver, s2.inner())) })
+    }
+}
+
+impl Union<DateSet> for &'_ DateSpan {
+    type Output = Option<DateSpanSet>;
+    unsafe fn union_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let s = other;
+        DateSpanSet::from_nullable(unsafe {
+            meos_call!(meos_sys::union_set_span(receiver, s.inner()))
+        })
+    }
+}
+
+impl Union<DateSet> for &'_ DateSpanSet {
+    type Output = Option<DateSpanSet>;
+    unsafe fn union_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let ss = other;
+        DateSpanSet::from_nullable(unsafe {
+            meos_call!(meos_sys::union_set_spanset(receiver, ss.inner()))
+        })
+    }
+}
+
+impl Union<FloatSet> for f64 {
+    type Output = Option<FloatSet>;
+    unsafe fn union_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let d = other;
+        FloatSet::from_nullable(unsafe { meos_call!(meos_sys::union_set_float(receiver, d)) })
+    }
+}
+
+impl Union<FloatSet> for &'_ f64 {
+    type Output = Option<FloatSet>;
+    unsafe fn union_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let d = *other;
+        FloatSet::from_nullable(unsafe { meos_call!(meos_sys::union_set_float(receiver, d)) })
+    }
+}
+
+impl Union<FloatSet> for &'_ FloatSet {
+    type Output = Option<FloatSet>;
+    unsafe fn union_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let s2 = other;
+        FloatSet::from_nullable(unsafe {
+            meos_call!(meos_sys::union_set_set(receiver, s2.inner()))
+        })
+    }
+}
+
+impl Union<FloatSet> for &'_ FloatSpan {
+    type Output = Option<FloatSpanSet>;
+    unsafe fn union_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let s = other;
+        FloatSpanSet::from_nullable(unsafe {
+            meos_call!(meos_sys::union_set_span(receiver, s.inner()))
+        })
+    }
+}
+
+impl Union<FloatSet> for &'_ FloatSpanSet {
+    type Output = Option<FloatSpanSet>;
+    unsafe fn union_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let ss = other;
+        FloatSpanSet::from_nullable(unsafe {
+            meos_call!(meos_sys::union_set_spanset(receiver, ss.inner()))
+        })
+    }
+}
+
+impl Union<IntSet> for i32 {
+    type Output = Option<IntSet>;
+    unsafe fn union_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let i = other;
+        IntSet::from_nullable(unsafe { meos_call!(meos_sys::union_set_int(receiver, i)) })
+    }
+}
+
+impl Union<IntSet> for &'_ i32 {
+    type Output = Option<IntSet>;
+    unsafe fn union_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let i = *other;
+        IntSet::from_nullable(unsafe { meos_call!(meos_sys::union_set_int(receiver, i)) })
+    }
+}
+
+impl Union<IntSet> for &'_ IntSet {
+    type Output = Option<IntSet>;
+    unsafe fn union_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let s2 = other;
+        IntSet::from_nullable(unsafe { meos_call!(meos_sys::union_set_set(receiver, s2.inner())) })
+    }
+}
+
+impl Union<IntSet> for &'_ IntSpan {
+    type Output = Option<IntSpanSet>;
+    unsafe fn union_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let s = other;
+        IntSpanSet::from_nullable(unsafe {
+            meos_call!(meos_sys::union_set_span(receiver, s.inner()))
+        })
+    }
+}
+
+impl Union<IntSet> for &'_ IntSpanSet {
+    type Output = Option<IntSpanSet>;
+    unsafe fn union_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let ss = other;
+        IntSpanSet::from_nullable(unsafe {
+            meos_call!(meos_sys::union_set_spanset(receiver, ss.inner()))
+        })
+    }
+}
+
+impl Union<TextSet> for &'_ str {
+    type Output = Option<TextSet>;
+    unsafe fn union_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let txt = other;
+        let txt = crate::utils::to_ctext(txt);
+        TextSet::from_nullable(unsafe {
+            meos_call!(meos_sys::union_set_text(receiver, txt.as_ptr()))
+        })
+    }
+}
+
+impl Union<TextSet> for &'_ TextSet {
+    type Output = Option<TextSet>;
+    unsafe fn union_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let s2 = other;
+        TextSet::from_nullable(unsafe { meos_call!(meos_sys::union_set_set(receiver, s2.inner())) })
+    }
+}
+
+impl Union<TsTzSet> for DateTime<Utc> {
+    type Output = Option<TsTzSet>;
+    unsafe fn union_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let t = other;
+        TsTzSet::from_nullable(unsafe {
+            meos_call!(meos_sys::union_set_timestamptz(
+                receiver,
+                crate::utils::to_meos_timestamp(&t)
+            ))
+        })
+    }
+}
+
+impl Union<TsTzSet> for &'_ DateTime<Utc> {
+    type Output = Option<TsTzSet>;
+    unsafe fn union_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let t = *other;
+        TsTzSet::from_nullable(unsafe {
+            meos_call!(meos_sys::union_set_timestamptz(
+                receiver,
+                crate::utils::to_meos_timestamp(&t)
+            ))
+        })
+    }
+}
+
+impl Union<TsTzSet> for &'_ TsTzSet {
+    type Output = Option<TsTzSet>;
+    unsafe fn union_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let s2 = other;
+        TsTzSet::from_nullable(unsafe { meos_call!(meos_sys::union_set_set(receiver, s2.inner())) })
+    }
+}
+
+impl Union<TsTzSet> for &'_ TsTzSpan {
+    type Output = Option<TsTzSpanSet>;
+    unsafe fn union_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let s = other;
+        TsTzSpanSet::from_nullable(unsafe {
+            meos_call!(meos_sys::union_set_span(receiver, s.inner()))
+        })
+    }
+}
+
+impl Union<TsTzSet> for &'_ TsTzSpanSet {
+    type Output = Option<TsTzSpanSet>;
+    unsafe fn union_of(receiver: *const meos_sys::Set, other: Self) -> Self::Output {
+        let ss = other;
+        TsTzSpanSet::from_nullable(unsafe {
+            meos_call!(meos_sys::union_set_spanset(receiver, ss.inner()))
+        })
+    }
+}
+
 impl Union<BigIntSpan> for i64 {
     type Output = BigIntSpanSet;
     unsafe fn union_of(receiver: *const meos_sys::Span, other: Self) -> Self::Output {
@@ -4217,6 +6267,16 @@ impl Union<BigIntSpan> for &'_ i64 {
     unsafe fn union_of(receiver: *const meos_sys::Span, other: Self) -> Self::Output {
         let i = *other;
         BigIntSpanSet::from_inner(unsafe { meos_call!(meos_sys::union_span_bigint(receiver, i)) })
+    }
+}
+
+impl Union<BigIntSpan> for &'_ BigIntSet {
+    type Output = Option<BigIntSpanSet>;
+    unsafe fn union_of(receiver: *const meos_sys::Span, other: Self) -> Self::Output {
+        let set = other;
+        BigIntSpanSet::from_nullable(unsafe {
+            meos_call!(meos_sys::union_span_set(receiver, set.inner()))
+        })
     }
 }
 
@@ -4266,6 +6326,16 @@ impl Union<DateSpan> for &'_ NaiveDate {
     }
 }
 
+impl Union<DateSpan> for &'_ DateSet {
+    type Output = Option<DateSpanSet>;
+    unsafe fn union_of(receiver: *const meos_sys::Span, other: Self) -> Self::Output {
+        let set = other;
+        DateSpanSet::from_nullable(unsafe {
+            meos_call!(meos_sys::union_span_set(receiver, set.inner()))
+        })
+    }
+}
+
 impl Union<DateSpan> for &'_ DateSpan {
     type Output = DateSpanSet;
     unsafe fn union_of(receiver: *const meos_sys::Span, other: Self) -> Self::Output {
@@ -4302,6 +6372,16 @@ impl Union<FloatSpan> for &'_ f64 {
     }
 }
 
+impl Union<FloatSpan> for &'_ FloatSet {
+    type Output = Option<FloatSpanSet>;
+    unsafe fn union_of(receiver: *const meos_sys::Span, other: Self) -> Self::Output {
+        let set = other;
+        FloatSpanSet::from_nullable(unsafe {
+            meos_call!(meos_sys::union_span_set(receiver, set.inner()))
+        })
+    }
+}
+
 impl Union<FloatSpan> for &'_ FloatSpan {
     type Output = FloatSpanSet;
     unsafe fn union_of(receiver: *const meos_sys::Span, other: Self) -> Self::Output {
@@ -4335,6 +6415,16 @@ impl Union<IntSpan> for &'_ i32 {
     unsafe fn union_of(receiver: *const meos_sys::Span, other: Self) -> Self::Output {
         let i = *other;
         IntSpanSet::from_inner(unsafe { meos_call!(meos_sys::union_span_int(receiver, i)) })
+    }
+}
+
+impl Union<IntSpan> for &'_ IntSet {
+    type Output = Option<IntSpanSet>;
+    unsafe fn union_of(receiver: *const meos_sys::Span, other: Self) -> Self::Output {
+        let set = other;
+        IntSpanSet::from_nullable(unsafe {
+            meos_call!(meos_sys::union_span_set(receiver, set.inner()))
+        })
     }
 }
 
@@ -4384,6 +6474,16 @@ impl Union<TsTzSpan> for &'_ DateTime<Utc> {
     }
 }
 
+impl Union<TsTzSpan> for &'_ TsTzSet {
+    type Output = Option<TsTzSpanSet>;
+    unsafe fn union_of(receiver: *const meos_sys::Span, other: Self) -> Self::Output {
+        let set = other;
+        TsTzSpanSet::from_nullable(unsafe {
+            meos_call!(meos_sys::union_span_set(receiver, set.inner()))
+        })
+    }
+}
+
 impl Union<TsTzSpan> for &'_ TsTzSpan {
     type Output = TsTzSpanSet;
     unsafe fn union_of(receiver: *const meos_sys::Span, other: Self) -> Self::Output {
@@ -4420,6 +6520,16 @@ impl Union<BigIntSpanSet> for &'_ i64 {
         let i = *other;
         BigIntSpanSet::from_nullable(unsafe {
             meos_call!(meos_sys::union_spanset_bigint(receiver, i))
+        })
+    }
+}
+
+impl Union<BigIntSpanSet> for &'_ BigIntSet {
+    type Output = Option<BigIntSpanSet>;
+    unsafe fn union_of(receiver: *const meos_sys::SpanSet, other: Self) -> Self::Output {
+        let set = other;
+        BigIntSpanSet::from_nullable(unsafe {
+            meos_call!(meos_sys::union_spanset_set(receiver, set.inner()))
         })
     }
 }
@@ -4470,6 +6580,16 @@ impl Union<DateSpanSet> for &'_ NaiveDate {
     }
 }
 
+impl Union<DateSpanSet> for &'_ DateSet {
+    type Output = Option<DateSpanSet>;
+    unsafe fn union_of(receiver: *const meos_sys::SpanSet, other: Self) -> Self::Output {
+        let set = other;
+        DateSpanSet::from_nullable(unsafe {
+            meos_call!(meos_sys::union_spanset_set(receiver, set.inner()))
+        })
+    }
+}
+
 impl Union<DateSpanSet> for &'_ DateSpan {
     type Output = Option<DateSpanSet>;
     unsafe fn union_of(receiver: *const meos_sys::SpanSet, other: Self) -> Self::Output {
@@ -4510,6 +6630,16 @@ impl Union<FloatSpanSet> for &'_ f64 {
     }
 }
 
+impl Union<FloatSpanSet> for &'_ FloatSet {
+    type Output = Option<FloatSpanSet>;
+    unsafe fn union_of(receiver: *const meos_sys::SpanSet, other: Self) -> Self::Output {
+        let set = other;
+        FloatSpanSet::from_nullable(unsafe {
+            meos_call!(meos_sys::union_spanset_set(receiver, set.inner()))
+        })
+    }
+}
+
 impl Union<FloatSpanSet> for &'_ FloatSpan {
     type Output = Option<FloatSpanSet>;
     unsafe fn union_of(receiver: *const meos_sys::SpanSet, other: Self) -> Self::Output {
@@ -4543,6 +6673,16 @@ impl Union<IntSpanSet> for &'_ i32 {
     unsafe fn union_of(receiver: *const meos_sys::SpanSet, other: Self) -> Self::Output {
         let i = *other;
         IntSpanSet::from_nullable(unsafe { meos_call!(meos_sys::union_spanset_int(receiver, i)) })
+    }
+}
+
+impl Union<IntSpanSet> for &'_ IntSet {
+    type Output = Option<IntSpanSet>;
+    unsafe fn union_of(receiver: *const meos_sys::SpanSet, other: Self) -> Self::Output {
+        let set = other;
+        IntSpanSet::from_nullable(unsafe {
+            meos_call!(meos_sys::union_spanset_set(receiver, set.inner()))
+        })
     }
 }
 
@@ -4588,6 +6728,16 @@ impl Union<TsTzSpanSet> for &'_ DateTime<Utc> {
                 receiver,
                 crate::utils::to_meos_timestamp(&t)
             ))
+        })
+    }
+}
+
+impl Union<TsTzSpanSet> for &'_ TsTzSet {
+    type Output = Option<TsTzSpanSet>;
+    unsafe fn union_of(receiver: *const meos_sys::SpanSet, other: Self) -> Self::Output {
+        let set = other;
+        TsTzSpanSet::from_nullable(unsafe {
+            meos_call!(meos_sys::union_spanset_set(receiver, set.inner()))
         })
     }
 }

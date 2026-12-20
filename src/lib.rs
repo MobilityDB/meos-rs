@@ -127,7 +127,9 @@ mod srs;
 pub use srs::{srid_srs, srs_srid};
 
 mod generated;
-pub use generated::{ops, BigIntSpan, BigIntSpanSet};
+pub use generated::{
+    ops, BigIntSet, BigIntSpan, BigIntSpanSet, DateSet, FloatSet, IntSet, JsonbSet, TextSet, TsTzSet,
+};
 
 mod temporal;
 pub use temporal::*;

@@ -27,7 +27,7 @@
 // The documentation of each member is the catalog's prose.
 #![allow(clippy::doc_markdown)]
 
-use super::{ops, DateSpanSet, TsTzSpan};
+use super::{ops, DateSet, DateSpanSet, TsTzSpan};
 use crate::ParseError;
 use chrono::{NaiveDate, TimeDelta};
 use std::{ffi::c_void, hash::Hash, hash::Hasher, ptr};
@@ -253,6 +253,7 @@ impl DateSpan {
     ///
     /// Over each operand type `ops::Intersection` is implemented for.
     #[doc(alias = "intersection_span_date")]
+    #[doc(alias = "intersection_span_set")]
     #[doc(alias = "intersection_span_span")]
     #[doc(alias = "intersection_span_spanset")]
     pub fn intersection<O: ops::Intersection<DateSpan>>(&self, other: O) -> O::Output {
@@ -304,6 +305,7 @@ impl DateSpan {
     ///
     /// Over each operand type `ops::Minus` is implemented for.
     #[doc(alias = "minus_span_date")]
+    #[doc(alias = "minus_span_set")]
     #[doc(alias = "minus_span_span")]
     #[doc(alias = "minus_span_spanset")]
     pub fn minus<O: ops::Minus<DateSpan>>(&self, other: O) -> O::Output {
@@ -425,6 +427,7 @@ impl DateSpan {
     ///
     /// Over each operand type `ops::Union` is implemented for.
     #[doc(alias = "union_span_date")]
+    #[doc(alias = "union_span_set")]
     #[doc(alias = "union_span_span")]
     #[doc(alias = "union_span_spanset")]
     pub fn union<O: ops::Union<DateSpan>>(&self, other: O) -> O::Output {
@@ -442,6 +445,14 @@ impl DateSpan {
     #[doc(alias = "span_upper_inc")]
     pub fn upper_inc(&self) -> bool {
         unsafe { meos_call!(meos_sys::span_upper_inc(self.inner())) }
+    }
+
+    /// Return the dates of a date span that fall on the given days of the week.
+    #[doc(alias = "datespan_weekdays")]
+    pub fn weekdays(&self, weekdays: impl Into<i32>) -> Option<DateSet> {
+        DateSet::from_nullable(unsafe {
+            meos_call!(meos_sys::datespan_weekdays(self.inner(), weekdays.into()))
+        })
     }
 }
 
@@ -474,6 +485,20 @@ impl Ord for DateSpan {
 impl Hash for DateSpan {
     fn hash<H: Hasher>(&self, state: &mut H) {
         state.write_u32(unsafe { meos_call!(meos_sys::span_hash(self.inner())) });
+    }
+}
+
+impl std::fmt::Display for DateSpan {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        crate::utils::write_meos_text(f, |digits, size| unsafe {
+            meos_sys::span_out(self.inner(), digits, size)
+        })
+    }
+}
+
+impl std::fmt::Debug for DateSpan {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        std::fmt::Display::fmt(self, f)
     }
 }
 impl DateSpan {

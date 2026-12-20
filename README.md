@@ -157,13 +157,15 @@ This crate links dynamically to your system-installed `meos`, or can build it fr
 
 ## Generated classes
 
-The span and span-set classes (`IntSpan`, `BigIntSpan`, `FloatSpan`, `DateSpan`, `TsTzSpan` and
-their span sets) are generated from the MEOS-API catalog by `tools/objectgen.py`, as the other
+The set, span and span-set classes (`IntSet`, `BigIntSet`, `FloatSet`, `DateSet`, `TsTzSet`,
+`TextSet`, `JsonbSet`, `IntSpan`, `BigIntSpan`, `FloatSpan`, `DateSpan`, `TsTzSpan` and their span
+sets) are generated from the MEOS-API catalog by `tools/objectgen.py`, as the other
 MEOS bindings generate theirs: one method per function the catalog's object model assigns to
 the class, named after its SQL function in chapter 18 of the MobilityDB manual in snake case
 (`lower_inc`, `as_hexwkb`, `to_spanset`). An operation over several operand types is one method
 bound by its trait in `meos::ops`, so `span.contains(2.0)` and `span.contains(&other)` both
-resolve, and an answer MEOS may not give is an `Option`. `tools/objectgen-ledger.txt` lists every
+resolve; an answer MEOS may not give is an `Option`; and `Display` writes the value as the
+output function of its SQL type writes it. `tools/objectgen-ledger.txt` lists every
 member of these classes with its fate: generated, or the reason the generator leaves it out.
 Regenerate with
 

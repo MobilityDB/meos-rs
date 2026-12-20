@@ -23,9 +23,8 @@
  *
  *****************************************************************************/
 
-use crate::utils::{take_meos_string, Owned};
+use crate::utils::{take_meos_string, take_text, to_ctext, Owned};
 use std::{
-    ffi::{CStr, CString},
     fmt::Debug,
     hash::Hash,
     ptr,
@@ -55,26 +54,6 @@ use crate::{
 };
 
 use super::{interpolation::TInterpolation, tbool::TBool};
-
-/// Reads a text MEOS allocated as a `String`, then frees it, as `take_meos_string` reads a string.
-fn take_text(ctext: *mut meos_sys::text) -> String {
-    let ctext = Owned::new(ctext);
-    unsafe {
-        let cstr = meos_call!(meos_sys::text_to_cstring(ctext.as_ptr()));
-        let string = CStr::from_ptr(cstr).to_str().unwrap();
-        let result = string.to_owned();
-
-        libc::free(cstr.cast());
-
-        result
-    }
-}
-
-/// Converts `string` to a text MEOS allocated, which the returned owner frees.
-fn to_ctext(string: &str) -> Owned<meos_sys::text> {
-    let cstr = CString::new(string).unwrap();
-    Owned::new(unsafe { meos_call!(meos_sys::cstring_to_text(cstr.as_ptr())) })
-}
 
 /// Builds a text set from `values`. `textset_make` copies the values into the set, so they are
 /// freed once it is made.

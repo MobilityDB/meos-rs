@@ -244,6 +244,7 @@ impl FloatSpanSet {
     ///
     /// Over each operand type `ops::Intersection` is implemented for.
     #[doc(alias = "intersection_spanset_float")]
+    #[doc(alias = "intersection_spanset_set")]
     #[doc(alias = "intersection_spanset_span")]
     #[doc(alias = "intersection_spanset_spanset")]
     pub fn intersection<O: ops::Intersection<FloatSpanSet>>(&self, other: O) -> O::Output {
@@ -332,6 +333,7 @@ impl FloatSpanSet {
     ///
     /// Over each operand type `ops::Minus` is implemented for.
     #[doc(alias = "minus_spanset_float")]
+    #[doc(alias = "minus_spanset_set")]
     #[doc(alias = "minus_spanset_span")]
     #[doc(alias = "minus_spanset_spanset")]
     pub fn minus<O: ops::Minus<FloatSpanSet>>(&self, other: O) -> O::Output {
@@ -515,6 +517,7 @@ impl FloatSpanSet {
     ///
     /// Over each operand type `ops::Union` is implemented for.
     #[doc(alias = "union_spanset_float")]
+    #[doc(alias = "union_spanset_set")]
     #[doc(alias = "union_spanset_span")]
     #[doc(alias = "union_spanset_spanset")]
     pub fn union<O: ops::Union<FloatSpanSet>>(&self, other: O) -> O::Output {
@@ -570,5 +573,19 @@ impl Ord for FloatSpanSet {
 impl Hash for FloatSpanSet {
     fn hash<H: Hasher>(&self, state: &mut H) {
         state.write_u32(unsafe { meos_call!(meos_sys::spanset_hash(self.inner())) });
+    }
+}
+
+impl std::fmt::Display for FloatSpanSet {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        crate::utils::write_meos_text(f, |digits, size| unsafe {
+            meos_sys::spanset_out(self.inner(), digits, size)
+        })
+    }
+}
+
+impl std::fmt::Debug for FloatSpanSet {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        std::fmt::Display::fmt(self, f)
     }
 }

@@ -23,10 +23,7 @@
  *
  *****************************************************************************/
 
-use std::{
-    fmt::Debug,
-    ops::{BitAnd, Range, RangeInclusive},
-};
+use std::ops::{BitAnd, Range, RangeInclusive};
 
 use crate::{
     collections::base::{impl_collection, Collection, Span},
@@ -34,7 +31,6 @@ use crate::{
 };
 
 use super::number_span::NumberSpan;
-use crate::utils::take_meos_string;
 use crate::generated::FloatSpan;
 
 impl Collection for FloatSpan {
@@ -257,26 +253,6 @@ impl From<RangeInclusive<f32>> for FloatSpan {
             ))
         };
         Self::from_inner(inner)
-    }
-}
-
-impl std::fmt::Display for FloatSpan {
-    /// Writes the value as MEOS writes it, which `FromStr` reads, its floats with 15 decimal
-    /// digits or the precision of the format, as `{:.3}` states.
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        crate::utils::write_meos_text(f, |digits, size| unsafe {
-            meos_sys::span_out(self.inner(), digits, size)
-        })
-    }
-}
-
-impl Debug for FloatSpan {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        let mut size = 0;
-        // Default of 3 decimal digits
-        let out_str = unsafe { meos_call!(meos_sys::span_out(self.inner(), 3, &raw mut size)) };
-        let string = unsafe { take_meos_string(out_str, size) }.ok_or(std::fmt::Error)?;
-        f.write_str(&string)
     }
 }
 

@@ -212,10 +212,11 @@ impl IntSpanSet {
         unsafe { meos_call!(meos_sys::spanset_hash_extended(self.inner(), seed.into())) }
     }
 
-    /// Return the intersection of a span set and a span.
+    /// Return the intersection of a span set and a set.
     ///
     /// Over each operand type `ops::Intersection` is implemented for.
     #[doc(alias = "intersection_spanset_int")]
+    #[doc(alias = "intersection_spanset_set")]
     #[doc(alias = "intersection_spanset_span")]
     #[doc(alias = "intersection_spanset_spanset")]
     pub fn intersection<O: ops::Intersection<IntSpanSet>>(&self, other: O) -> O::Output {
@@ -300,10 +301,11 @@ impl IntSpanSet {
         )
     }
 
-    /// Return the difference of a span set and a span.
+    /// Return the difference of a span set and a set.
     ///
     /// Over each operand type `ops::Minus` is implemented for.
     #[doc(alias = "minus_spanset_int")]
+    #[doc(alias = "minus_spanset_set")]
     #[doc(alias = "minus_spanset_span")]
     #[doc(alias = "minus_spanset_spanset")]
     pub fn minus<O: ops::Minus<IntSpanSet>>(&self, other: O) -> O::Output {
@@ -467,10 +469,11 @@ impl IntSpanSet {
         })
     }
 
-    /// Return the union of a span set and a span.
+    /// Return the union of a span set and a set.
     ///
     /// Over each operand type `ops::Union` is implemented for.
     #[doc(alias = "union_spanset_int")]
+    #[doc(alias = "union_spanset_set")]
     #[doc(alias = "union_spanset_span")]
     #[doc(alias = "union_spanset_spanset")]
     pub fn union<O: ops::Union<IntSpanSet>>(&self, other: O) -> O::Output {
@@ -526,5 +529,19 @@ impl Ord for IntSpanSet {
 impl Hash for IntSpanSet {
     fn hash<H: Hasher>(&self, state: &mut H) {
         state.write_u32(unsafe { meos_call!(meos_sys::spanset_hash(self.inner())) });
+    }
+}
+
+impl std::fmt::Display for IntSpanSet {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        crate::utils::write_meos_text(f, |digits, size| unsafe {
+            meos_sys::spanset_out(self.inner(), digits, size)
+        })
+    }
+}
+
+impl std::fmt::Debug for IntSpanSet {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        std::fmt::Display::fmt(self, f)
     }
 }

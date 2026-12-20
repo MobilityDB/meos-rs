@@ -230,6 +230,7 @@ impl BigIntSpan {
     ///
     /// Over each operand type `ops::Intersection` is implemented for.
     #[doc(alias = "intersection_span_bigint")]
+    #[doc(alias = "intersection_span_set")]
     #[doc(alias = "intersection_span_span")]
     #[doc(alias = "intersection_span_spanset")]
     pub fn intersection<O: ops::Intersection<BigIntSpan>>(&self, other: O) -> O::Output {
@@ -282,6 +283,7 @@ impl BigIntSpan {
     ///
     /// Over each operand type `ops::Minus` is implemented for.
     #[doc(alias = "minus_span_bigint")]
+    #[doc(alias = "minus_span_set")]
     #[doc(alias = "minus_span_span")]
     #[doc(alias = "minus_span_spanset")]
     pub fn minus<O: ops::Minus<BigIntSpan>>(&self, other: O) -> O::Output {
@@ -378,6 +380,7 @@ impl BigIntSpan {
     ///
     /// Over each operand type `ops::Union` is implemented for.
     #[doc(alias = "union_span_bigint")]
+    #[doc(alias = "union_span_set")]
     #[doc(alias = "union_span_span")]
     #[doc(alias = "union_span_spanset")]
     pub fn union<O: ops::Union<BigIntSpan>>(&self, other: O) -> O::Output {
@@ -433,6 +436,20 @@ impl Ord for BigIntSpan {
 impl Hash for BigIntSpan {
     fn hash<H: Hasher>(&self, state: &mut H) {
         state.write_u32(unsafe { meos_call!(meos_sys::span_hash(self.inner())) });
+    }
+}
+
+impl std::fmt::Display for BigIntSpan {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        crate::utils::write_meos_text(f, |digits, size| unsafe {
+            meos_sys::span_out(self.inner(), digits, size)
+        })
+    }
+}
+
+impl std::fmt::Debug for BigIntSpan {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        std::fmt::Display::fmt(self, f)
     }
 }
 impl BigIntSpan {
