@@ -24,36 +24,17 @@
  *****************************************************************************/
 
 use crate::utils::take_meos_string;
-use std::ffi::c_void;
 
 use std::fmt::Debug;
-use std::hash::Hash;
 use std::ops::{BitAnd, BitOr};
-use std::ptr;
 
-use crate::collections::base::Span;
 use crate::collections::base::SpanSet;
 use crate::collections::base::{Collection, impl_collection, impl_iterator};
 use crate::errors::ParseError;
 
-use super::float_span::FloatSpan;
+use crate::generated::FloatSpan;
 use super::number_span_set::NumberSpanSet;
-
-pub struct FloatSpanSet {
-    _inner: ptr::NonNull<meos_sys::SpanSet>,
-}
-
-// SAFETY: as for a temporal value (`impl_simple_traits_for_temporal!`): one block MEOS
-// allocated, with no reference to the thread that made it.
-unsafe impl Send for FloatSpanSet {}
-
-impl Drop for FloatSpanSet {
-    fn drop(&mut self) {
-        unsafe {
-            libc::free(self._inner.as_ptr().cast::<c_void>());
-        }
-    }
-}
+use crate::generated::FloatSpanSet;
 
 impl Collection for FloatSpanSet {
     impl_collection!(spanset, f64);
@@ -67,13 +48,11 @@ impl SpanSet for FloatSpanSet {
     type SpanType = FloatSpan;
     type SubsetType = <Self as Collection>::Type;
     fn inner(&self) -> *const meos_sys::SpanSet {
-        self._inner.as_ptr()
+        FloatSpanSet::inner(self)
     }
 
     fn from_inner(inner: *mut meos_sys::SpanSet) -> Self {
-        Self {
-            _inner: ptr::NonNull::new(inner).expect("Null pointers not allowed"),
-        }
+        FloatSpanSet::from_inner(inner)
     }
 
     fn width(&self, ignore_gaps: bool) -> Self::SubsetType {
@@ -104,7 +83,7 @@ impl SpanSet for FloatSpanSet {
     /// assert_eq!(shifted_span, expected_shifted_span);
     /// ```
     fn shift(&self, delta: f64) -> FloatSpanSet {
-        self.shift_scale(Some(delta), None)
+        SpanSet::shift_scale(self, Some(delta), None)
     }
 
     /// Return a new `FloatSpanSet` with the lower and upper bounds scaled so that the width is `width`.
@@ -131,7 +110,7 @@ impl SpanSet for FloatSpanSet {
     /// assert_eq!(scaled_span, expected_scaled_span);
     /// ```
     fn scale(&self, width: f64) -> FloatSpanSet {
-        self.shift_scale(None, Some(width))
+        SpanSet::shift_scale(self, None, Some(width))
     }
 
     /// Return a new `FloatSpanSet` with the lower and upper bounds shifted by `delta` and scaled so that the width is `width`.
@@ -152,7 +131,7 @@ impl SpanSet for FloatSpanSet {
     /// # use meos::SpanSet;
     ///
     /// let span = FloatSpanSet::from_str("{[17.5, 18.5), [19.5, 20.5)}").unwrap();
-    /// let shifted_scaled_span = span.shift_scale(Some(5.0), Some(2.5));
+    /// let shifted_scaled_span = SpanSet::shift_scale(&span, Some(5.0), Some(2.5));
     ///
     /// let expected_shifted_scaled_span =
     ///     FloatSpanSet::from_str("{[22.5, 23.3333333333333333333), [24.16666666666666666, 25)}").unwrap();
@@ -249,34 +228,13 @@ impl SpanSet for FloatSpanSet {
 
 impl NumberSpanSet for FloatSpanSet {}
 
-impl Clone for FloatSpanSet {
-    fn clone(&self) -> FloatSpanSet {
-        self.copy()
-    }
-}
-
 impl_iterator!(FloatSpanSet);
-
-impl Hash for FloatSpanSet {
-    fn hash<H: std::hash::Hasher>(&self, state: &mut H) {
-        let hash = unsafe { meos_call!(meos_sys::spanset_hash(self.inner())) };
-        state.write_u32(hash);
-
-        let _ = state.finish();
-    }
-}
 
 impl std::str::FromStr for FloatSpanSet {
     type Err = ParseError;
     fn from_str(string: &str) -> Result<Self, Self::Err> {
         crate::read_text(string, |text| unsafe { meos_sys::floatspanset_in(text) })
             .map(Self::from_inner)
-    }
-}
-
-impl std::cmp::PartialEq for FloatSpanSet {
-    fn eq(&self, other: &Self) -> bool {
-        unsafe { meos_call!(meos_sys::spanset_eq(self.inner(), other.inner())) }
     }
 }
 

@@ -163,6 +163,17 @@ jobs:
     - name: Check the FFI against the catalog
       run: python3 sys/check_drift.py "${{ steps.provision.outputs.catalog-path }}" sys/prebuilt-bindings/meos.rs
 
+    # The object layer and its ledger are tools/objectgen.py's output over the same catalog: a
+    # class or member the catalog gains, changes or loses surfaces here.
+    - name: Generate the object layer and compare it with the committed one
+      run: |
+        python3 tools/objectgen.py "${{ steps.provision.outputs.catalog-path }}"
+        if [ -n "$(git status --porcelain -- src/generated tools/objectgen-ledger.txt)" ]; then
+          git status --short -- src/generated tools/objectgen-ledger.txt
+          git diff -- src/generated tools/objectgen-ledger.txt
+          exit 1
+        fi
+
   test-bundled:
     name: Test (bundled MEOS)
     runs-on: ubuntu-latest

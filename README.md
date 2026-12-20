@@ -155,9 +155,33 @@ Right now it should only be used in single-threaded applications. In the foresee
 
 This crate links dynamically to your system-installed `meos`, or can build it from source via the `bundled` feature. See [sys/README.md](./sys/README.md) for more information.
 
+## Generated classes
+
+The span and span-set classes (`IntSpan`, `BigIntSpan`, `FloatSpan`, `DateSpan`, `TsTzSpan` and
+their span sets) are generated from the MEOS-API catalog by `tools/objectgen.py`, as the other
+MEOS bindings generate theirs: one method per function the catalog's object model assigns to
+the class, named after its SQL function in chapter 18 of the MobilityDB manual in snake case
+(`lower_inc`, `as_hexwkb`, `to_spanset`). An operation over several operand types is one method
+bound by its trait in `meos::ops`, so `span.contains(2.0)` and `span.contains(&other)` both
+resolve, and an answer MEOS may not give is an `Option`. `tools/objectgen-ledger.txt` lists every
+member of these classes with its fate: generated, or the reason the generator leaves it out.
+Regenerate with
+
+```bash
+python3 tools/objectgen.py path/to/meos-idl.json
+```
+
+or with `tools/refresh-from-master.sh`, which derives the catalog; CI compares the committed
+classes with the generator's output over the catalog of the pinned MobilityDB commit. The traits
+of meos 0.3.0 (`Collection`, `Span`, `SpanSet`) stay implemented for these classes; where a
+generated method takes the name of a trait method with other parameters (`shift_scale` takes
+both values, `DateSpan::shift` takes days), the trait method is reached through its trait,
+`Span::shift_scale(&span, Some(delta), None)`.
+
 ## Contributing
 
-Only a subset of `meos` has been implemented, feel free to add wrappers for missing features.
+A class or member missing from the generated classes is added to the catalog or to the generator,
+never written by hand beside them.
 
 All added features needs to be tested and this being a C wrapper, CI runs the unit tests and examples under valgrind
 to check that no bugs / memory leaks are lurking.

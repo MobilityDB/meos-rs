@@ -37,7 +37,7 @@ use super::tnumber::{impl_meos_enum, impl_temporal_for_tnumber, TNumber};
 use crate::{
     boxes::TBox,
     collections::{
-        base::{impl_collection, Collection, Span, SpanSet},
+        base::{impl_collection, Collection},
         datetime::{TsTzSpan, TsTzSpanSet},
         number::FloatSpanSet,
     },

@@ -30,13 +30,13 @@ mod number_span_set;
 pub use number_span_set::NumberSpanSet;
 
 mod float_span;
-pub use float_span::FloatSpan;
+pub use crate::generated::FloatSpan;
 
 mod float_span_set;
-pub use float_span_set::FloatSpanSet;
+pub use crate::generated::FloatSpanSet;
 
 mod int_span;
-pub use int_span::IntSpan;
+pub use crate::generated::IntSpan;
 
 mod int_span_set;
-pub use int_span_set::IntSpanSet;
+pub use crate::generated::IntSpanSet;

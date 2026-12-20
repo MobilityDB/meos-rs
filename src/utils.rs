@@ -229,7 +229,6 @@ mod tests {
     /// #to_meos_timestamp as the cast of its value, as #a_day_is_one_day reads an interval.
     #[test]
     fn a_span_contains_its_values() {
-        use crate::collections::base::Collection;
         crate::meos_initialize();
         let date = |d| NaiveDate::from_ymd_opt(2023, 1, d).unwrap();
         let dates: crate::DateSpan = (date(1)..date(15)).into();

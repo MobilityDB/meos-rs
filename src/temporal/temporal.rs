@@ -27,7 +27,7 @@ use std::{ffi::CStr, hash::Hash, ptr};
 
 use crate::{
     collections::{
-        base::{Collection, Span, SpanSet},
+        base::{Collection},
         datetime::{TsTzSpan, TsTzSpanSet},
     },
     factory, factory_or_none,

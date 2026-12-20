@@ -33,7 +33,7 @@ use geos::{Geom, Geometry};
 use crate::{
     collections::{
         base::{
-            Span, {impl_collection, Collection},
+            {impl_collection, Collection},
         },
         datetime::TsTzSpan,
     },

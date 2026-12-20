@@ -24,14 +24,14 @@
  *****************************************************************************/
 
 mod date_span;
-pub use date_span::DateSpan;
+pub use crate::generated::DateSpan;
 
 mod date_span_set;
-pub use date_span_set::DateSpanSet;
+pub use crate::generated::DateSpanSet;
 
 mod tstz_span;
-pub use tstz_span::TsTzSpan;
+pub use crate::generated::TsTzSpan;
 
 mod tstz_span_set;
-pub use tstz_span_set::TsTzSpanSet;
+pub use crate::generated::TsTzSpanSet;
 

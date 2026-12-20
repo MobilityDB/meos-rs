@@ -32,7 +32,7 @@ use chrono::{DateTime, TimeDelta, TimeZone, Utc};
 use crate::{
     collections::{
         base::{
-            Span, {impl_collection, Collection},
+            {impl_collection, Collection},
         },
         datetime::TsTzSpan,
         number::{FloatSpan, IntSpan, NumberSpan},

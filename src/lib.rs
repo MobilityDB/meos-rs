@@ -126,6 +126,9 @@ pub use errors::ParseError;
 mod srs;
 pub use srs::{srid_srs, srs_srid};
 
+mod generated;
+pub use generated::{ops, BigIntSpan, BigIntSpanSet};
+
 mod temporal;
 pub use temporal::*;
 
@@ -382,7 +385,7 @@ pub(crate) use impl_from_str;
 mod error_tests {
     use std::str::FromStr;
 
-    use crate::{meos_initialize, FloatSpan, Span, TBox, TFloat};
+    use crate::{meos_initialize, FloatSpan, TBox, TFloat};
 
     /// A MEOS error reaches the caller as a Rust panic it can catch, carrying the type
     /// the catalog names for its code, which holds the MEOS code and message, and

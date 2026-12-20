@@ -36,7 +36,7 @@ use chrono::{DateTime, TimeZone};
 use crate::{
     boxes::TBox,
     collections::{
-        base::{impl_collection, Collection, Span, SpanSet},
+        base::{impl_collection, Collection},
         datetime::{TsTzSpan, TsTzSpanSet},
         number::IntSpanSet,
     },

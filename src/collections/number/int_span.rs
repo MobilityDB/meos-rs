@@ -25,12 +25,8 @@
 
 use crate::utils::take_meos_string;
 use std::{
-    cmp,
-    ffi::c_void,
     fmt::Debug,
-    hash::Hash,
     ops::{BitAnd, Range, RangeInclusive},
-    ptr,
 };
 
 use crate::{
@@ -39,22 +35,7 @@ use crate::{
 };
 
 use super::number_span::NumberSpan;
-
-pub struct IntSpan {
-    _inner: ptr::NonNull<meos_sys::Span>,
-}
-
-// SAFETY: as for a temporal value (`impl_simple_traits_for_temporal!`): one block MEOS
-// allocated, with no reference to the thread that made it.
-unsafe impl Send for IntSpan {}
-
-impl Drop for IntSpan {
-    fn drop(&mut self) {
-        unsafe {
-            libc::free(self._inner.as_ptr().cast::<c_void>());
-        }
-    }
-}
+use crate::generated::IntSpan;
 
 impl Collection for IntSpan {
     impl_collection!(span, i32);
@@ -66,7 +47,7 @@ impl Collection for IntSpan {
 impl Span for IntSpan {
     type SubsetType = Self::Type;
     fn inner(&self) -> *const meos_sys::Span {
-        self._inner.as_ptr()
+        IntSpan::inner(self)
     }
 
     /// Creates a new `IntSpan` from an inner pointer to a `meos_sys::Span`.
@@ -77,9 +58,7 @@ impl Span for IntSpan {
     /// ## Returns
     /// * A new `IntSpan` instance.
     fn from_inner(inner: *mut meos_sys::Span) -> Self {
-        Self {
-            _inner: ptr::NonNull::new(inner).expect("Null pointers not allowed"),
-        }
+        IntSpan::from_inner(inner)
     }
 
     /// Returns the lower bound of the span.
@@ -142,7 +121,7 @@ impl Span for IntSpan {
     /// assert_eq!(shifted_span, (17..72).into())
     /// ```
     fn shift(&self, delta: i32) -> IntSpan {
-        self.shift_scale(Some(delta), None)
+        Span::shift_scale(self, Some(delta), None)
     }
 
     /// Return a new `IntSpan` with the lower and upper bounds scaled so that the width is `width`.
@@ -166,7 +145,7 @@ impl Span for IntSpan {
     /// assert_eq!(scaled_span, (12..23).into())
     /// ```
     fn scale(&self, width: i32) -> IntSpan {
-        self.shift_scale(None, Some(width))
+        Span::shift_scale(self, None, Some(width))
     }
 
     /// Return a new `IntSpan` with the lower and upper bounds shifted by `delta` and scaled so that the width is `width`.
@@ -186,7 +165,7 @@ impl Span for IntSpan {
     /// # use meos::Span;
     ///
     /// let span: IntSpan = (12..67).into();
-    /// let shifted_scaled_span = span.shift_scale(Some(5), Some(10));
+    /// let shifted_scaled_span = Span::shift_scale(&span, Some(5), Some(10));
     ///
     /// assert_eq!(shifted_scaled_span, (17..28).into())
     /// ```
@@ -255,21 +234,6 @@ impl Span for IntSpan {
 
 impl NumberSpan for IntSpan {}
 
-impl Clone for IntSpan {
-    fn clone(&self) -> Self {
-        unsafe { Self::from_inner(meos_call!(meos_sys::span_copy(self.inner()))) }
-    }
-}
-
-impl Hash for IntSpan {
-    fn hash<H: std::hash::Hasher>(&self, state: &mut H) {
-        let hash = unsafe { meos_call!(meos_sys::span_hash(self.inner())) };
-        state.write_u32(hash);
-
-        let _ = state.finish();
-    }
-}
-
 impl std::str::FromStr for IntSpan {
     type Err = ParseError;
     /// Parses a `IntSpan` from a string representation.
@@ -299,34 +263,6 @@ impl std::str::FromStr for IntSpan {
         crate::read_text(string, |text| unsafe { meos_sys::intspan_in(text) }).map(Self::from_inner)
     }
 }
-
-impl cmp::PartialEq for IntSpan {
-    /// Checks if two `IntSpan` instances are equal.
-    ///
-    /// # Arguments
-    /// * `other` - Another `IntSpan` instance.
-    ///
-    /// ## Returns
-    /// * `true` if the spans are equal, `false` otherwise.
-    ///
-    /// ## Example
-    /// ```
-    /// # use meos::meos_initialize;
-    /// # meos_initialize();
-    /// # use meos::IntSpan;
-    /// # use meos::Span;
-    /// # use std::str::FromStr;
-    ///
-    /// let span1: IntSpan = (12..67).into();
-    /// let span2: IntSpan = (12..67).into();
-    /// assert_eq!(span1, span2);
-    /// ```
-    fn eq(&self, other: &Self) -> bool {
-        unsafe { meos_call!(meos_sys::span_eq(self.inner(), other.inner())) }
-    }
-}
-
-impl cmp::Eq for IntSpan {}
 
 impl From<Range<i32>> for IntSpan {
     fn from(Range { start, end }: Range<i32>) -> Self {
@@ -397,25 +333,5 @@ impl BitAnd for IntSpan {
     /// ```
     fn bitand(self, other: Self) -> Self::Output {
         self.intersection(&other)
-    }
-}
-
-impl PartialOrd for IntSpan {
-    fn partial_cmp(&self, other: &Self) -> Option<cmp::Ordering> {
-        let cmp = unsafe { meos_call!(meos_sys::span_cmp(self.inner(), other.inner())) };
-        match cmp {
-            -1 => Some(cmp::Ordering::Less),
-            0 => Some(cmp::Ordering::Equal),
-            1 => Some(cmp::Ordering::Greater),
-            _ => None,
-        }
-    }
-}
-
-impl Ord for IntSpan {
-    fn cmp(&self, other: &Self) -> cmp::Ordering {
-        self.partial_cmp(other).expect(
-            "Unreachable since for non-null and same types spans, we only return -1, 0, or 1",
-        )
     }
 }

@@ -24,39 +24,21 @@
  *****************************************************************************/
 
 use crate::utils::take_meos_string;
-use std::ffi::c_void;
-use std::ptr;
 
 use chrono::DateTime;
 use chrono::TimeDelta;
 use chrono::Utc;
 use std::fmt::Debug;
-use std::hash::Hash;
 use std::ops::{BitAnd, BitOr};
 
-use crate::collections::base::{Collection, Span, SpanSet, impl_collection, impl_iterator};
+use crate::collections::base::{Collection, SpanSet, impl_collection, impl_iterator};
 use crate::errors::ParseError;
 use crate::utils::to_meos_timestamp;
 
-use super::tstz_span::TsTzSpan;
+use crate::generated::TsTzSpan;
 use crate::utils::create_interval;
 use crate::utils::from_owned_interval;
-
-pub struct TsTzSpanSet {
-    _inner: ptr::NonNull<meos_sys::SpanSet>,
-}
-
-// SAFETY: as for a temporal value (`impl_simple_traits_for_temporal!`): one block MEOS
-// allocated, with no reference to the thread that made it.
-unsafe impl Send for TsTzSpanSet {}
-
-impl Drop for TsTzSpanSet {
-    fn drop(&mut self) {
-        unsafe {
-            libc::free(self._inner.as_ptr().cast::<c_void>());
-        }
-    }
-}
+use crate::generated::TsTzSpanSet;
 
 impl Collection for TsTzSpanSet {
     impl_collection!(spanset, DateTime<Utc>);
@@ -69,13 +51,11 @@ impl SpanSet for TsTzSpanSet {
     type SpanType = TsTzSpan;
     type SubsetType = TimeDelta;
     fn inner(&self) -> *const meos_sys::SpanSet {
-        self._inner.as_ptr()
+        TsTzSpanSet::inner(self)
     }
 
     fn from_inner(inner: *mut meos_sys::SpanSet) -> Self {
-        Self {
-            _inner: ptr::NonNull::new(inner).expect("Null pointers not allowed"),
-        }
+        TsTzSpanSet::from_inner(inner)
     }
 
     fn width(&self, ignore_gaps: bool) -> Self::SubsetType {
@@ -108,7 +88,7 @@ impl SpanSet for TsTzSpanSet {
     /// assert_eq!(shifted_span_set, expected_shifted_span_set);
     /// ```
     fn shift(&self, delta: TimeDelta) -> TsTzSpanSet {
-        self.shift_scale(Some(delta), None)
+        SpanSet::shift_scale(self, Some(delta), None)
     }
 
     /// Return a new `TsTzSpanSet` with the lower and upper bounds scaled so that the width is `width`.
@@ -135,7 +115,7 @@ impl SpanSet for TsTzSpanSet {
     /// assert_eq!(scaled_span_set, expected_scaled_span_set);
     /// ```
     fn scale(&self, width: TimeDelta) -> TsTzSpanSet {
-        self.shift_scale(None, Some(width))
+        SpanSet::shift_scale(self, None, Some(width))
     }
 
     /// Return a new `TsTzSpanSet` with the lower and upper bounds shifted by `delta` and scaled so that the width is `width`.
@@ -156,7 +136,7 @@ impl SpanSet for TsTzSpanSet {
     /// use chrono::TimeDelta;
     /// # meos_initialize();
     /// let span_set = TsTzSpanSet::from_str("{[2019-09-08 00:00:00+00, 2019-09-10 00:00:00+00], [2019-09-11 00:00:00+00, 2019-09-12 00:00:00+00]}").unwrap();
-    /// let shifted_scaled_span_set = span_set.shift_scale(Some(TimeDelta::days(5)), Some(TimeDelta::days(10)));
+    /// let shifted_scaled_span_set = SpanSet::shift_scale(&span_set, Some(TimeDelta::days(5)), Some(TimeDelta::days(10)));
     ///
     /// let expected_shifted_scaled_span_set =
     ///     TsTzSpanSet::from_str("{[2019-09-13 00:00:00+00, 2019-09-18 00:00:00+00], [2019-09-20 12:00:00+00, 2019-09-23 00:00:00+00]}").unwrap();
@@ -282,34 +262,13 @@ impl SpanSet for TsTzSpanSet {
     }
 }
 
-impl Clone for TsTzSpanSet {
-    fn clone(&self) -> TsTzSpanSet {
-        self.copy()
-    }
-}
-
 impl_iterator!(TsTzSpanSet);
-
-impl Hash for TsTzSpanSet {
-    fn hash<H: std::hash::Hasher>(&self, state: &mut H) {
-        let hash = unsafe { meos_call!(meos_sys::spanset_hash(self.inner())) };
-        state.write_u32(hash);
-
-        let _ = state.finish();
-    }
-}
 
 impl std::str::FromStr for TsTzSpanSet {
     type Err = ParseError;
     fn from_str(string: &str) -> Result<Self, Self::Err> {
         crate::read_text(string, |text| unsafe { meos_sys::tstzspanset_in(text) })
             .map(Self::from_inner)
-    }
-}
-
-impl std::cmp::PartialEq for TsTzSpanSet {
-    fn eq(&self, other: &Self) -> bool {
-        unsafe { meos_call!(meos_sys::spanset_eq(self.inner(), other.inner())) }
     }
 }
 
