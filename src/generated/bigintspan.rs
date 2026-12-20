@@ -27,7 +27,7 @@
 // The documentation of each member is the catalog's prose.
 #![allow(clippy::doc_markdown)]
 
-use super::{ops, BigIntSpanSet};
+use super::{ops, BigIntSpanSet, TBox};
 use crate::ParseError;
 use std::{ffi::c_void, hash::Hash, hash::Hasher, ptr};
 
@@ -291,6 +291,12 @@ impl BigIntSpan {
         unsafe { O::minus_of(self.inner(), other) }
     }
 
+    /// Return the nearest approach distance between a big integer span and a temporal box, the distance of the box of the span to the box.
+    #[doc(alias = "nad_bigintspan_tbox")]
+    pub fn nad(&self, bbox: &TBox) -> i64 {
+        unsafe { meos_call!(meos_sys::nad_bigintspan_tbox(self.inner(), bbox.inner())) }
+    }
+
     /// Return true if a span and a span set overlap.
     ///
     /// Over each operand type `ops::Overlaps` is implemented for.
@@ -374,6 +380,12 @@ impl BigIntSpan {
     #[doc(alias = "span_to_spanset")]
     pub fn to_spanset(&self) -> BigIntSpanSet {
         BigIntSpanSet::from_inner(unsafe { meos_call!(meos_sys::span_to_spanset(self.inner())) })
+    }
+
+    /// Convert a number span into a temporal box.
+    #[doc(alias = "span_to_tbox")]
+    pub fn to_tbox(&self) -> TBox {
+        TBox::from_inner(unsafe { meos_call!(meos_sys::span_to_tbox(self.inner())) })
     }
 
     /// Return the union of a span and a big integer.

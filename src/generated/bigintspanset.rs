@@ -27,7 +27,7 @@
 // The documentation of each member is the catalog's prose.
 #![allow(clippy::doc_markdown)]
 
-use super::{ops, BigIntSpan};
+use super::{ops, BigIntSpan, TBox};
 use crate::ParseError;
 use std::{ffi::c_void, hash::Hash, hash::Hasher, ptr};
 
@@ -459,6 +459,12 @@ impl BigIntSpanSet {
     #[doc(alias = "spanset_start_span")]
     pub fn start_span(&self) -> BigIntSpan {
         BigIntSpan::from_inner(unsafe { meos_call!(meos_sys::spanset_start_span(self.inner())) })
+    }
+
+    /// Convert a number span set into a temporal box.
+    #[doc(alias = "spanset_to_tbox")]
+    pub fn to_tbox(&self) -> TBox {
+        TBox::from_inner(unsafe { meos_call!(meos_sys::spanset_to_tbox(self.inner())) })
     }
 
     /// Return the union of a span set and a big integer.

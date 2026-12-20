@@ -157,9 +157,9 @@ This crate links dynamically to your system-installed `meos`, or can build it fr
 
 ## Generated classes
 
-The set, span and span-set classes (`IntSet`, `BigIntSet`, `FloatSet`, `DateSet`, `TsTzSet`,
+The set, span, span-set and box classes (`IntSet`, `BigIntSet`, `FloatSet`, `DateSet`, `TsTzSet`,
 `TextSet`, `JsonbSet`, `IntSpan`, `BigIntSpan`, `FloatSpan`, `DateSpan`, `TsTzSpan` and their span
-sets) are generated from the MEOS-API catalog by `tools/objectgen.py`, as the other
+sets, `TBox`, `STBox` and `TPCBox`) are generated from the MEOS-API catalog by `tools/objectgen.py`, as the other
 MEOS bindings generate theirs: one method per function the catalog's object model assigns to
 the class, named after its SQL function in chapter 18 of the MobilityDB manual in snake case
 (`lower_inc`, `as_hexwkb`, `to_spanset`). An operation over several operand types is one method
@@ -175,7 +175,7 @@ python3 tools/objectgen.py path/to/meos-idl.json
 
 or with `tools/refresh-from-master.sh`, which derives the catalog; CI compares the committed
 classes with the generator's output over the catalog of the pinned MobilityDB commit. The traits
-of meos 0.3.0 (`Collection`, `Span`, `SpanSet`) stay implemented for these classes; where a
+of meos 0.3.0 (`Collection`, `Span`, `SpanSet`, `Box`) stay implemented for these classes; where a
 generated method takes the name of a trait method with other parameters (`shift_scale` takes
 both values, `DateSpan::shift` takes days), the trait method is reached through its trait,
 `Span::shift_scale(&span, Some(delta), None)`.

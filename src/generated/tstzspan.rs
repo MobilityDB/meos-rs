@@ -27,7 +27,7 @@
 // The documentation of each member is the catalog's prose.
 #![allow(clippy::doc_markdown)]
 
-use super::{ops, DateSpan, TsTzSpanSet};
+use super::{ops, DateSpan, STBox, TBox, TsTzSpanSet};
 use crate::ParseError;
 use chrono::{DateTime, TimeDelta, Utc};
 use std::{ffi::c_void, hash::Hash, hash::Hasher, ptr};
@@ -71,6 +71,8 @@ impl TsTzSpan {
     ///
     /// Over each operand type `ops::Adjacent` is implemented for.
     #[doc(alias = "adjacent_span_timestamptz")]
+    #[doc(alias = "adjacent_tstzspan_tbox")]
+    #[doc(alias = "adjacent_tstzspan_stbox")]
     #[doc(alias = "adjacent_span_span")]
     #[doc(alias = "adjacent_span_spanset")]
     pub fn adjacent<O: ops::Adjacent<TsTzSpan>>(&self, other: O) -> O::Output {
@@ -82,6 +84,8 @@ impl TsTzSpan {
     ///
     /// Over each operand type `ops::After` is implemented for.
     #[doc(alias = "after_span_timestamptz")]
+    #[doc(alias = "after_tstzspan_tbox")]
+    #[doc(alias = "after_tstzspan_stbox")]
     #[doc(alias = "right_span_span")]
     #[doc(alias = "right_span_spanset")]
     pub fn after<O: ops::After<TsTzSpan>>(&self, other: O) -> O::Output {
@@ -131,6 +135,8 @@ impl TsTzSpan {
     ///
     /// Over each operand type `ops::Before` is implemented for.
     #[doc(alias = "before_span_timestamptz")]
+    #[doc(alias = "before_tstzspan_tbox")]
+    #[doc(alias = "before_tstzspan_stbox")]
     #[doc(alias = "left_span_span")]
     #[doc(alias = "left_span_spanset")]
     pub fn before<O: ops::Before<TsTzSpan>>(&self, other: O) -> O::Output {
@@ -165,6 +171,8 @@ impl TsTzSpan {
     /// Return true if a span is contained in a span set.
     ///
     /// Over each operand type `ops::Contained` is implemented for.
+    #[doc(alias = "contained_tstzspan_tbox")]
+    #[doc(alias = "contained_tstzspan_stbox")]
     #[doc(alias = "contained_span_span")]
     #[doc(alias = "contained_span_spanset")]
     pub fn contained<O: ops::Contained<TsTzSpan>>(&self, other: O) -> O::Output {
@@ -176,6 +184,8 @@ impl TsTzSpan {
     ///
     /// Over each operand type `ops::Contains` is implemented for.
     #[doc(alias = "contains_span_timestamptz")]
+    #[doc(alias = "contains_tstzspan_tbox")]
+    #[doc(alias = "contains_tstzspan_stbox")]
     #[doc(alias = "contains_span_span")]
     #[doc(alias = "contains_span_spanset")]
     pub fn contains<O: ops::Contains<TsTzSpan>>(&self, other: O) -> O::Output {
@@ -188,6 +198,8 @@ impl TsTzSpan {
     /// Over each operand type `ops::Distance` is implemented for.
     #[doc(alias = "distance_span_timestamptz")]
     #[doc(alias = "distance_tstzspan_tstzspan")]
+    #[doc(alias = "distance_tstzspan_tbox")]
+    #[doc(alias = "distance_tstzspan_stbox")]
     pub fn distance<O: ops::Distance<TsTzSpan>>(&self, other: O) -> O::Output {
         // SAFETY: the pointer is the receiver's own value, alive for the call.
         unsafe { O::distance_of(self.inner(), other) }
@@ -330,6 +342,8 @@ impl TsTzSpan {
     ///
     /// Over each operand type `ops::Overafter` is implemented for.
     #[doc(alias = "overafter_span_timestamptz")]
+    #[doc(alias = "overafter_tstzspan_tbox")]
+    #[doc(alias = "overafter_tstzspan_stbox")]
     #[doc(alias = "overright_span_span")]
     #[doc(alias = "overright_span_spanset")]
     pub fn overafter<O: ops::Overafter<TsTzSpan>>(&self, other: O) -> O::Output {
@@ -341,6 +355,8 @@ impl TsTzSpan {
     ///
     /// Over each operand type `ops::Overbefore` is implemented for.
     #[doc(alias = "overbefore_span_timestamptz")]
+    #[doc(alias = "overbefore_tstzspan_tbox")]
+    #[doc(alias = "overbefore_tstzspan_stbox")]
     #[doc(alias = "overleft_span_span")]
     #[doc(alias = "overleft_span_spanset")]
     pub fn overbefore<O: ops::Overbefore<TsTzSpan>>(&self, other: O) -> O::Output {
@@ -351,6 +367,8 @@ impl TsTzSpan {
     /// Return true if a span and a span set overlap.
     ///
     /// Over each operand type `ops::Overlaps` is implemented for.
+    #[doc(alias = "overlaps_tstzspan_tbox")]
+    #[doc(alias = "overlaps_tstzspan_stbox")]
     #[doc(alias = "overlaps_span_span")]
     #[doc(alias = "overlaps_span_spanset")]
     pub fn overlaps<O: ops::Overlaps<TsTzSpan>>(&self, other: O) -> O::Output {
@@ -386,6 +404,16 @@ impl TsTzSpan {
     pub fn right<O: ops::Right<TsTzSpan>>(&self, other: O) -> O::Output {
         // SAFETY: the pointer is the receiver's own value, alive for the call.
         unsafe { O::right_of(self.inner(), other) }
+    }
+
+    /// Return true if the box of a timestamptz span and a spatiotemporal box are equal in the common dimensions.
+    ///
+    /// Over each operand type `ops::Same` is implemented for.
+    #[doc(alias = "same_tstzspan_tbox")]
+    #[doc(alias = "same_tstzspan_stbox")]
+    pub fn same<O: ops::Same<TsTzSpan>>(&self, other: O) -> O::Output {
+        // SAFETY: the pointer is the receiver's own value, alive for the call.
+        unsafe { O::same_of(self.inner(), other) }
     }
 
     /// Return a timestamptz span scaled by an interval.
@@ -438,6 +466,18 @@ impl TsTzSpan {
     #[doc(alias = "span_to_spanset")]
     pub fn to_spanset(&self) -> TsTzSpanSet {
         TsTzSpanSet::from_inner(unsafe { meos_call!(meos_sys::span_to_spanset(self.inner())) })
+    }
+
+    /// Convert a timestamptz span into a spatiotemporal box.
+    #[doc(alias = "tstzspan_to_stbox")]
+    pub fn to_stbox(&self) -> STBox {
+        STBox::from_inner(unsafe { meos_call!(meos_sys::tstzspan_to_stbox(self.inner())) })
+    }
+
+    /// Convert a number span into a temporal box.
+    #[doc(alias = "span_to_tbox")]
+    pub fn to_tbox(&self) -> TBox {
+        TBox::from_inner(unsafe { meos_call!(meos_sys::span_to_tbox(self.inner())) })
     }
 
     /// Return a timestamptz span with the precision set to a time bin.

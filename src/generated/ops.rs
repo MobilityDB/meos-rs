@@ -30,7 +30,8 @@
 
 use super::{
     BigIntSet, BigIntSpan, BigIntSpanSet, DateSet, DateSpan, DateSpanSet, FloatSet, FloatSpan,
-    FloatSpanSet, IntSet, IntSpan, IntSpanSet, TextSet, TsTzSet, TsTzSpan, TsTzSpanSet,
+    FloatSpanSet, IntSet, IntSpan, IntSpanSet, STBox, TBox, TextSet, TsTzSet, TsTzSpan,
+    TsTzSpanSet,
 };
 use chrono::{DateTime, NaiveDate, TimeDelta, Utc};
 
@@ -87,6 +88,14 @@ impl Class for IntSpan {
 
 impl Class for IntSpanSet {
     type Ptr = *const meos_sys::SpanSet;
+}
+
+impl Class for STBox {
+    type Ptr = *const meos_sys::STBox;
+}
+
+impl Class for TBox {
+    type Ptr = *const meos_sys::TBox;
 }
 
 impl Class for TextSet {
@@ -280,6 +289,22 @@ impl Adjacent<TsTzSpan> for &'_ DateTime<Utc> {
     }
 }
 
+impl Adjacent<TsTzSpan> for &'_ TBox {
+    type Output = bool;
+    unsafe fn adjacent_of(receiver: *const meos_sys::Span, other: Self) -> Self::Output {
+        let bbox = other;
+        unsafe { meos_call!(meos_sys::adjacent_tstzspan_tbox(receiver, bbox.inner())) }
+    }
+}
+
+impl Adjacent<TsTzSpan> for &'_ STBox {
+    type Output = bool;
+    unsafe fn adjacent_of(receiver: *const meos_sys::Span, other: Self) -> Self::Output {
+        let bbox = other;
+        unsafe { meos_call!(meos_sys::adjacent_tstzspan_stbox(receiver, bbox.inner())) }
+    }
+}
+
 impl Adjacent<TsTzSpan> for &'_ TsTzSpan {
     type Output = bool;
     unsafe fn adjacent_of(receiver: *const meos_sys::Span, other: Self) -> Self::Output {
@@ -460,6 +485,22 @@ impl Adjacent<TsTzSpanSet> for &'_ DateTime<Utc> {
     }
 }
 
+impl Adjacent<TsTzSpanSet> for &'_ TBox {
+    type Output = bool;
+    unsafe fn adjacent_of(receiver: *const meos_sys::SpanSet, other: Self) -> Self::Output {
+        let bbox = other;
+        unsafe { meos_call!(meos_sys::adjacent_tstzspanset_tbox(receiver, bbox.inner())) }
+    }
+}
+
+impl Adjacent<TsTzSpanSet> for &'_ STBox {
+    type Output = bool;
+    unsafe fn adjacent_of(receiver: *const meos_sys::SpanSet, other: Self) -> Self::Output {
+        let bbox = other;
+        unsafe { meos_call!(meos_sys::adjacent_tstzspanset_stbox(receiver, bbox.inner())) }
+    }
+}
+
 impl Adjacent<TsTzSpanSet> for &'_ TsTzSpan {
     type Output = bool;
     unsafe fn adjacent_of(receiver: *const meos_sys::SpanSet, other: Self) -> Self::Output {
@@ -473,6 +514,54 @@ impl Adjacent<TsTzSpanSet> for &'_ TsTzSpanSet {
     unsafe fn adjacent_of(receiver: *const meos_sys::SpanSet, other: Self) -> Self::Output {
         let ss2 = other;
         unsafe { meos_call!(meos_sys::adjacent_spanset_spanset(receiver, ss2.inner())) }
+    }
+}
+
+impl Adjacent<STBox> for &'_ STBox {
+    type Output = bool;
+    unsafe fn adjacent_of(receiver: *const meos_sys::STBox, other: Self) -> Self::Output {
+        let box2 = other;
+        unsafe { meos_call!(meos_sys::adjacent_stbox_stbox(receiver, box2.inner())) }
+    }
+}
+
+impl Adjacent<STBox> for &'_ TsTzSpan {
+    type Output = bool;
+    unsafe fn adjacent_of(receiver: *const meos_sys::STBox, other: Self) -> Self::Output {
+        let s = other;
+        unsafe { meos_call!(meos_sys::adjacent_stbox_tstzspan(receiver, s.inner())) }
+    }
+}
+
+impl Adjacent<STBox> for &'_ TsTzSpanSet {
+    type Output = bool;
+    unsafe fn adjacent_of(receiver: *const meos_sys::STBox, other: Self) -> Self::Output {
+        let ss = other;
+        unsafe { meos_call!(meos_sys::adjacent_stbox_tstzspanset(receiver, ss.inner())) }
+    }
+}
+
+impl Adjacent<TBox> for &'_ TBox {
+    type Output = bool;
+    unsafe fn adjacent_of(receiver: *const meos_sys::TBox, other: Self) -> Self::Output {
+        let box2 = other;
+        unsafe { meos_call!(meos_sys::adjacent_tbox_tbox(receiver, box2.inner())) }
+    }
+}
+
+impl Adjacent<TBox> for &'_ TsTzSpan {
+    type Output = bool;
+    unsafe fn adjacent_of(receiver: *const meos_sys::TBox, other: Self) -> Self::Output {
+        let s = other;
+        unsafe { meos_call!(meos_sys::adjacent_tbox_tstzspan(receiver, s.inner())) }
+    }
+}
+
+impl Adjacent<TBox> for &'_ TsTzSpanSet {
+    type Output = bool;
+    unsafe fn adjacent_of(receiver: *const meos_sys::TBox, other: Self) -> Self::Output {
+        let ss = other;
+        unsafe { meos_call!(meos_sys::adjacent_tbox_tstzspanset(receiver, ss.inner())) }
     }
 }
 
@@ -623,6 +712,22 @@ impl After<TsTzSpan> for &'_ DateTime<Utc> {
     }
 }
 
+impl After<TsTzSpan> for &'_ TBox {
+    type Output = bool;
+    unsafe fn after_of(receiver: *const meos_sys::Span, other: Self) -> Self::Output {
+        let bbox = other;
+        unsafe { meos_call!(meos_sys::after_tstzspan_tbox(receiver, bbox.inner())) }
+    }
+}
+
+impl After<TsTzSpan> for &'_ STBox {
+    type Output = bool;
+    unsafe fn after_of(receiver: *const meos_sys::Span, other: Self) -> Self::Output {
+        let bbox = other;
+        unsafe { meos_call!(meos_sys::after_tstzspan_stbox(receiver, bbox.inner())) }
+    }
+}
+
 impl After<TsTzSpan> for &'_ TsTzSpan {
     type Output = bool;
     unsafe fn after_of(receiver: *const meos_sys::Span, other: Self) -> Self::Output {
@@ -707,6 +812,22 @@ impl After<TsTzSpanSet> for &'_ DateTime<Utc> {
     }
 }
 
+impl After<TsTzSpanSet> for &'_ TBox {
+    type Output = bool;
+    unsafe fn after_of(receiver: *const meos_sys::SpanSet, other: Self) -> Self::Output {
+        let bbox = other;
+        unsafe { meos_call!(meos_sys::after_tstzspanset_tbox(receiver, bbox.inner())) }
+    }
+}
+
+impl After<TsTzSpanSet> for &'_ STBox {
+    type Output = bool;
+    unsafe fn after_of(receiver: *const meos_sys::SpanSet, other: Self) -> Self::Output {
+        let bbox = other;
+        unsafe { meos_call!(meos_sys::after_tstzspanset_stbox(receiver, bbox.inner())) }
+    }
+}
+
 impl After<TsTzSpanSet> for &'_ TsTzSpan {
     type Output = bool;
     unsafe fn after_of(receiver: *const meos_sys::SpanSet, other: Self) -> Self::Output {
@@ -720,6 +841,54 @@ impl After<TsTzSpanSet> for &'_ TsTzSpanSet {
     unsafe fn after_of(receiver: *const meos_sys::SpanSet, other: Self) -> Self::Output {
         let ss2 = other;
         unsafe { meos_call!(meos_sys::right_spanset_spanset(receiver, ss2.inner())) }
+    }
+}
+
+impl After<STBox> for &'_ STBox {
+    type Output = bool;
+    unsafe fn after_of(receiver: *const meos_sys::STBox, other: Self) -> Self::Output {
+        let box2 = other;
+        unsafe { meos_call!(meos_sys::after_stbox_stbox(receiver, box2.inner())) }
+    }
+}
+
+impl After<STBox> for &'_ TsTzSpan {
+    type Output = bool;
+    unsafe fn after_of(receiver: *const meos_sys::STBox, other: Self) -> Self::Output {
+        let s = other;
+        unsafe { meos_call!(meos_sys::after_stbox_tstzspan(receiver, s.inner())) }
+    }
+}
+
+impl After<STBox> for &'_ TsTzSpanSet {
+    type Output = bool;
+    unsafe fn after_of(receiver: *const meos_sys::STBox, other: Self) -> Self::Output {
+        let ss = other;
+        unsafe { meos_call!(meos_sys::after_stbox_tstzspanset(receiver, ss.inner())) }
+    }
+}
+
+impl After<TBox> for &'_ TBox {
+    type Output = bool;
+    unsafe fn after_of(receiver: *const meos_sys::TBox, other: Self) -> Self::Output {
+        let box2 = other;
+        unsafe { meos_call!(meos_sys::after_tbox_tbox(receiver, box2.inner())) }
+    }
+}
+
+impl After<TBox> for &'_ TsTzSpan {
+    type Output = bool;
+    unsafe fn after_of(receiver: *const meos_sys::TBox, other: Self) -> Self::Output {
+        let s = other;
+        unsafe { meos_call!(meos_sys::after_tbox_tstzspan(receiver, s.inner())) }
+    }
+}
+
+impl After<TBox> for &'_ TsTzSpanSet {
+    type Output = bool;
+    unsafe fn after_of(receiver: *const meos_sys::TBox, other: Self) -> Self::Output {
+        let ss = other;
+        unsafe { meos_call!(meos_sys::after_tbox_tstzspanset(receiver, ss.inner())) }
     }
 }
 
@@ -870,6 +1039,22 @@ impl Before<TsTzSpan> for &'_ DateTime<Utc> {
     }
 }
 
+impl Before<TsTzSpan> for &'_ TBox {
+    type Output = bool;
+    unsafe fn before_of(receiver: *const meos_sys::Span, other: Self) -> Self::Output {
+        let bbox = other;
+        unsafe { meos_call!(meos_sys::before_tstzspan_tbox(receiver, bbox.inner())) }
+    }
+}
+
+impl Before<TsTzSpan> for &'_ STBox {
+    type Output = bool;
+    unsafe fn before_of(receiver: *const meos_sys::Span, other: Self) -> Self::Output {
+        let bbox = other;
+        unsafe { meos_call!(meos_sys::before_tstzspan_stbox(receiver, bbox.inner())) }
+    }
+}
+
 impl Before<TsTzSpan> for &'_ TsTzSpan {
     type Output = bool;
     unsafe fn before_of(receiver: *const meos_sys::Span, other: Self) -> Self::Output {
@@ -954,6 +1139,22 @@ impl Before<TsTzSpanSet> for &'_ DateTime<Utc> {
     }
 }
 
+impl Before<TsTzSpanSet> for &'_ TBox {
+    type Output = bool;
+    unsafe fn before_of(receiver: *const meos_sys::SpanSet, other: Self) -> Self::Output {
+        let bbox = other;
+        unsafe { meos_call!(meos_sys::before_tstzspanset_tbox(receiver, bbox.inner())) }
+    }
+}
+
+impl Before<TsTzSpanSet> for &'_ STBox {
+    type Output = bool;
+    unsafe fn before_of(receiver: *const meos_sys::SpanSet, other: Self) -> Self::Output {
+        let bbox = other;
+        unsafe { meos_call!(meos_sys::before_tstzspanset_stbox(receiver, bbox.inner())) }
+    }
+}
+
 impl Before<TsTzSpanSet> for &'_ TsTzSpan {
     type Output = bool;
     unsafe fn before_of(receiver: *const meos_sys::SpanSet, other: Self) -> Self::Output {
@@ -967,6 +1168,54 @@ impl Before<TsTzSpanSet> for &'_ TsTzSpanSet {
     unsafe fn before_of(receiver: *const meos_sys::SpanSet, other: Self) -> Self::Output {
         let ss2 = other;
         unsafe { meos_call!(meos_sys::left_spanset_spanset(receiver, ss2.inner())) }
+    }
+}
+
+impl Before<STBox> for &'_ STBox {
+    type Output = bool;
+    unsafe fn before_of(receiver: *const meos_sys::STBox, other: Self) -> Self::Output {
+        let box2 = other;
+        unsafe { meos_call!(meos_sys::before_stbox_stbox(receiver, box2.inner())) }
+    }
+}
+
+impl Before<STBox> for &'_ TsTzSpan {
+    type Output = bool;
+    unsafe fn before_of(receiver: *const meos_sys::STBox, other: Self) -> Self::Output {
+        let s = other;
+        unsafe { meos_call!(meos_sys::before_stbox_tstzspan(receiver, s.inner())) }
+    }
+}
+
+impl Before<STBox> for &'_ TsTzSpanSet {
+    type Output = bool;
+    unsafe fn before_of(receiver: *const meos_sys::STBox, other: Self) -> Self::Output {
+        let ss = other;
+        unsafe { meos_call!(meos_sys::before_stbox_tstzspanset(receiver, ss.inner())) }
+    }
+}
+
+impl Before<TBox> for &'_ TBox {
+    type Output = bool;
+    unsafe fn before_of(receiver: *const meos_sys::TBox, other: Self) -> Self::Output {
+        let box2 = other;
+        unsafe { meos_call!(meos_sys::before_tbox_tbox(receiver, box2.inner())) }
+    }
+}
+
+impl Before<TBox> for &'_ TsTzSpan {
+    type Output = bool;
+    unsafe fn before_of(receiver: *const meos_sys::TBox, other: Self) -> Self::Output {
+        let s = other;
+        unsafe { meos_call!(meos_sys::before_tbox_tstzspan(receiver, s.inner())) }
+    }
+}
+
+impl Before<TBox> for &'_ TsTzSpanSet {
+    type Output = bool;
+    unsafe fn before_of(receiver: *const meos_sys::TBox, other: Self) -> Self::Output {
+        let ss = other;
+        unsafe { meos_call!(meos_sys::before_tbox_tstzspanset(receiver, ss.inner())) }
     }
 }
 
@@ -1042,6 +1291,22 @@ impl Contained<IntSpan> for &'_ IntSpanSet {
     unsafe fn contained_of(receiver: *const meos_sys::Span, other: Self) -> Self::Output {
         let ss = other;
         unsafe { meos_call!(meos_sys::contained_span_spanset(receiver, ss.inner())) }
+    }
+}
+
+impl Contained<TsTzSpan> for &'_ TBox {
+    type Output = bool;
+    unsafe fn contained_of(receiver: *const meos_sys::Span, other: Self) -> Self::Output {
+        let bbox = other;
+        unsafe { meos_call!(meos_sys::contained_tstzspan_tbox(receiver, bbox.inner())) }
+    }
+}
+
+impl Contained<TsTzSpan> for &'_ STBox {
+    type Output = bool;
+    unsafe fn contained_of(receiver: *const meos_sys::Span, other: Self) -> Self::Output {
+        let bbox = other;
+        unsafe { meos_call!(meos_sys::contained_tstzspan_stbox(receiver, bbox.inner())) }
     }
 }
 
@@ -1125,6 +1390,27 @@ impl Contained<IntSpanSet> for &'_ IntSpanSet {
     }
 }
 
+impl Contained<TsTzSpanSet> for &'_ TBox {
+    type Output = bool;
+    unsafe fn contained_of(receiver: *const meos_sys::SpanSet, other: Self) -> Self::Output {
+        let bbox = other;
+        unsafe { meos_call!(meos_sys::contained_tstzspanset_tbox(receiver, bbox.inner())) }
+    }
+}
+
+impl Contained<TsTzSpanSet> for &'_ STBox {
+    type Output = bool;
+    unsafe fn contained_of(receiver: *const meos_sys::SpanSet, other: Self) -> Self::Output {
+        let bbox = other;
+        unsafe {
+            meos_call!(meos_sys::contained_tstzspanset_stbox(
+                receiver,
+                bbox.inner()
+            ))
+        }
+    }
+}
+
 impl Contained<TsTzSpanSet> for &'_ TsTzSpan {
     type Output = bool;
     unsafe fn contained_of(receiver: *const meos_sys::SpanSet, other: Self) -> Self::Output {
@@ -1138,6 +1424,54 @@ impl Contained<TsTzSpanSet> for &'_ TsTzSpanSet {
     unsafe fn contained_of(receiver: *const meos_sys::SpanSet, other: Self) -> Self::Output {
         let ss2 = other;
         unsafe { meos_call!(meos_sys::contained_spanset_spanset(receiver, ss2.inner())) }
+    }
+}
+
+impl Contained<STBox> for &'_ STBox {
+    type Output = bool;
+    unsafe fn contained_of(receiver: *const meos_sys::STBox, other: Self) -> Self::Output {
+        let box2 = other;
+        unsafe { meos_call!(meos_sys::contained_stbox_stbox(receiver, box2.inner())) }
+    }
+}
+
+impl Contained<STBox> for &'_ TsTzSpan {
+    type Output = bool;
+    unsafe fn contained_of(receiver: *const meos_sys::STBox, other: Self) -> Self::Output {
+        let s = other;
+        unsafe { meos_call!(meos_sys::contained_stbox_tstzspan(receiver, s.inner())) }
+    }
+}
+
+impl Contained<STBox> for &'_ TsTzSpanSet {
+    type Output = bool;
+    unsafe fn contained_of(receiver: *const meos_sys::STBox, other: Self) -> Self::Output {
+        let ss = other;
+        unsafe { meos_call!(meos_sys::contained_stbox_tstzspanset(receiver, ss.inner())) }
+    }
+}
+
+impl Contained<TBox> for &'_ TBox {
+    type Output = bool;
+    unsafe fn contained_of(receiver: *const meos_sys::TBox, other: Self) -> Self::Output {
+        let box2 = other;
+        unsafe { meos_call!(meos_sys::contained_tbox_tbox(receiver, box2.inner())) }
+    }
+}
+
+impl Contained<TBox> for &'_ TsTzSpan {
+    type Output = bool;
+    unsafe fn contained_of(receiver: *const meos_sys::TBox, other: Self) -> Self::Output {
+        let s = other;
+        unsafe { meos_call!(meos_sys::contained_tbox_tstzspan(receiver, s.inner())) }
+    }
+}
+
+impl Contained<TBox> for &'_ TsTzSpanSet {
+    type Output = bool;
+    unsafe fn contained_of(receiver: *const meos_sys::TBox, other: Self) -> Self::Output {
+        let ss = other;
+        unsafe { meos_call!(meos_sys::contained_tbox_tstzspanset(receiver, ss.inner())) }
     }
 }
 
@@ -1473,6 +1807,22 @@ impl Contains<TsTzSpan> for &'_ DateTime<Utc> {
     }
 }
 
+impl Contains<TsTzSpan> for &'_ TBox {
+    type Output = bool;
+    unsafe fn contains_of(receiver: *const meos_sys::Span, other: Self) -> Self::Output {
+        let bbox = other;
+        unsafe { meos_call!(meos_sys::contains_tstzspan_tbox(receiver, bbox.inner())) }
+    }
+}
+
+impl Contains<TsTzSpan> for &'_ STBox {
+    type Output = bool;
+    unsafe fn contains_of(receiver: *const meos_sys::Span, other: Self) -> Self::Output {
+        let bbox = other;
+        unsafe { meos_call!(meos_sys::contains_tstzspan_stbox(receiver, bbox.inner())) }
+    }
+}
+
 impl Contains<TsTzSpan> for &'_ TsTzSpan {
     type Output = bool;
     unsafe fn contains_of(receiver: *const meos_sys::Span, other: Self) -> Self::Output {
@@ -1653,6 +2003,22 @@ impl Contains<TsTzSpanSet> for &'_ DateTime<Utc> {
     }
 }
 
+impl Contains<TsTzSpanSet> for &'_ TBox {
+    type Output = bool;
+    unsafe fn contains_of(receiver: *const meos_sys::SpanSet, other: Self) -> Self::Output {
+        let bbox = other;
+        unsafe { meos_call!(meos_sys::contains_tstzspanset_tbox(receiver, bbox.inner())) }
+    }
+}
+
+impl Contains<TsTzSpanSet> for &'_ STBox {
+    type Output = bool;
+    unsafe fn contains_of(receiver: *const meos_sys::SpanSet, other: Self) -> Self::Output {
+        let bbox = other;
+        unsafe { meos_call!(meos_sys::contains_tstzspanset_stbox(receiver, bbox.inner())) }
+    }
+}
+
 impl Contains<TsTzSpanSet> for &'_ TsTzSpan {
     type Output = bool;
     unsafe fn contains_of(receiver: *const meos_sys::SpanSet, other: Self) -> Self::Output {
@@ -1666,6 +2032,54 @@ impl Contains<TsTzSpanSet> for &'_ TsTzSpanSet {
     unsafe fn contains_of(receiver: *const meos_sys::SpanSet, other: Self) -> Self::Output {
         let ss2 = other;
         unsafe { meos_call!(meos_sys::contains_spanset_spanset(receiver, ss2.inner())) }
+    }
+}
+
+impl Contains<STBox> for &'_ STBox {
+    type Output = bool;
+    unsafe fn contains_of(receiver: *const meos_sys::STBox, other: Self) -> Self::Output {
+        let box2 = other;
+        unsafe { meos_call!(meos_sys::contains_stbox_stbox(receiver, box2.inner())) }
+    }
+}
+
+impl Contains<STBox> for &'_ TsTzSpan {
+    type Output = bool;
+    unsafe fn contains_of(receiver: *const meos_sys::STBox, other: Self) -> Self::Output {
+        let s = other;
+        unsafe { meos_call!(meos_sys::contains_stbox_tstzspan(receiver, s.inner())) }
+    }
+}
+
+impl Contains<STBox> for &'_ TsTzSpanSet {
+    type Output = bool;
+    unsafe fn contains_of(receiver: *const meos_sys::STBox, other: Self) -> Self::Output {
+        let ss = other;
+        unsafe { meos_call!(meos_sys::contains_stbox_tstzspanset(receiver, ss.inner())) }
+    }
+}
+
+impl Contains<TBox> for &'_ TBox {
+    type Output = bool;
+    unsafe fn contains_of(receiver: *const meos_sys::TBox, other: Self) -> Self::Output {
+        let box2 = other;
+        unsafe { meos_call!(meos_sys::contains_tbox_tbox(receiver, box2.inner())) }
+    }
+}
+
+impl Contains<TBox> for &'_ TsTzSpan {
+    type Output = bool;
+    unsafe fn contains_of(receiver: *const meos_sys::TBox, other: Self) -> Self::Output {
+        let s = other;
+        unsafe { meos_call!(meos_sys::contains_tbox_tstzspan(receiver, s.inner())) }
+    }
+}
+
+impl Contains<TBox> for &'_ TsTzSpanSet {
+    type Output = bool;
+    unsafe fn contains_of(receiver: *const meos_sys::TBox, other: Self) -> Self::Output {
+        let ss = other;
+        unsafe { meos_call!(meos_sys::contains_tbox_tstzspanset(receiver, ss.inner())) }
     }
 }
 
@@ -2063,6 +2477,26 @@ impl Distance<TsTzSpan> for &'_ TsTzSpan {
     }
 }
 
+impl Distance<TsTzSpan> for &'_ TBox {
+    type Output = TimeDelta;
+    unsafe fn distance_of(receiver: *const meos_sys::Span, other: Self) -> Self::Output {
+        let bbox = other;
+        crate::utils::from_owned_interval(unsafe {
+            meos_call!(meos_sys::distance_tstzspan_tbox(receiver, bbox.inner()))
+        })
+    }
+}
+
+impl Distance<TsTzSpan> for &'_ STBox {
+    type Output = TimeDelta;
+    unsafe fn distance_of(receiver: *const meos_sys::Span, other: Self) -> Self::Output {
+        let bbox = other;
+        crate::utils::from_owned_interval(unsafe {
+            meos_call!(meos_sys::distance_tstzspan_stbox(receiver, bbox.inner()))
+        })
+    }
+}
+
 impl Distance<BigIntSpanSet> for &'_ BigIntSpan {
     type Output = i64;
     unsafe fn distance_of(receiver: *const meos_sys::SpanSet, other: Self) -> Self::Output {
@@ -2276,6 +2710,26 @@ impl Distance<TsTzSpanSet> for &'_ TsTzSpanSet {
                 receiver,
                 ss2.inner()
             ))
+        })
+    }
+}
+
+impl Distance<TsTzSpanSet> for &'_ TBox {
+    type Output = TimeDelta;
+    unsafe fn distance_of(receiver: *const meos_sys::SpanSet, other: Self) -> Self::Output {
+        let bbox = other;
+        crate::utils::from_owned_interval(unsafe {
+            meos_call!(meos_sys::distance_tstzspanset_tbox(receiver, bbox.inner()))
+        })
+    }
+}
+
+impl Distance<TsTzSpanSet> for &'_ STBox {
+    type Output = TimeDelta;
+    unsafe fn distance_of(receiver: *const meos_sys::SpanSet, other: Self) -> Self::Output {
+        let bbox = other;
+        crate::utils::from_owned_interval(unsafe {
+            meos_call!(meos_sys::distance_tstzspanset_stbox(receiver, bbox.inner()))
         })
     }
 }
@@ -4394,6 +4848,22 @@ impl Overafter<TsTzSpan> for &'_ DateTime<Utc> {
     }
 }
 
+impl Overafter<TsTzSpan> for &'_ TBox {
+    type Output = bool;
+    unsafe fn overafter_of(receiver: *const meos_sys::Span, other: Self) -> Self::Output {
+        let bbox = other;
+        unsafe { meos_call!(meos_sys::overafter_tstzspan_tbox(receiver, bbox.inner())) }
+    }
+}
+
+impl Overafter<TsTzSpan> for &'_ STBox {
+    type Output = bool;
+    unsafe fn overafter_of(receiver: *const meos_sys::Span, other: Self) -> Self::Output {
+        let bbox = other;
+        unsafe { meos_call!(meos_sys::overafter_tstzspan_stbox(receiver, bbox.inner())) }
+    }
+}
+
 impl Overafter<TsTzSpan> for &'_ TsTzSpan {
     type Output = bool;
     unsafe fn overafter_of(receiver: *const meos_sys::Span, other: Self) -> Self::Output {
@@ -4478,6 +4948,27 @@ impl Overafter<TsTzSpanSet> for &'_ DateTime<Utc> {
     }
 }
 
+impl Overafter<TsTzSpanSet> for &'_ TBox {
+    type Output = bool;
+    unsafe fn overafter_of(receiver: *const meos_sys::SpanSet, other: Self) -> Self::Output {
+        let bbox = other;
+        unsafe { meos_call!(meos_sys::overafter_tstzspanset_tbox(receiver, bbox.inner())) }
+    }
+}
+
+impl Overafter<TsTzSpanSet> for &'_ STBox {
+    type Output = bool;
+    unsafe fn overafter_of(receiver: *const meos_sys::SpanSet, other: Self) -> Self::Output {
+        let bbox = other;
+        unsafe {
+            meos_call!(meos_sys::overafter_tstzspanset_stbox(
+                receiver,
+                bbox.inner()
+            ))
+        }
+    }
+}
+
 impl Overafter<TsTzSpanSet> for &'_ TsTzSpan {
     type Output = bool;
     unsafe fn overafter_of(receiver: *const meos_sys::SpanSet, other: Self) -> Self::Output {
@@ -4491,6 +4982,54 @@ impl Overafter<TsTzSpanSet> for &'_ TsTzSpanSet {
     unsafe fn overafter_of(receiver: *const meos_sys::SpanSet, other: Self) -> Self::Output {
         let ss2 = other;
         unsafe { meos_call!(meos_sys::overright_spanset_spanset(receiver, ss2.inner())) }
+    }
+}
+
+impl Overafter<STBox> for &'_ STBox {
+    type Output = bool;
+    unsafe fn overafter_of(receiver: *const meos_sys::STBox, other: Self) -> Self::Output {
+        let box2 = other;
+        unsafe { meos_call!(meos_sys::overafter_stbox_stbox(receiver, box2.inner())) }
+    }
+}
+
+impl Overafter<STBox> for &'_ TsTzSpan {
+    type Output = bool;
+    unsafe fn overafter_of(receiver: *const meos_sys::STBox, other: Self) -> Self::Output {
+        let s = other;
+        unsafe { meos_call!(meos_sys::overafter_stbox_tstzspan(receiver, s.inner())) }
+    }
+}
+
+impl Overafter<STBox> for &'_ TsTzSpanSet {
+    type Output = bool;
+    unsafe fn overafter_of(receiver: *const meos_sys::STBox, other: Self) -> Self::Output {
+        let ss = other;
+        unsafe { meos_call!(meos_sys::overafter_stbox_tstzspanset(receiver, ss.inner())) }
+    }
+}
+
+impl Overafter<TBox> for &'_ TBox {
+    type Output = bool;
+    unsafe fn overafter_of(receiver: *const meos_sys::TBox, other: Self) -> Self::Output {
+        let box2 = other;
+        unsafe { meos_call!(meos_sys::overafter_tbox_tbox(receiver, box2.inner())) }
+    }
+}
+
+impl Overafter<TBox> for &'_ TsTzSpan {
+    type Output = bool;
+    unsafe fn overafter_of(receiver: *const meos_sys::TBox, other: Self) -> Self::Output {
+        let s = other;
+        unsafe { meos_call!(meos_sys::overafter_tbox_tstzspan(receiver, s.inner())) }
+    }
+}
+
+impl Overafter<TBox> for &'_ TsTzSpanSet {
+    type Output = bool;
+    unsafe fn overafter_of(receiver: *const meos_sys::TBox, other: Self) -> Self::Output {
+        let ss = other;
+        unsafe { meos_call!(meos_sys::overafter_tbox_tstzspanset(receiver, ss.inner())) }
     }
 }
 
@@ -4641,6 +5180,22 @@ impl Overbefore<TsTzSpan> for &'_ DateTime<Utc> {
     }
 }
 
+impl Overbefore<TsTzSpan> for &'_ TBox {
+    type Output = bool;
+    unsafe fn overbefore_of(receiver: *const meos_sys::Span, other: Self) -> Self::Output {
+        let bbox = other;
+        unsafe { meos_call!(meos_sys::overbefore_tstzspan_tbox(receiver, bbox.inner())) }
+    }
+}
+
+impl Overbefore<TsTzSpan> for &'_ STBox {
+    type Output = bool;
+    unsafe fn overbefore_of(receiver: *const meos_sys::Span, other: Self) -> Self::Output {
+        let bbox = other;
+        unsafe { meos_call!(meos_sys::overbefore_tstzspan_stbox(receiver, bbox.inner())) }
+    }
+}
+
 impl Overbefore<TsTzSpan> for &'_ TsTzSpan {
     type Output = bool;
     unsafe fn overbefore_of(receiver: *const meos_sys::Span, other: Self) -> Self::Output {
@@ -4725,6 +5280,32 @@ impl Overbefore<TsTzSpanSet> for &'_ DateTime<Utc> {
     }
 }
 
+impl Overbefore<TsTzSpanSet> for &'_ TBox {
+    type Output = bool;
+    unsafe fn overbefore_of(receiver: *const meos_sys::SpanSet, other: Self) -> Self::Output {
+        let bbox = other;
+        unsafe {
+            meos_call!(meos_sys::overbefore_tstzspanset_tbox(
+                receiver,
+                bbox.inner()
+            ))
+        }
+    }
+}
+
+impl Overbefore<TsTzSpanSet> for &'_ STBox {
+    type Output = bool;
+    unsafe fn overbefore_of(receiver: *const meos_sys::SpanSet, other: Self) -> Self::Output {
+        let bbox = other;
+        unsafe {
+            meos_call!(meos_sys::overbefore_tstzspanset_stbox(
+                receiver,
+                bbox.inner()
+            ))
+        }
+    }
+}
+
 impl Overbefore<TsTzSpanSet> for &'_ TsTzSpan {
     type Output = bool;
     unsafe fn overbefore_of(receiver: *const meos_sys::SpanSet, other: Self) -> Self::Output {
@@ -4738,6 +5319,54 @@ impl Overbefore<TsTzSpanSet> for &'_ TsTzSpanSet {
     unsafe fn overbefore_of(receiver: *const meos_sys::SpanSet, other: Self) -> Self::Output {
         let ss2 = other;
         unsafe { meos_call!(meos_sys::overleft_spanset_spanset(receiver, ss2.inner())) }
+    }
+}
+
+impl Overbefore<STBox> for &'_ STBox {
+    type Output = bool;
+    unsafe fn overbefore_of(receiver: *const meos_sys::STBox, other: Self) -> Self::Output {
+        let box2 = other;
+        unsafe { meos_call!(meos_sys::overbefore_stbox_stbox(receiver, box2.inner())) }
+    }
+}
+
+impl Overbefore<STBox> for &'_ TsTzSpan {
+    type Output = bool;
+    unsafe fn overbefore_of(receiver: *const meos_sys::STBox, other: Self) -> Self::Output {
+        let s = other;
+        unsafe { meos_call!(meos_sys::overbefore_stbox_tstzspan(receiver, s.inner())) }
+    }
+}
+
+impl Overbefore<STBox> for &'_ TsTzSpanSet {
+    type Output = bool;
+    unsafe fn overbefore_of(receiver: *const meos_sys::STBox, other: Self) -> Self::Output {
+        let ss = other;
+        unsafe { meos_call!(meos_sys::overbefore_stbox_tstzspanset(receiver, ss.inner())) }
+    }
+}
+
+impl Overbefore<TBox> for &'_ TBox {
+    type Output = bool;
+    unsafe fn overbefore_of(receiver: *const meos_sys::TBox, other: Self) -> Self::Output {
+        let box2 = other;
+        unsafe { meos_call!(meos_sys::overbefore_tbox_tbox(receiver, box2.inner())) }
+    }
+}
+
+impl Overbefore<TBox> for &'_ TsTzSpan {
+    type Output = bool;
+    unsafe fn overbefore_of(receiver: *const meos_sys::TBox, other: Self) -> Self::Output {
+        let s = other;
+        unsafe { meos_call!(meos_sys::overbefore_tbox_tstzspan(receiver, s.inner())) }
+    }
+}
+
+impl Overbefore<TBox> for &'_ TsTzSpanSet {
+    type Output = bool;
+    unsafe fn overbefore_of(receiver: *const meos_sys::TBox, other: Self) -> Self::Output {
+        let ss = other;
+        unsafe { meos_call!(meos_sys::overbefore_tbox_tstzspanset(receiver, ss.inner())) }
     }
 }
 
@@ -4813,6 +5442,22 @@ impl Overlaps<IntSpan> for &'_ IntSpanSet {
     unsafe fn overlaps_of(receiver: *const meos_sys::Span, other: Self) -> Self::Output {
         let ss = other;
         unsafe { meos_call!(meos_sys::overlaps_span_spanset(receiver, ss.inner())) }
+    }
+}
+
+impl Overlaps<TsTzSpan> for &'_ TBox {
+    type Output = bool;
+    unsafe fn overlaps_of(receiver: *const meos_sys::Span, other: Self) -> Self::Output {
+        let bbox = other;
+        unsafe { meos_call!(meos_sys::overlaps_tstzspan_tbox(receiver, bbox.inner())) }
+    }
+}
+
+impl Overlaps<TsTzSpan> for &'_ STBox {
+    type Output = bool;
+    unsafe fn overlaps_of(receiver: *const meos_sys::Span, other: Self) -> Self::Output {
+        let bbox = other;
+        unsafe { meos_call!(meos_sys::overlaps_tstzspan_stbox(receiver, bbox.inner())) }
     }
 }
 
@@ -4896,6 +5541,22 @@ impl Overlaps<IntSpanSet> for &'_ IntSpanSet {
     }
 }
 
+impl Overlaps<TsTzSpanSet> for &'_ TBox {
+    type Output = bool;
+    unsafe fn overlaps_of(receiver: *const meos_sys::SpanSet, other: Self) -> Self::Output {
+        let bbox = other;
+        unsafe { meos_call!(meos_sys::overlaps_tstzspanset_tbox(receiver, bbox.inner())) }
+    }
+}
+
+impl Overlaps<TsTzSpanSet> for &'_ STBox {
+    type Output = bool;
+    unsafe fn overlaps_of(receiver: *const meos_sys::SpanSet, other: Self) -> Self::Output {
+        let bbox = other;
+        unsafe { meos_call!(meos_sys::overlaps_tstzspanset_stbox(receiver, bbox.inner())) }
+    }
+}
+
 impl Overlaps<TsTzSpanSet> for &'_ TsTzSpan {
     type Output = bool;
     unsafe fn overlaps_of(receiver: *const meos_sys::SpanSet, other: Self) -> Self::Output {
@@ -4909,6 +5570,54 @@ impl Overlaps<TsTzSpanSet> for &'_ TsTzSpanSet {
     unsafe fn overlaps_of(receiver: *const meos_sys::SpanSet, other: Self) -> Self::Output {
         let ss2 = other;
         unsafe { meos_call!(meos_sys::overlaps_spanset_spanset(receiver, ss2.inner())) }
+    }
+}
+
+impl Overlaps<STBox> for &'_ STBox {
+    type Output = bool;
+    unsafe fn overlaps_of(receiver: *const meos_sys::STBox, other: Self) -> Self::Output {
+        let box2 = other;
+        unsafe { meos_call!(meos_sys::overlaps_stbox_stbox(receiver, box2.inner())) }
+    }
+}
+
+impl Overlaps<STBox> for &'_ TsTzSpan {
+    type Output = bool;
+    unsafe fn overlaps_of(receiver: *const meos_sys::STBox, other: Self) -> Self::Output {
+        let s = other;
+        unsafe { meos_call!(meos_sys::overlaps_stbox_tstzspan(receiver, s.inner())) }
+    }
+}
+
+impl Overlaps<STBox> for &'_ TsTzSpanSet {
+    type Output = bool;
+    unsafe fn overlaps_of(receiver: *const meos_sys::STBox, other: Self) -> Self::Output {
+        let ss = other;
+        unsafe { meos_call!(meos_sys::overlaps_stbox_tstzspanset(receiver, ss.inner())) }
+    }
+}
+
+impl Overlaps<TBox> for &'_ TBox {
+    type Output = bool;
+    unsafe fn overlaps_of(receiver: *const meos_sys::TBox, other: Self) -> Self::Output {
+        let box2 = other;
+        unsafe { meos_call!(meos_sys::overlaps_tbox_tbox(receiver, box2.inner())) }
+    }
+}
+
+impl Overlaps<TBox> for &'_ TsTzSpan {
+    type Output = bool;
+    unsafe fn overlaps_of(receiver: *const meos_sys::TBox, other: Self) -> Self::Output {
+        let s = other;
+        unsafe { meos_call!(meos_sys::overlaps_tbox_tstzspan(receiver, s.inner())) }
+    }
+}
+
+impl Overlaps<TBox> for &'_ TsTzSpanSet {
+    type Output = bool;
+    unsafe fn overlaps_of(receiver: *const meos_sys::TBox, other: Self) -> Self::Output {
+        let ss = other;
+        unsafe { meos_call!(meos_sys::overlaps_tbox_tstzspanset(receiver, ss.inner())) }
     }
 }
 
@@ -5977,6 +6686,97 @@ impl Right<TsTzSpanSet> for &'_ TsTzSpanSet {
     unsafe fn right_of(receiver: *const meos_sys::SpanSet, other: Self) -> Self::Output {
         let ss2 = other;
         unsafe { meos_call!(meos_sys::right_spanset_spanset(receiver, ss2.inner())) }
+    }
+}
+
+/// The operand types `same` takes, each with its own answer.
+pub trait Same<R: Class> {
+    /// The answer of the operation for this operand type.
+    type Output;
+    /// `same` of the value `receiver` points to and `other`.
+    ///
+    /// # Safety
+    /// `receiver` points to a live value of the class `R`.
+    unsafe fn same_of(receiver: R::Ptr, other: Self) -> Self::Output;
+}
+
+impl Same<TsTzSpan> for &'_ TBox {
+    type Output = bool;
+    unsafe fn same_of(receiver: *const meos_sys::Span, other: Self) -> Self::Output {
+        let bbox = other;
+        unsafe { meos_call!(meos_sys::same_tstzspan_tbox(receiver, bbox.inner())) }
+    }
+}
+
+impl Same<TsTzSpan> for &'_ STBox {
+    type Output = bool;
+    unsafe fn same_of(receiver: *const meos_sys::Span, other: Self) -> Self::Output {
+        let bbox = other;
+        unsafe { meos_call!(meos_sys::same_tstzspan_stbox(receiver, bbox.inner())) }
+    }
+}
+
+impl Same<TsTzSpanSet> for &'_ TBox {
+    type Output = bool;
+    unsafe fn same_of(receiver: *const meos_sys::SpanSet, other: Self) -> Self::Output {
+        let bbox = other;
+        unsafe { meos_call!(meos_sys::same_tstzspanset_tbox(receiver, bbox.inner())) }
+    }
+}
+
+impl Same<TsTzSpanSet> for &'_ STBox {
+    type Output = bool;
+    unsafe fn same_of(receiver: *const meos_sys::SpanSet, other: Self) -> Self::Output {
+        let bbox = other;
+        unsafe { meos_call!(meos_sys::same_tstzspanset_stbox(receiver, bbox.inner())) }
+    }
+}
+
+impl Same<STBox> for &'_ STBox {
+    type Output = bool;
+    unsafe fn same_of(receiver: *const meos_sys::STBox, other: Self) -> Self::Output {
+        let box2 = other;
+        unsafe { meos_call!(meos_sys::same_stbox_stbox(receiver, box2.inner())) }
+    }
+}
+
+impl Same<STBox> for &'_ TsTzSpan {
+    type Output = bool;
+    unsafe fn same_of(receiver: *const meos_sys::STBox, other: Self) -> Self::Output {
+        let s = other;
+        unsafe { meos_call!(meos_sys::same_stbox_tstzspan(receiver, s.inner())) }
+    }
+}
+
+impl Same<STBox> for &'_ TsTzSpanSet {
+    type Output = bool;
+    unsafe fn same_of(receiver: *const meos_sys::STBox, other: Self) -> Self::Output {
+        let ss = other;
+        unsafe { meos_call!(meos_sys::same_stbox_tstzspanset(receiver, ss.inner())) }
+    }
+}
+
+impl Same<TBox> for &'_ TBox {
+    type Output = bool;
+    unsafe fn same_of(receiver: *const meos_sys::TBox, other: Self) -> Self::Output {
+        let box2 = other;
+        unsafe { meos_call!(meos_sys::same_tbox_tbox(receiver, box2.inner())) }
+    }
+}
+
+impl Same<TBox> for &'_ TsTzSpan {
+    type Output = bool;
+    unsafe fn same_of(receiver: *const meos_sys::TBox, other: Self) -> Self::Output {
+        let s = other;
+        unsafe { meos_call!(meos_sys::same_tbox_tstzspan(receiver, s.inner())) }
+    }
+}
+
+impl Same<TBox> for &'_ TsTzSpanSet {
+    type Output = bool;
+    unsafe fn same_of(receiver: *const meos_sys::TBox, other: Self) -> Self::Output {
+        let ss = other;
+        unsafe { meos_call!(meos_sys::same_tbox_tstzspanset(receiver, ss.inner())) }
     }
 }
 

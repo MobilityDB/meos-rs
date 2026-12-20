@@ -62,7 +62,7 @@ pub(super) fn geometry_to_gserialized_geog(geometry: &Geometry) -> Owned<GSERIAL
 
 /// Converts `geometry` to the value MEOS takes for a type with `GEODETIC` as `geodetic`: a
 /// geography for the geography types, a geometry otherwise.
-pub(super) fn to_gserialized(geometry: &Geometry, geodetic: bool) -> Owned<GSERIALIZED> {
+pub(crate) fn to_gserialized(geometry: &Geometry, geodetic: bool) -> Owned<GSERIALIZED> {
     if geodetic {
         geometry_to_gserialized_geog(geometry)
     } else {
@@ -72,7 +72,7 @@ pub(super) fn to_gserialized(geometry: &Geometry, geodetic: bool) -> Owned<GSERI
 
 /// Reads a geometry MEOS allocated as a GEOS geometry, then frees it, as `take_meos_string`
 /// reads a string.
-pub(super) fn take_geometry(gs: *mut GSERIALIZED) -> Result<Geometry, geos::Error> {
+pub(crate) fn take_geometry(gs: *mut GSERIALIZED) -> Result<Geometry, geos::Error> {
     let gs = Owned::new(gs);
     let mut size = 0;
     let bytes = Owned::new(unsafe {

@@ -27,7 +27,7 @@
 // The documentation of each member is the catalog's prose.
 #![allow(clippy::doc_markdown)]
 
-use super::{ops, FloatSpan, IntSpanSet};
+use super::{ops, FloatSpan, IntSpanSet, TBox};
 use crate::ParseError;
 use std::{ffi::c_void, hash::Hash, hash::Hasher, ptr};
 
@@ -511,6 +511,12 @@ impl FloatSpanSet {
         IntSpanSet::from_inner(unsafe {
             meos_call!(meos_sys::floatspanset_to_intspanset(self.inner()))
         })
+    }
+
+    /// Convert a number span set into a temporal box.
+    #[doc(alias = "spanset_to_tbox")]
+    pub fn to_tbox(&self) -> TBox {
+        TBox::from_inner(unsafe { meos_call!(meos_sys::spanset_to_tbox(self.inner())) })
     }
 
     /// Return the union of a span set and a float.

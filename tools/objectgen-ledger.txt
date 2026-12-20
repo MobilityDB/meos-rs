@@ -127,7 +127,7 @@ BigIntSet.start_value bigintset_start_value	generated
 BigIntSet.start_value set_start_value	ooExclude: the model leaves it out
 BigIntSet.to_span set_to_span	generated
 BigIntSet.to_spanset set_to_spanset	generated
-BigIntSet.to_tbox set_to_tbox	answers a TBox, a class the layer does not generate
+BigIntSet.to_tbox set_to_tbox	generated
 BigIntSet.type_ set_type	ooExclude: the model leaves it out
 BigIntSet.union union_set_bigint	generated
 BigIntSet.union union_set_set	generated
@@ -213,7 +213,7 @@ BigIntSpan.minus minus_span_span	generated
 BigIntSpan.minus minus_span_spanset	generated
 BigIntSpan.minus minus_span_value	ooExclude: the model leaves it out
 BigIntSpan.minus minus_value_span	ooExclude: the model leaves it out
-BigIntSpan.nad nad_bigintspan_tbox	argument bbox is a TBox, a class the layer does not generate
+BigIntSpan.nad nad_bigintspan_tbox	generated
 BigIntSpan.ne span_ne	generated as PartialEq
 BigIntSpan.ovadj ovadj_span_span	ooExclude: the model leaves it out
 BigIntSpan.overlaps overlaps_span_span	generated
@@ -260,7 +260,7 @@ BigIntSpan.tbox_type span_tbox_type	ooExclude: the model leaves it out
 BigIntSpan.to_floatspan bigintspan_to_floatspan	answer (Span *) names no class
 BigIntSpan.to_intspan bigintspan_to_intspan	answer (Span *) names no class
 BigIntSpan.to_spanset span_to_spanset	generated
-BigIntSpan.to_tbox span_to_tbox	answers a TBox, a class the layer does not generate
+BigIntSpan.to_tbox span_to_tbox	generated
 BigIntSpan.type_ span_type	ooExclude: the model leaves it out
 BigIntSpan.union union_span_bigint	generated
 BigIntSpan.union union_span_set	generated
@@ -380,7 +380,7 @@ BigIntSpanSet.split_each_n_spans spanset_split_each_n_spans	generated
 BigIntSpanSet.split_n_spans spanset_split_n_spans	generated
 BigIntSpanSet.sps spanset_sps	ooExclude: the model leaves it out
 BigIntSpanSet.start_span spanset_start_span	generated
-BigIntSpanSet.to_tbox spanset_to_tbox	answers a TBox, a class the layer does not generate
+BigIntSpanSet.to_tbox spanset_to_tbox	generated
 BigIntSpanSet.type_ spanset_type	ooExclude: the model leaves it out
 BigIntSpanSet.union union_spanset_bigint	generated
 BigIntSpanSet.union union_spanset_set	generated
@@ -896,7 +896,7 @@ FloatSet.start_value set_start_value	ooExclude: the model leaves it out
 FloatSet.to_intset floatset_to_intset	generated
 FloatSet.to_span set_to_span	generated
 FloatSet.to_spanset set_to_spanset	generated
-FloatSet.to_tbox set_to_tbox	answers a TBox, a class the layer does not generate
+FloatSet.to_tbox set_to_tbox	generated
 FloatSet.type_ set_type	ooExclude: the model leaves it out
 FloatSet.union union_set_float	generated
 FloatSet.union union_set_set	generated
@@ -985,7 +985,7 @@ FloatSpan.minus minus_span_span	generated
 FloatSpan.minus minus_span_spanset	generated
 FloatSpan.minus minus_span_value	ooExclude: the model leaves it out
 FloatSpan.minus minus_value_span	ooExclude: the model leaves it out
-FloatSpan.nad nad_floatspan_tbox	argument bbox is a TBox, a class the layer does not generate
+FloatSpan.nad nad_floatspan_tbox	generated
 FloatSpan.ne span_ne	generated as PartialEq
 FloatSpan.ovadj ovadj_span_span	ooExclude: the model leaves it out
 FloatSpan.overlaps overlaps_span_span	generated
@@ -1035,7 +1035,7 @@ FloatSpan.tbox_type span_tbox_type	ooExclude: the model leaves it out
 FloatSpan.to_bigintspan floatspan_to_bigintspan	answer (Span *) names no class
 FloatSpan.to_intspan floatspan_to_intspan	generated
 FloatSpan.to_spanset span_to_spanset	generated
-FloatSpan.to_tbox span_to_tbox	answers a TBox, a class the layer does not generate
+FloatSpan.to_tbox span_to_tbox	generated
 FloatSpan.type_ span_type	ooExclude: the model leaves it out
 FloatSpan.union union_span_float	generated
 FloatSpan.union union_span_set	generated
@@ -1161,7 +1161,7 @@ FloatSpanSet.split_n_spans spanset_split_n_spans	generated
 FloatSpanSet.sps spanset_sps	ooExclude: the model leaves it out
 FloatSpanSet.start_span spanset_start_span	generated
 FloatSpanSet.to_intspanset floatspanset_to_intspanset	generated
-FloatSpanSet.to_tbox spanset_to_tbox	answers a TBox, a class the layer does not generate
+FloatSpanSet.to_tbox spanset_to_tbox	generated
 FloatSpanSet.type_ spanset_type	ooExclude: the model leaves it out
 FloatSpanSet.union union_spanset_float	generated
 FloatSpanSet.union union_spanset_set	generated
@@ -1278,7 +1278,7 @@ IntSet.start_value set_start_value	ooExclude: the model leaves it out
 IntSet.to_floatset intset_to_floatset	generated
 IntSet.to_span set_to_span	generated
 IntSet.to_spanset set_to_spanset	generated
-IntSet.to_tbox set_to_tbox	answers a TBox, a class the layer does not generate
+IntSet.to_tbox set_to_tbox	generated
 IntSet.type_ set_type	ooExclude: the model leaves it out
 IntSet.union union_set_int	generated
 IntSet.union union_set_set	generated
@@ -1364,7 +1364,7 @@ IntSpan.minus minus_span_span	generated
 IntSpan.minus minus_span_spanset	generated
 IntSpan.minus minus_span_value	ooExclude: the model leaves it out
 IntSpan.minus minus_value_span	ooExclude: the model leaves it out
-IntSpan.nad nad_intspan_tbox	argument bbox is a TBox, a class the layer does not generate
+IntSpan.nad nad_intspan_tbox	generated
 IntSpan.ne span_ne	generated as PartialEq
 IntSpan.ovadj ovadj_span_span	ooExclude: the model leaves it out
 IntSpan.overlaps overlaps_span_span	generated
@@ -1411,7 +1411,7 @@ IntSpan.tbox_type span_tbox_type	ooExclude: the model leaves it out
 IntSpan.to_bigintspan intspan_to_bigintspan	answer (Span *) names no class
 IntSpan.to_floatspan intspan_to_floatspan	generated
 IntSpan.to_spanset span_to_spanset	generated
-IntSpan.to_tbox span_to_tbox	answers a TBox, a class the layer does not generate
+IntSpan.to_tbox span_to_tbox	generated
 IntSpan.type_ span_type	ooExclude: the model leaves it out
 IntSpan.union union_span_int	generated
 IntSpan.union union_span_set	generated
@@ -1532,7 +1532,7 @@ IntSpanSet.split_n_spans spanset_split_n_spans	generated
 IntSpanSet.sps spanset_sps	ooExclude: the model leaves it out
 IntSpanSet.start_span spanset_start_span	generated
 IntSpanSet.to_floatspanset intspanset_to_floatspanset	generated
-IntSpanSet.to_tbox spanset_to_tbox	answers a TBox, a class the layer does not generate
+IntSpanSet.to_tbox spanset_to_tbox	generated
 IntSpanSet.type_ spanset_type	ooExclude: the model leaves it out
 IntSpanSet.union union_spanset_int	generated
 IntSpanSet.union union_spanset_set	generated
@@ -1586,7 +1586,7 @@ JsonbSet.gt set_gt	generated as PartialOrd
 JsonbSet.hash set_hash	generated as Hash
 JsonbSet.hash_extended set_hash_extended	generated
 JsonbSet.in_ set_in	ooExclude: the model leaves it out
-JsonbSet.insert jsonbset_insert	argument newjb names no class
+JsonbSet.insert jsonbset_insert	argument newjb is a Jsonb, a class the layer does not generate
 JsonbSet.intersection intersection_set_jsonb	argument jb is a Jsonb, a class the layer does not generate
 JsonbSet.intersection intersection_set_set	generated
 JsonbSet.intersection intersection_set_value	ooExclude: the model leaves it out
@@ -1618,19 +1618,19 @@ JsonbSet.overleft overleft_set_value	ooExclude: the model leaves it out
 JsonbSet.overleft overleft_value_set	ooExclude: the model leaves it out
 JsonbSet.overright overright_set_value	ooExclude: the model leaves it out
 JsonbSet.overright overright_value_set	ooExclude: the model leaves it out
-JsonbSet.path_exists jsonbset_path_exists	argument jp names no class
+JsonbSet.path_exists jsonbset_path_exists	argument jp is a JsonPath, a class the layer does not generate
 JsonbSet.path_exists_intl jsonbset_path_exists_intl	ooExclude: the model leaves it out
-JsonbSet.path_match jsonbset_path_match	argument jp names no class
+JsonbSet.path_match jsonbset_path_match	argument jp is a JsonPath, a class the layer does not generate
 JsonbSet.path_match_intl jsonbset_path_match_intl	ooExclude: the model leaves it out
-JsonbSet.path_query_array jsonbset_path_query_array	argument jp names no class
-JsonbSet.path_query_first jsonbset_path_query_first	argument jp names no class
+JsonbSet.path_query_array jsonbset_path_query_array	argument jp is a JsonPath, a class the layer does not generate
+JsonbSet.path_query_first jsonbset_path_query_first	argument jp is a JsonPath, a class the layer does not generate
 JsonbSet.pretty jsonbset_pretty	generated
 JsonbSet.right right_set_value	ooExclude: the model leaves it out
 JsonbSet.right right_value_set	ooExclude: the model leaves it out
 JsonbSet.round set_round	generated
-JsonbSet.set jsonbset_set	argument newjb names no class
+JsonbSet.set jsonbset_set	argument newjb is a Jsonb, a class the layer does not generate
 JsonbSet.set_intl jsonbset_set_intl	ooExclude: the model leaves it out
-JsonbSet.set_lax jsonbset_set_lax	argument newjb names no class
+JsonbSet.set_lax jsonbset_set_lax	argument newjb is a Jsonb, a class the layer does not generate
 JsonbSet.set_span set_set_span	ooExclude: the model leaves it out
 JsonbSet.set_subspan set_set_subspan	ooExclude: the model leaves it out
 JsonbSet.sortkey set_sortkey	generated
@@ -1666,6 +1666,472 @@ JsonbSet.value_n jsonbset_value_n	out-parameter result (Jsonb **)
 JsonbSet.value_n set_value_n	ooExclude: the model leaves it out
 JsonbSet.values jsonbset_values	answers an array of Jsonb *
 JsonbSet.values set_values	ooExclude: the model leaves it out
+STBox.a_overlaps always_overlaps_stbox_tcbuffer	argument temp is a TCBuffer, a class the layer does not generate
+STBox.a_overlaps always_overlaps_stbox_tcellindex	argument temp is a TQuadbin, a class the layer does not generate
+STBox.a_overlaps always_overlaps_stbox_tgeo	argument temp is a TGeo, a class the layer does not generate
+STBox.a_overlaps always_overlaps_stbox_tnpoint	argument temp is a TNPoint, a class the layer does not generate
+STBox.a_overlaps always_overlaps_stbox_tpose	argument temp is a TPose, a class the layer does not generate
+STBox.a_overlaps always_overlaps_stbox_tposechain	argument temp is a TPoseChain, a class the layer does not generate
+STBox.a_overlaps always_overlaps_stbox_trgeometry	argument temp is a TRGeometry, a class the layer does not generate
+STBox.above above_stbox_stbox	generated
+STBox.above above_stbox_tspatial	argument temp is a TSpatial, a class the layer does not generate
+STBox.above stbox_above	ooExclude: the model leaves it out
+STBox.adjacent adjacent_stbox_stbox	generated
+STBox.adjacent adjacent_stbox_tspatial	argument temp is a TSpatial, a class the layer does not generate
+STBox.adjacent adjacent_stbox_tstzspan	generated
+STBox.adjacent adjacent_stbox_tstzspanset	generated
+STBox.adjacent stbox_adjacent	ooExclude: the model leaves it out
+STBox.after after_stbox_stbox	generated
+STBox.after after_stbox_tspatial	argument temp is a TSpatial, a class the layer does not generate
+STBox.after after_stbox_tstzspan	generated
+STBox.after after_stbox_tstzspanset	generated
+STBox.after stbox_after	ooExclude: the model leaves it out
+STBox.always_overlaps always_overlaps_stbox_tcbuffer	argument temp is a TCBuffer, a class the layer does not generate
+STBox.always_overlaps always_overlaps_stbox_tcellindex	argument temp is a TQuadbin, a class the layer does not generate
+STBox.always_overlaps always_overlaps_stbox_tgeo	argument temp is a TGeo, a class the layer does not generate
+STBox.always_overlaps always_overlaps_stbox_tnpoint	argument temp is a TNPoint, a class the layer does not generate
+STBox.always_overlaps always_overlaps_stbox_tpose	argument temp is a TPose, a class the layer does not generate
+STBox.always_overlaps always_overlaps_stbox_tposechain	argument temp is a TPoseChain, a class the layer does not generate
+STBox.always_overlaps always_overlaps_stbox_trgeometry	argument temp is a TRGeometry, a class the layer does not generate
+STBox.area stbox_area	generated
+STBox.as_binary stbox_as_wkb	generated
+STBox.as_ewkb stbox_as_ewkb	generated
+STBox.as_ewkt stbox_out	generated
+STBox.as_hexewkb stbox_as_hexewkb	generated
+STBox.as_hexwkb stbox_as_hexwkb	generated
+STBox.as_text stbox_as_text	generated
+STBox.back back_stbox_stbox	generated
+STBox.back back_stbox_tspatial	argument temp is a TSpatial, a class the layer does not generate
+STBox.back stbox_back	ooExclude: the model leaves it out
+STBox.before before_stbox_stbox	generated
+STBox.before before_stbox_tspatial	argument temp is a TSpatial, a class the layer does not generate
+STBox.before before_stbox_tstzspan	generated
+STBox.before before_stbox_tstzspanset	generated
+STBox.before stbox_before	ooExclude: the model leaves it out
+STBox.below below_stbox_stbox	generated
+STBox.below below_stbox_tspatial	argument temp is a TSpatial, a class the layer does not generate
+STBox.below stbox_below	ooExclude: the model leaves it out
+STBox.cmp stbox_cmp	generated as Ord
+STBox.contained contained_stbox_stbox	generated
+STBox.contained contained_stbox_tspatial	argument temp is a TSpatial, a class the layer does not generate
+STBox.contained contained_stbox_tstzspan	generated
+STBox.contained contained_stbox_tstzspanset	generated
+STBox.contained stbox_contained	ooExclude: the model leaves it out
+STBox.contains contains_stbox_stbox	generated
+STBox.contains contains_stbox_tspatial	argument temp is a TSpatial, a class the layer does not generate
+STBox.contains contains_stbox_tstzspan	generated
+STBox.contains contains_stbox_tstzspanset	generated
+STBox.contains stbox_contains	ooExclude: the model leaves it out
+STBox.copy stbox_copy	generated as Clone
+STBox.e_overlaps ever_overlaps_stbox_tcbuffer	argument temp is a TCBuffer, a class the layer does not generate
+STBox.e_overlaps ever_overlaps_stbox_tcellindex	argument temp is a TQuadbin, a class the layer does not generate
+STBox.e_overlaps ever_overlaps_stbox_tgeo	argument temp is a TGeo, a class the layer does not generate
+STBox.e_overlaps ever_overlaps_stbox_tnpoint	argument temp is a TNPoint, a class the layer does not generate
+STBox.e_overlaps ever_overlaps_stbox_tpose	argument temp is a TPose, a class the layer does not generate
+STBox.e_overlaps ever_overlaps_stbox_tposechain	argument temp is a TPoseChain, a class the layer does not generate
+STBox.e_overlaps ever_overlaps_stbox_trgeometry	argument temp is a TRGeometry, a class the layer does not generate
+STBox.eq stbox_eq	generated as PartialEq
+STBox.ever_overlaps ever_overlaps_stbox_tcbuffer	argument temp is a TCBuffer, a class the layer does not generate
+STBox.ever_overlaps ever_overlaps_stbox_tcellindex	argument temp is a TQuadbin, a class the layer does not generate
+STBox.ever_overlaps ever_overlaps_stbox_tgeo	argument temp is a TGeo, a class the layer does not generate
+STBox.ever_overlaps ever_overlaps_stbox_tnpoint	argument temp is a TNPoint, a class the layer does not generate
+STBox.ever_overlaps ever_overlaps_stbox_tpose	argument temp is a TPose, a class the layer does not generate
+STBox.ever_overlaps ever_overlaps_stbox_tposechain	argument temp is a TPoseChain, a class the layer does not generate
+STBox.ever_overlaps ever_overlaps_stbox_trgeometry	argument temp is a TRGeometry, a class the layer does not generate
+STBox.expand stbox_expand	ooExclude: the model leaves it out
+STBox.expand_space stbox_expand_space	generated
+STBox.expand_space_set stbox_expand_space_set	ooExclude: the model leaves it out
+STBox.expand_time stbox_expand_time	generated
+STBox.extent_transfn stbox_extent_transfn	ooExclude: the model leaves it out
+STBox.from_binary stbox_from_wkb	generated
+STBox.from_box3d box3d_to_stbox	argument bbox names no class
+STBox.from_cbuffer_timestamptz cbuffer_timestamptz_to_stbox	argument cb is a CBuffer, a class the layer does not generate
+STBox.from_cbuffer_tstzspan cbuffer_tstzspan_to_stbox	argument cb is a CBuffer, a class the layer does not generate
+STBox.from_gbox gbox_to_stbox	argument bbox names no class
+STBox.from_geo_timestamptz geo_timestamptz_to_stbox	generated
+STBox.from_geo_tstzspan geo_tstzspan_to_stbox	generated
+STBox.from_h3index_timestamptz h3index_timestamptz_to_stbox	generated
+STBox.from_h3index_tstzspan h3index_tstzspan_to_stbox	generated
+STBox.from_hexwkb stbox_from_hexwkb	generated
+STBox.from_npoint_timestamptz npoint_timestamptz_to_stbox	argument np is a NPoint, a class the layer does not generate
+STBox.from_npoint_tstzspan npoint_tstzspan_to_stbox	argument np is a NPoint, a class the layer does not generate
+STBox.from_pose_timestamptz pose_timestamptz_to_stbox	argument pose is a Pose, a class the layer does not generate
+STBox.from_pose_tstzspan pose_tstzspan_to_stbox	argument pose is a Pose, a class the layer does not generate
+STBox.from_posechain_timestamptz posechain_timestamptz_to_stbox	argument pc is a PoseChain, a class the layer does not generate
+STBox.from_posechain_tstzspan posechain_tstzspan_to_stbox	argument pc is a PoseChain, a class the layer does not generate
+STBox.from_quadbin_timestamptz quadbin_timestamptz_to_stbox	generated
+STBox.from_quadbin_tstzspan quadbin_tstzspan_to_stbox	generated
+STBox.from_s2cell_timestamptz s2cell_timestamptz_to_stbox	generated
+STBox.from_s2cell_tstzspan s2cell_tstzspan_to_stbox	generated
+STBox.from_text stbox_in	generated
+STBox.from_timestamptz timestamptz_to_stbox	generated
+STBox.front front_stbox_stbox	generated
+STBox.front front_stbox_tspatial	argument temp is a TSpatial, a class the layer does not generate
+STBox.front stbox_front	ooExclude: the model leaves it out
+STBox.ge stbox_ge	generated as PartialOrd
+STBox.geo stbox_geo	ooExclude: the model leaves it out
+STBox.get_space stbox_get_space	generated
+STBox.get_space_tile stbox_get_space_tile	generated
+STBox.get_space_time_tile stbox_get_space_time_tile	generated
+STBox.get_time_tile stbox_get_time_tile	generated
+STBox.gt stbox_gt	generated as PartialOrd
+STBox.has_t stbox_hast	generated
+STBox.has_x stbox_hasx	generated
+STBox.has_z stbox_hasz	generated
+STBox.hash stbox_hash	generated as Hash
+STBox.hash_extended stbox_hash_extended	generated
+STBox.inter inter_stbox_stbox	ooExclude: the model leaves it out
+STBox.intersection intersection_stbox_stbox	generated
+STBox.is_geodetic stbox_isgeodetic	generated
+STBox.le stbox_le	generated as PartialOrd
+STBox.left left_stbox_stbox	generated
+STBox.left left_stbox_tspatial	argument temp is a TSpatial, a class the layer does not generate
+STBox.left stbox_left	ooExclude: the model leaves it out
+STBox.lt stbox_lt	generated as PartialOrd
+STBox.make stbox_make	argument s names no class
+STBox.nad nad_stbox_geo	argument gs is a Geo, a class the layer does not generate
+STBox.nad nad_stbox_stbox	generated
+STBox.nad nad_stbox_trgeometry	argument temp is a TRGeometry, a class the layer does not generate
+STBox.nad stbox_nad	ooExclude: the model leaves it out
+STBox.ne stbox_ne	generated as PartialEq
+STBox.overabove overabove_stbox_stbox	generated
+STBox.overabove overabove_stbox_tspatial	argument temp is a TSpatial, a class the layer does not generate
+STBox.overabove stbox_overabove	ooExclude: the model leaves it out
+STBox.overafter overafter_stbox_stbox	generated
+STBox.overafter overafter_stbox_tspatial	argument temp is a TSpatial, a class the layer does not generate
+STBox.overafter overafter_stbox_tstzspan	generated
+STBox.overafter overafter_stbox_tstzspanset	generated
+STBox.overafter stbox_overafter	ooExclude: the model leaves it out
+STBox.overback overback_stbox_stbox	generated
+STBox.overback overback_stbox_tspatial	argument temp is a TSpatial, a class the layer does not generate
+STBox.overback stbox_overback	ooExclude: the model leaves it out
+STBox.overbefore overbefore_stbox_stbox	generated
+STBox.overbefore overbefore_stbox_tspatial	argument temp is a TSpatial, a class the layer does not generate
+STBox.overbefore overbefore_stbox_tstzspan	generated
+STBox.overbefore overbefore_stbox_tstzspanset	generated
+STBox.overbefore stbox_overbefore	ooExclude: the model leaves it out
+STBox.overbelow overbelow_stbox_stbox	generated
+STBox.overbelow overbelow_stbox_tspatial	argument temp is a TSpatial, a class the layer does not generate
+STBox.overbelow stbox_overbelow	ooExclude: the model leaves it out
+STBox.overfront overfront_stbox_stbox	generated
+STBox.overfront overfront_stbox_tspatial	argument temp is a TSpatial, a class the layer does not generate
+STBox.overfront stbox_overfront	ooExclude: the model leaves it out
+STBox.overlaps overlaps_stbox_stbox	generated
+STBox.overlaps overlaps_stbox_tspatial	argument temp is a TSpatial, a class the layer does not generate
+STBox.overlaps overlaps_stbox_tstzspan	generated
+STBox.overlaps overlaps_stbox_tstzspanset	generated
+STBox.overlaps stbox_overlaps	ooExclude: the model leaves it out
+STBox.overleft overleft_stbox_stbox	generated
+STBox.overleft overleft_stbox_tspatial	argument temp is a TSpatial, a class the layer does not generate
+STBox.overleft stbox_overleft	ooExclude: the model leaves it out
+STBox.overright overright_stbox_stbox	generated
+STBox.overright overright_stbox_tspatial	argument temp is a TSpatial, a class the layer does not generate
+STBox.overright stbox_overright	ooExclude: the model leaves it out
+STBox.perimeter stbox_perimeter	generated
+STBox.quad_split stbox_quad_split	generated
+STBox.right right_stbox_stbox	generated
+STBox.right right_stbox_tspatial	argument temp is a TSpatial, a class the layer does not generate
+STBox.right stbox_right	ooExclude: the model leaves it out
+STBox.round stbox_round	generated
+STBox.same same_stbox_stbox	generated
+STBox.same same_stbox_tspatial	argument temp is a TSpatial, a class the layer does not generate
+STBox.same same_stbox_tstzspan	generated
+STBox.same same_stbox_tstzspanset	generated
+STBox.same stbox_same	ooExclude: the model leaves it out
+STBox.scale_time stbox_scale_time	generated
+STBox.set stbox_set	ooExclude: the model leaves it out
+STBox.set_box3d stbox_set_box3d	ooExclude: the model leaves it out
+STBox.set_gbox stbox_set_gbox	ooExclude: the model leaves it out
+STBox.set_srid stbox_set_srid	generated
+STBox.shift_scale_time stbox_shift_scale_time	generated
+STBox.shift_scale_time_intl stbox_shift_scale_time_intl	ooExclude: the model leaves it out
+STBox.shift_time stbox_shift_time	generated
+STBox.sortkey stbox_sortkey	generated
+STBox.sortkey_intl stbox_sortkey_intl	ooExclude: the model leaves it out
+STBox.space_tiles stbox_space_tiles	generated
+STBox.space_time_tiles stbox_space_time_tiles	generated
+STBox.spatial_distance stbox_spatial_distance	argument box2 names no class
+STBox.srid stbox_srid	generated
+STBox.t_max stbox_tmax	generated
+STBox.t_max_inc stbox_tmax_inc	generated
+STBox.t_min stbox_tmin	generated
+STBox.t_min_inc stbox_tmin_inc	generated
+STBox.time_tiles stbox_time_tiles	generated
+STBox.timestamptz timestamptz_set_stbox	ooExclude: the model leaves it out
+STBox.to_box3d stbox_to_box3d	answer (BOX3D *) names no class
+STBox.to_gbox stbox_to_gbox	answer (GBOX *) names no class
+STBox.to_geo stbox_to_geo	answer (GSERIALIZED *) names no class
+STBox.to_geog stbox_to_geog	generated
+STBox.to_geom stbox_to_geom	generated
+STBox.to_tstzspan stbox_to_tstzspan	generated
+STBox.transform stbox_transform	generated
+STBox.transform_pipeline stbox_transform_pipeline	generated
+STBox.union union_stbox_stbox	generated
+STBox.volume stbox_volume	generated
+STBox.x_max stbox_xmax	generated
+STBox.x_min stbox_xmin	generated
+STBox.y_max stbox_ymax	generated
+STBox.y_min stbox_ymin	generated
+STBox.z_max stbox_zmax	generated
+STBox.z_min stbox_zmin	generated
+TBox.a_overlaps always_overlaps_tbox_tnumber	argument temp is a TNumber, a class the layer does not generate
+TBox.adjacent adjacent_tbox_numspan	argument s is a Span, a class the layer does not generate
+TBox.adjacent adjacent_tbox_tbox	generated
+TBox.adjacent adjacent_tbox_tnumber	argument temp is a TNumber, a class the layer does not generate
+TBox.adjacent adjacent_tbox_tstzspan	generated
+TBox.adjacent adjacent_tbox_tstzspanset	generated
+TBox.adjacent tbox_adjacent	ooExclude: the model leaves it out
+TBox.after after_tbox_tbox	generated
+TBox.after after_tbox_tnumber	argument temp is a TNumber, a class the layer does not generate
+TBox.after after_tbox_tstzspan	generated
+TBox.after after_tbox_tstzspanset	generated
+TBox.after tbox_after	ooExclude: the model leaves it out
+TBox.always_overlaps always_overlaps_tbox_tnumber	argument temp is a TNumber, a class the layer does not generate
+TBox.as_binary tbox_as_wkb	generated
+TBox.as_hexwkb tbox_as_hexwkb	generated
+TBox.as_text tbox_out	generated
+TBox.before before_tbox_tbox	generated
+TBox.before before_tbox_tnumber	argument temp is a TNumber, a class the layer does not generate
+TBox.before before_tbox_tstzspan	generated
+TBox.before before_tbox_tstzspanset	generated
+TBox.before tbox_before	ooExclude: the model leaves it out
+TBox.cmp tbox_cmp	generated as Ord
+TBox.contained contained_tbox_numspan	argument s is a Span, a class the layer does not generate
+TBox.contained contained_tbox_tbox	generated
+TBox.contained contained_tbox_tnumber	argument temp is a TNumber, a class the layer does not generate
+TBox.contained contained_tbox_tstzspan	generated
+TBox.contained contained_tbox_tstzspanset	generated
+TBox.contained tbox_contained	ooExclude: the model leaves it out
+TBox.contains contains_tbox_numspan	argument s is a Span, a class the layer does not generate
+TBox.contains contains_tbox_tbox	generated
+TBox.contains contains_tbox_tnumber	argument temp is a TNumber, a class the layer does not generate
+TBox.contains contains_tbox_tstzspan	generated
+TBox.contains contains_tbox_tstzspanset	generated
+TBox.contains tbox_contains	ooExclude: the model leaves it out
+TBox.copy tbox_copy	generated as Clone
+TBox.e_overlaps ever_overlaps_tbox_tnumber	argument temp is a TNumber, a class the layer does not generate
+TBox.eq tbox_eq	generated as PartialEq
+TBox.ever_overlaps ever_overlaps_tbox_tnumber	argument temp is a TNumber, a class the layer does not generate
+TBox.expand tbox_expand	ooExclude: the model leaves it out
+TBox.expand_bigint tbigintbox_expand	generated
+TBox.expand_float tfloatbox_expand	generated
+TBox.expand_int tintbox_expand	generated
+TBox.expand_time tbox_expand_time	generated
+TBox.expand_value tbox_expand_value	ooExclude: the model leaves it out
+TBox.extent_transfn tbox_extent_transfn	ooExclude: the model leaves it out
+TBox.float float_set_tbox	ooExclude: the model leaves it out
+TBox.from_bigint bigint_to_tbox	generated
+TBox.from_bigint_timestamptz bigint_timestamptz_to_tbox	generated
+TBox.from_bigint_tstzspan bigint_tstzspan_to_tbox	generated
+TBox.from_binary tbox_from_wkb	generated
+TBox.from_float float_to_tbox	generated
+TBox.from_float_timestamptz float_timestamptz_to_tbox	generated
+TBox.from_float_tstzspan float_tstzspan_to_tbox	generated
+TBox.from_hexwkb tbox_from_hexwkb	generated
+TBox.from_int int_to_tbox	generated
+TBox.from_int_timestamptz int_timestamptz_to_tbox	generated
+TBox.from_int_tstzspan int_tstzspan_to_tbox	generated
+TBox.from_number_timestamptz number_timestamptz_to_tbox	ooExclude: the model leaves it out
+TBox.from_number_tstzspan number_tstzspan_to_tbox	ooExclude: the model leaves it out
+TBox.from_numspan_timestamptz numspan_timestamptz_to_tbox	generated
+TBox.from_numspan_tstzspan numspan_tstzspan_to_tbox	generated
+TBox.from_text tbox_in	generated
+TBox.from_timestamptz timestamptz_to_tbox	generated
+TBox.ge tbox_ge	generated as PartialOrd
+TBox.get_time_tile tbox_get_time_tile	generated
+TBox.get_value_tile tbox_get_value_tile	generated
+TBox.get_value_time_tile tbox_get_value_time_tile	generated
+TBox.gt tbox_gt	generated as PartialOrd
+TBox.has_t tbox_hast	generated
+TBox.has_x tbox_hasx	generated
+TBox.hash tbox_hash	generated as Hash
+TBox.hash_extended tbox_hash_extended	generated
+TBox.int int_set_tbox	ooExclude: the model leaves it out
+TBox.inter inter_tbox_tbox	ooExclude: the model leaves it out
+TBox.intersection intersection_tbox_tbox	generated
+TBox.le tbox_le	generated as PartialOrd
+TBox.left left_tbox_numspan	argument s is a Span, a class the layer does not generate
+TBox.left left_tbox_tbox	generated
+TBox.left left_tbox_tnumber	argument temp is a TNumber, a class the layer does not generate
+TBox.left tbox_left	ooExclude: the model leaves it out
+TBox.lt tbox_lt	generated as PartialOrd
+TBox.make tbox_make	argument s names no class
+TBox.nad nad_tbox_tbox	generated
+TBox.nad nad_tbox_tbox_intl	ooExclude: the model leaves it out
+TBox.ne tbox_ne	generated as PartialEq
+TBox.overafter overafter_tbox_tbox	generated
+TBox.overafter overafter_tbox_tnumber	argument temp is a TNumber, a class the layer does not generate
+TBox.overafter overafter_tbox_tstzspan	generated
+TBox.overafter overafter_tbox_tstzspanset	generated
+TBox.overafter tbox_overafter	ooExclude: the model leaves it out
+TBox.overbefore overbefore_tbox_tbox	generated
+TBox.overbefore overbefore_tbox_tnumber	argument temp is a TNumber, a class the layer does not generate
+TBox.overbefore overbefore_tbox_tstzspan	generated
+TBox.overbefore overbefore_tbox_tstzspanset	generated
+TBox.overbefore tbox_overbefore	ooExclude: the model leaves it out
+TBox.overlaps overlaps_tbox_numspan	argument s is a Span, a class the layer does not generate
+TBox.overlaps overlaps_tbox_tbox	generated
+TBox.overlaps overlaps_tbox_tnumber	argument temp is a TNumber, a class the layer does not generate
+TBox.overlaps overlaps_tbox_tstzspan	generated
+TBox.overlaps overlaps_tbox_tstzspanset	generated
+TBox.overlaps tbox_overlaps	ooExclude: the model leaves it out
+TBox.overleft overleft_tbox_numspan	argument s is a Span, a class the layer does not generate
+TBox.overleft overleft_tbox_tbox	generated
+TBox.overleft overleft_tbox_tnumber	argument temp is a TNumber, a class the layer does not generate
+TBox.overleft tbox_overleft	ooExclude: the model leaves it out
+TBox.overright overright_tbox_numspan	argument s is a Span, a class the layer does not generate
+TBox.overright overright_tbox_tbox	generated
+TBox.overright overright_tbox_tnumber	argument temp is a TNumber, a class the layer does not generate
+TBox.overright tbox_overright	ooExclude: the model leaves it out
+TBox.right right_tbox_numspan	argument s is a Span, a class the layer does not generate
+TBox.right right_tbox_tbox	generated
+TBox.right right_tbox_tnumber	argument temp is a TNumber, a class the layer does not generate
+TBox.right tbox_right	ooExclude: the model leaves it out
+TBox.round tbox_round	generated
+TBox.same same_tbox_numspan	argument s is a Span, a class the layer does not generate
+TBox.same same_tbox_tbox	generated
+TBox.same same_tbox_tnumber	argument temp is a TNumber, a class the layer does not generate
+TBox.same same_tbox_tstzspan	generated
+TBox.same same_tbox_tstzspanset	generated
+TBox.same tbox_same	ooExclude: the model leaves it out
+TBox.scale_time tbox_scale_time	generated
+TBox.scale_value_bigint tbigintbox_scale_value	generated
+TBox.scale_value_float tfloatbox_scale_value	generated
+TBox.scale_value_int tintbox_scale_value	generated
+TBox.set tbox_set	ooExclude: the model leaves it out
+TBox.shift_scale_time tbox_shift_scale_time	generated
+TBox.shift_scale_time_intl tbox_shift_scale_time_intl	ooExclude: the model leaves it out
+TBox.shift_scale_value tbox_shift_scale_value	ooExclude: the model leaves it out
+TBox.shift_scale_value_bigint tbigintbox_shift_scale_value	generated
+TBox.shift_scale_value_float tfloatbox_shift_scale_value	generated
+TBox.shift_scale_value_int tintbox_shift_scale_value	generated
+TBox.shift_time tbox_shift_time	generated
+TBox.shift_value_bigint tbigintbox_shift_value	generated
+TBox.shift_value_float tfloatbox_shift_value	generated
+TBox.shift_value_int tintbox_shift_value	generated
+TBox.sortkey tbox_sortkey	generated
+TBox.sortkey_intl tbox_sortkey_intl	ooExclude: the model leaves it out
+TBox.t_max tbox_tmax	generated
+TBox.t_max_inc tbox_tmax_inc	generated
+TBox.t_min tbox_tmin	generated
+TBox.t_min_inc tbox_tmin_inc	generated
+TBox.time_tiles tbox_time_tiles	generated
+TBox.time_tiles_bigint tbigintbox_time_tiles	generated
+TBox.time_tiles_float tfloatbox_time_tiles	generated
+TBox.time_tiles_int tintbox_time_tiles	generated
+TBox.timestamptz timestamptz_set_tbox	ooExclude: the model leaves it out
+TBox.to_bigintspan tbox_to_bigintspan	generated
+TBox.to_floatspan tbox_to_floatspan	generated
+TBox.to_intspan tbox_to_intspan	generated
+TBox.to_span tbox_to_span	answer (Span *) names no class
+TBox.to_tstzspan tbox_to_tstzspan	generated
+TBox.union union_tbox_tbox	generated
+TBox.value_tiles_bigint tbigintbox_value_tiles	generated
+TBox.value_tiles_float tfloatbox_value_tiles	generated
+TBox.value_tiles_int tintbox_value_tiles	generated
+TBox.value_time_tile tbox_value_time_tile	ooExclude: the model leaves it out
+TBox.value_time_tiles tbox_value_time_tiles	ooExclude: the model leaves it out
+TBox.value_time_tiles_bigint tbigintbox_value_time_tiles	generated
+TBox.value_time_tiles_float tfloatbox_value_time_tiles	generated
+TBox.value_time_tiles_int tintbox_value_time_tiles	generated
+TBox.x_max tbox_xmax	generated
+TBox.x_max_inc tbox_xmax_inc	generated
+TBox.x_min tbox_xmin	generated
+TBox.x_min_inc tbox_xmin_inc	generated
+TPCBox.a_overlaps always_overlaps_tpcbox_tpcpatch	argument temp is a TPCPatch, a class the layer does not generate
+TPCBox.a_overlaps always_overlaps_tpcbox_tpcpoint	argument temp is a TPCPoint, a class the layer does not generate
+TPCBox.above above_tpcbox_tpcbox	generated
+TPCBox.above above_tpcbox_tpointcloud	argument temp is a TSpatial, a class the layer does not generate
+TPCBox.adjacent adjacent_tpcbox_tpcbox	generated
+TPCBox.adjacent adjacent_tpcbox_tpointcloud	argument temp is a TSpatial, a class the layer does not generate
+TPCBox.after after_tpcbox_tpcbox	generated
+TPCBox.after after_tpcbox_tpointcloud	argument temp is a TSpatial, a class the layer does not generate
+TPCBox.always_overlaps always_overlaps_tpcbox_tpcpatch	argument temp is a TPCPatch, a class the layer does not generate
+TPCBox.always_overlaps always_overlaps_tpcbox_tpcpoint	argument temp is a TPCPoint, a class the layer does not generate
+TPCBox.as_binary tpcbox_as_wkb	generated
+TPCBox.as_ewkb tpcbox_as_ewkb	generated
+TPCBox.as_ewkt tpcbox_out	generated
+TPCBox.as_hexewkb tpcbox_as_hexewkb	generated
+TPCBox.as_hexwkb tpcbox_as_hexwkb	generated
+TPCBox.as_text tpcbox_as_text	generated
+TPCBox.back back_tpcbox_tpcbox	generated
+TPCBox.back back_tpcbox_tpointcloud	argument temp is a TSpatial, a class the layer does not generate
+TPCBox.before before_tpcbox_tpcbox	generated
+TPCBox.before before_tpcbox_tpointcloud	argument temp is a TSpatial, a class the layer does not generate
+TPCBox.below below_tpcbox_tpcbox	generated
+TPCBox.below below_tpcbox_tpointcloud	argument temp is a TSpatial, a class the layer does not generate
+TPCBox.cmp tpcbox_cmp	generated as Ord
+TPCBox.contained contained_tpcbox_tpcbox	generated
+TPCBox.contained contained_tpcbox_tpointcloud	argument temp is a TSpatial, a class the layer does not generate
+TPCBox.contains contains_tpcbox_tpcbox	generated
+TPCBox.contains contains_tpcbox_tpointcloud	argument temp is a TSpatial, a class the layer does not generate
+TPCBox.copy tpcbox_copy	generated as Clone
+TPCBox.e_overlaps ever_overlaps_tpcbox_tpcpatch	argument temp is a TPCPatch, a class the layer does not generate
+TPCBox.e_overlaps ever_overlaps_tpcbox_tpcpoint	argument temp is a TPCPoint, a class the layer does not generate
+TPCBox.eq tpcbox_eq	generated as PartialEq
+TPCBox.ever_overlaps ever_overlaps_tpcbox_tpcpatch	argument temp is a TPCPatch, a class the layer does not generate
+TPCBox.ever_overlaps ever_overlaps_tpcbox_tpcpoint	argument temp is a TPCPoint, a class the layer does not generate
+TPCBox.extent_transfn tpcbox_extent_transfn	ooExclude: the model leaves it out
+TPCBox.from_binary tpcbox_from_wkb	generated
+TPCBox.from_hexwkb tpcbox_from_hexwkb	generated
+TPCBox.from_text tpcbox_in	generated
+TPCBox.from_tpointcloud tpointcloud_to_tpcbox	argument temp names no class
+TPCBox.front front_tpcbox_tpcbox	generated
+TPCBox.front front_tpcbox_tpointcloud	argument temp is a TSpatial, a class the layer does not generate
+TPCBox.ge tpcbox_ge	generated as PartialOrd
+TPCBox.geodetic tpcbox_geodetic	generated
+TPCBox.gt tpcbox_gt	generated as PartialOrd
+TPCBox.has_t tpcbox_hast	generated
+TPCBox.has_x tpcbox_hasx	generated
+TPCBox.has_z tpcbox_hasz	generated
+TPCBox.inter inter_tpcbox_tpcbox	ooExclude: the model leaves it out
+TPCBox.intersection intersection_tpcbox_tpcbox	generated
+TPCBox.le tpcbox_le	generated as PartialOrd
+TPCBox.left left_tpcbox_tpcbox	generated
+TPCBox.left left_tpcbox_tpointcloud	argument temp is a TSpatial, a class the layer does not generate
+TPCBox.lt tpcbox_lt	generated as PartialOrd
+TPCBox.make tpcbox_make	argument period names no class
+TPCBox.nad nad_tpcbox_tpcbox	generated
+TPCBox.ne tpcbox_ne	generated as PartialEq
+TPCBox.overabove overabove_tpcbox_tpcbox	generated
+TPCBox.overabove overabove_tpcbox_tpointcloud	argument temp is a TSpatial, a class the layer does not generate
+TPCBox.overafter overafter_tpcbox_tpcbox	generated
+TPCBox.overafter overafter_tpcbox_tpointcloud	argument temp is a TSpatial, a class the layer does not generate
+TPCBox.overback overback_tpcbox_tpcbox	generated
+TPCBox.overback overback_tpcbox_tpointcloud	argument temp is a TSpatial, a class the layer does not generate
+TPCBox.overbefore overbefore_tpcbox_tpcbox	generated
+TPCBox.overbefore overbefore_tpcbox_tpointcloud	argument temp is a TSpatial, a class the layer does not generate
+TPCBox.overbelow overbelow_tpcbox_tpcbox	generated
+TPCBox.overbelow overbelow_tpcbox_tpointcloud	argument temp is a TSpatial, a class the layer does not generate
+TPCBox.overfront overfront_tpcbox_tpcbox	generated
+TPCBox.overfront overfront_tpcbox_tpointcloud	argument temp is a TSpatial, a class the layer does not generate
+TPCBox.overlaps overlaps_tpcbox_tpcbox	generated
+TPCBox.overlaps overlaps_tpcbox_tpointcloud	argument temp is a TSpatial, a class the layer does not generate
+TPCBox.overleft overleft_tpcbox_tpcbox	generated
+TPCBox.overleft overleft_tpcbox_tpointcloud	argument temp is a TSpatial, a class the layer does not generate
+TPCBox.overright overright_tpcbox_tpcbox	generated
+TPCBox.overright overright_tpcbox_tpointcloud	argument temp is a TSpatial, a class the layer does not generate
+TPCBox.pcid tpcbox_pcid	generated
+TPCBox.right right_tpcbox_tpcbox	generated
+TPCBox.right right_tpcbox_tpointcloud	argument temp is a TSpatial, a class the layer does not generate
+TPCBox.round tpcbox_round	generated
+TPCBox.same same_tpcbox_tpcbox	generated
+TPCBox.same same_tpcbox_tpointcloud	argument temp is a TSpatial, a class the layer does not generate
+TPCBox.sortkey tpcbox_sortkey	generated
+TPCBox.srid tpcbox_srid	generated
+TPCBox.t_max tpcbox_tmax	generated
+TPCBox.t_max_inc tpcbox_tmax_inc	generated
+TPCBox.t_min tpcbox_tmin	generated
+TPCBox.t_min_inc tpcbox_tmin_inc	generated
+TPCBox.to_stbox tpcbox_to_stbox	generated
+TPCBox.transform tpcbox_transform	generated
+TPCBox.union union_tpcbox_tpcbox	generated
+TPCBox.x_max tpcbox_xmax	out-parameter result (double *)
+TPCBox.x_min tpcbox_xmin	out-parameter result (double *)
+TPCBox.y_max tpcbox_ymax	out-parameter result (double *)
+TPCBox.y_min tpcbox_ymin	out-parameter result (double *)
+TPCBox.z_max tpcbox_zmax	out-parameter result (double *)
+TPCBox.z_min tpcbox_zmin	out-parameter result (double *)
 TextSet.as_binary set_as_wkb	generated
 TextSet.as_hexwkb set_as_hexwkb	generated
 TextSet.as_text set_out	generated
@@ -1874,8 +2340,8 @@ TsTzSet.tcount_transfn tstzset_tcount_transfn	ooExclude: the model leaves it out
 TsTzSet.to_dateset tstzset_to_dateset	generated
 TsTzSet.to_span set_to_span	generated
 TsTzSet.to_spanset set_to_spanset	generated
-TsTzSet.to_stbox tstzset_to_stbox	answers a STBox, a class the layer does not generate
-TsTzSet.to_tbox set_to_tbox	answers a TBox, a class the layer does not generate
+TsTzSet.to_stbox tstzset_to_stbox	generated
+TsTzSet.to_tbox set_to_tbox	generated
 TsTzSet.tprecision tstzset_tprecision	generated
 TsTzSet.type_ set_type	ooExclude: the model leaves it out
 TsTzSet.union union_set_set	generated
@@ -1897,13 +2363,13 @@ TsTzSpan.adjacent adjacent_span_span	generated
 TsTzSpan.adjacent adjacent_span_spanset	generated
 TsTzSpan.adjacent adjacent_span_timestamptz	generated
 TsTzSpan.adjacent adjacent_span_value	ooExclude: the model leaves it out
-TsTzSpan.adjacent adjacent_tstzspan_stbox	argument bbox is a STBox, a class the layer does not generate
-TsTzSpan.adjacent adjacent_tstzspan_tbox	argument bbox is a TBox, a class the layer does not generate
+TsTzSpan.adjacent adjacent_tstzspan_stbox	generated
+TsTzSpan.adjacent adjacent_tstzspan_tbox	generated
 TsTzSpan.adjacent adjacent_tstzspan_temporal	argument temp is a Temporal, a class the layer does not generate
 TsTzSpan.adjacent span_adjacent	ooExclude: the model leaves it out
 TsTzSpan.after after_span_timestamptz	generated
-TsTzSpan.after after_tstzspan_stbox	argument bbox is a STBox, a class the layer does not generate
-TsTzSpan.after after_tstzspan_tbox	argument bbox is a TBox, a class the layer does not generate
+TsTzSpan.after after_tstzspan_stbox	generated
+TsTzSpan.after after_tstzspan_tbox	generated
 TsTzSpan.after after_tstzspan_temporal	argument temp is a Temporal, a class the layer does not generate
 TsTzSpan.after right_span_span	generated
 TsTzSpan.after right_span_spanset	generated
@@ -1914,8 +2380,8 @@ TsTzSpan.as_text span_out	generated
 TsTzSpan.basetype span_basetype	ooExclude: the model leaves it out
 TsTzSpan.bbox_union bbox_union_span_span	ooExclude: the model leaves it out
 TsTzSpan.before before_span_timestamptz	generated
-TsTzSpan.before before_tstzspan_stbox	argument bbox is a STBox, a class the layer does not generate
-TsTzSpan.before before_tstzspan_tbox	argument bbox is a TBox, a class the layer does not generate
+TsTzSpan.before before_tstzspan_stbox	generated
+TsTzSpan.before before_tstzspan_tbox	generated
 TsTzSpan.before before_tstzspan_temporal	argument temp is a Temporal, a class the layer does not generate
 TsTzSpan.before left_span_span	generated
 TsTzSpan.before left_span_spanset	generated
@@ -1925,8 +2391,8 @@ TsTzSpan.canon_basetype span_canon_basetype	ooExclude: the model leaves it out
 TsTzSpan.cmp span_cmp	generated as Ord
 TsTzSpan.contained contained_span_span	generated
 TsTzSpan.contained contained_span_spanset	generated
-TsTzSpan.contained contained_tstzspan_stbox	argument bbox is a STBox, a class the layer does not generate
-TsTzSpan.contained contained_tstzspan_tbox	argument bbox is a TBox, a class the layer does not generate
+TsTzSpan.contained contained_tstzspan_stbox	generated
+TsTzSpan.contained contained_tstzspan_tbox	generated
 TsTzSpan.contained contained_tstzspan_temporal	argument temp is a Temporal, a class the layer does not generate
 TsTzSpan.contained contained_value_span	ooExclude: the model leaves it out
 TsTzSpan.contained span_contained	ooExclude: the model leaves it out
@@ -1934,16 +2400,16 @@ TsTzSpan.contains contains_span_span	generated
 TsTzSpan.contains contains_span_spanset	generated
 TsTzSpan.contains contains_span_timestamptz	generated
 TsTzSpan.contains contains_span_value	ooExclude: the model leaves it out
-TsTzSpan.contains contains_tstzspan_stbox	argument bbox is a STBox, a class the layer does not generate
-TsTzSpan.contains contains_tstzspan_tbox	argument bbox is a TBox, a class the layer does not generate
+TsTzSpan.contains contains_tstzspan_stbox	generated
+TsTzSpan.contains contains_tstzspan_tbox	generated
 TsTzSpan.contains contains_tstzspan_temporal	argument temp is a Temporal, a class the layer does not generate
 TsTzSpan.contains span_contains	ooExclude: the model leaves it out
 TsTzSpan.copy span_copy	generated as Clone
 TsTzSpan.distance distance_span_span	ooExclude: the model leaves it out
 TsTzSpan.distance distance_span_timestamptz	generated
 TsTzSpan.distance distance_span_value	ooExclude: the model leaves it out
-TsTzSpan.distance distance_tstzspan_stbox	argument bbox is a STBox, a class the layer does not generate
-TsTzSpan.distance distance_tstzspan_tbox	argument bbox is a TBox, a class the layer does not generate
+TsTzSpan.distance distance_tstzspan_stbox	generated
+TsTzSpan.distance distance_tstzspan_tbox	generated
 TsTzSpan.distance distance_tstzspan_temporal	argument temp is a Temporal, a class the layer does not generate
 TsTzSpan.distance distance_tstzspan_tstzspan	generated
 TsTzSpan.duration tstzspan_duration	generated
@@ -1994,22 +2460,22 @@ TsTzSpan.ne span_ne	generated as PartialEq
 TsTzSpan.ovadj ovadj_span_span	ooExclude: the model leaves it out
 TsTzSpan.overafter overafter_span_timestamptz	generated
 TsTzSpan.overafter overafter_timestamptz_span	a static form beside the instance forms of its name
-TsTzSpan.overafter overafter_tstzspan_stbox	argument bbox is a STBox, a class the layer does not generate
-TsTzSpan.overafter overafter_tstzspan_tbox	argument bbox is a TBox, a class the layer does not generate
+TsTzSpan.overafter overafter_tstzspan_stbox	generated
+TsTzSpan.overafter overafter_tstzspan_tbox	generated
 TsTzSpan.overafter overafter_tstzspan_temporal	argument temp is a Temporal, a class the layer does not generate
 TsTzSpan.overafter overright_span_span	generated
 TsTzSpan.overafter overright_span_spanset	generated
 TsTzSpan.overbefore overbefore_span_timestamptz	generated
 TsTzSpan.overbefore overbefore_timestamptz_span	a static form beside the instance forms of its name
-TsTzSpan.overbefore overbefore_tstzspan_stbox	argument bbox is a STBox, a class the layer does not generate
-TsTzSpan.overbefore overbefore_tstzspan_tbox	argument bbox is a TBox, a class the layer does not generate
+TsTzSpan.overbefore overbefore_tstzspan_stbox	generated
+TsTzSpan.overbefore overbefore_tstzspan_tbox	generated
 TsTzSpan.overbefore overbefore_tstzspan_temporal	argument temp is a Temporal, a class the layer does not generate
 TsTzSpan.overbefore overleft_span_span	generated
 TsTzSpan.overbefore overleft_span_spanset	generated
 TsTzSpan.overlaps overlaps_span_span	generated
 TsTzSpan.overlaps overlaps_span_spanset	generated
-TsTzSpan.overlaps overlaps_tstzspan_stbox	argument bbox is a STBox, a class the layer does not generate
-TsTzSpan.overlaps overlaps_tstzspan_tbox	argument bbox is a TBox, a class the layer does not generate
+TsTzSpan.overlaps overlaps_tstzspan_stbox	generated
+TsTzSpan.overlaps overlaps_tstzspan_tbox	generated
 TsTzSpan.overlaps overlaps_tstzspan_temporal	argument temp is a Temporal, a class the layer does not generate
 TsTzSpan.overlaps span_overlaps	ooExclude: the model leaves it out
 TsTzSpan.overleft overleft_span_span	generated
@@ -2034,8 +2500,8 @@ TsTzSpan.right right_span_value	ooExclude: the model leaves it out
 TsTzSpan.right right_value_span	ooExclude: the model leaves it out
 TsTzSpan.right span_right	ooExclude: the model leaves it out
 TsTzSpan.same same_span_span	argument s2 is a Span, a class the layer does not generate
-TsTzSpan.same same_tstzspan_stbox	argument bbox is a STBox, a class the layer does not generate
-TsTzSpan.same same_tstzspan_tbox	argument bbox is a TBox, a class the layer does not generate
+TsTzSpan.same same_tstzspan_stbox	generated
+TsTzSpan.same same_tstzspan_tbox	generated
 TsTzSpan.same same_tstzspan_temporal	argument temp is a Temporal, a class the layer does not generate
 TsTzSpan.same span_same	ooExclude: the model leaves it out
 TsTzSpan.scale tstzspan_scale	generated
@@ -2053,8 +2519,8 @@ TsTzSpan.tbox_type span_tbox_type	ooExclude: the model leaves it out
 TsTzSpan.tcount_transfn tstzspan_tcount_transfn	ooExclude: the model leaves it out
 TsTzSpan.to_datespan tstzspan_to_datespan	generated
 TsTzSpan.to_spanset span_to_spanset	generated
-TsTzSpan.to_stbox tstzspan_to_stbox	answers a STBox, a class the layer does not generate
-TsTzSpan.to_tbox span_to_tbox	answers a TBox, a class the layer does not generate
+TsTzSpan.to_stbox tstzspan_to_stbox	generated
+TsTzSpan.to_tbox span_to_tbox	generated
 TsTzSpan.tprecision tstzspan_tprecision	generated
 TsTzSpan.type_ span_type	ooExclude: the model leaves it out
 TsTzSpan.union union_span_set	generated
@@ -2071,13 +2537,13 @@ TsTzSpanSet.adjacent adjacent_spanset_span	generated
 TsTzSpanSet.adjacent adjacent_spanset_spanset	generated
 TsTzSpanSet.adjacent adjacent_spanset_timestamptz	generated
 TsTzSpanSet.adjacent adjacent_spanset_value	ooExclude: the model leaves it out
-TsTzSpanSet.adjacent adjacent_tstzspanset_stbox	argument bbox is a STBox, a class the layer does not generate
-TsTzSpanSet.adjacent adjacent_tstzspanset_tbox	argument bbox is a TBox, a class the layer does not generate
+TsTzSpanSet.adjacent adjacent_tstzspanset_stbox	generated
+TsTzSpanSet.adjacent adjacent_tstzspanset_tbox	generated
 TsTzSpanSet.adjacent adjacent_tstzspanset_temporal	argument temp is a Temporal, a class the layer does not generate
 TsTzSpanSet.adjacent adjacent_value_spanset	ooExclude: the model leaves it out
 TsTzSpanSet.after after_spanset_timestamptz	generated
-TsTzSpanSet.after after_tstzspanset_stbox	argument bbox is a STBox, a class the layer does not generate
-TsTzSpanSet.after after_tstzspanset_tbox	argument bbox is a TBox, a class the layer does not generate
+TsTzSpanSet.after after_tstzspanset_stbox	generated
+TsTzSpanSet.after after_tstzspanset_tbox	generated
 TsTzSpanSet.after after_tstzspanset_temporal	argument temp is a Temporal, a class the layer does not generate
 TsTzSpanSet.after right_spanset_span	generated
 TsTzSpanSet.after right_spanset_spanset	generated
@@ -2086,8 +2552,8 @@ TsTzSpanSet.as_binary spanset_as_wkb	generated
 TsTzSpanSet.as_hexwkb spanset_as_hexwkb	generated
 TsTzSpanSet.as_text spanset_out	generated
 TsTzSpanSet.before before_spanset_timestamptz	generated
-TsTzSpanSet.before before_tstzspanset_stbox	argument bbox is a STBox, a class the layer does not generate
-TsTzSpanSet.before before_tstzspanset_tbox	argument bbox is a TBox, a class the layer does not generate
+TsTzSpanSet.before before_tstzspanset_stbox	generated
+TsTzSpanSet.before before_tstzspanset_tbox	generated
 TsTzSpanSet.before before_tstzspanset_temporal	argument temp is a Temporal, a class the layer does not generate
 TsTzSpanSet.before left_spanset_span	generated
 TsTzSpanSet.before left_spanset_spanset	generated
@@ -2097,24 +2563,24 @@ TsTzSpanSet.cmp spanset_cmp	generated as Ord
 TsTzSpanSet.compact spanset_compact	ooExclude: the model leaves it out
 TsTzSpanSet.contained contained_spanset_span	generated
 TsTzSpanSet.contained contained_spanset_spanset	generated
-TsTzSpanSet.contained contained_tstzspanset_stbox	argument bbox is a STBox, a class the layer does not generate
-TsTzSpanSet.contained contained_tstzspanset_tbox	argument bbox is a TBox, a class the layer does not generate
+TsTzSpanSet.contained contained_tstzspanset_stbox	generated
+TsTzSpanSet.contained contained_tstzspanset_tbox	generated
 TsTzSpanSet.contained contained_tstzspanset_temporal	argument temp is a Temporal, a class the layer does not generate
 TsTzSpanSet.contained contained_value_spanset	ooExclude: the model leaves it out
 TsTzSpanSet.contains contains_spanset_span	generated
 TsTzSpanSet.contains contains_spanset_spanset	generated
 TsTzSpanSet.contains contains_spanset_timestamptz	generated
 TsTzSpanSet.contains contains_spanset_value	ooExclude: the model leaves it out
-TsTzSpanSet.contains contains_tstzspanset_stbox	argument bbox is a STBox, a class the layer does not generate
-TsTzSpanSet.contains contains_tstzspanset_tbox	argument bbox is a TBox, a class the layer does not generate
+TsTzSpanSet.contains contains_tstzspanset_stbox	generated
+TsTzSpanSet.contains contains_tstzspanset_tbox	generated
 TsTzSpanSet.contains contains_tstzspanset_temporal	argument temp is a Temporal, a class the layer does not generate
 TsTzSpanSet.copy spanset_copy	generated as Clone
 TsTzSpanSet.distance distance_spanset_span	ooExclude: the model leaves it out
 TsTzSpanSet.distance distance_spanset_spanset	ooExclude: the model leaves it out
 TsTzSpanSet.distance distance_spanset_timestamptz	generated
 TsTzSpanSet.distance distance_spanset_value	ooExclude: the model leaves it out
-TsTzSpanSet.distance distance_tstzspanset_stbox	argument bbox is a STBox, a class the layer does not generate
-TsTzSpanSet.distance distance_tstzspanset_tbox	argument bbox is a TBox, a class the layer does not generate
+TsTzSpanSet.distance distance_tstzspanset_stbox	generated
+TsTzSpanSet.distance distance_tstzspanset_tbox	generated
 TsTzSpanSet.distance distance_tstzspanset_temporal	argument temp is a Temporal, a class the layer does not generate
 TsTzSpanSet.distance distance_tstzspanset_tstzspan	generated
 TsTzSpanSet.distance distance_tstzspanset_tstzspanset	generated
@@ -2168,22 +2634,22 @@ TsTzSpanSet.num_spans spanset_num_spans	generated
 TsTzSpanSet.num_timestamps tstzspanset_num_timestamps	generated
 TsTzSpanSet.overafter overafter_spanset_timestamptz	generated
 TsTzSpanSet.overafter overafter_timestamptz_spanset	a static form beside the instance forms of its name
-TsTzSpanSet.overafter overafter_tstzspanset_stbox	argument bbox is a STBox, a class the layer does not generate
-TsTzSpanSet.overafter overafter_tstzspanset_tbox	argument bbox is a TBox, a class the layer does not generate
+TsTzSpanSet.overafter overafter_tstzspanset_stbox	generated
+TsTzSpanSet.overafter overafter_tstzspanset_tbox	generated
 TsTzSpanSet.overafter overafter_tstzspanset_temporal	argument temp is a Temporal, a class the layer does not generate
 TsTzSpanSet.overafter overright_spanset_span	generated
 TsTzSpanSet.overafter overright_spanset_spanset	generated
 TsTzSpanSet.overbefore overbefore_spanset_timestamptz	generated
 TsTzSpanSet.overbefore overbefore_timestamptz_spanset	a static form beside the instance forms of its name
-TsTzSpanSet.overbefore overbefore_tstzspanset_stbox	argument bbox is a STBox, a class the layer does not generate
-TsTzSpanSet.overbefore overbefore_tstzspanset_tbox	argument bbox is a TBox, a class the layer does not generate
+TsTzSpanSet.overbefore overbefore_tstzspanset_stbox	generated
+TsTzSpanSet.overbefore overbefore_tstzspanset_tbox	generated
 TsTzSpanSet.overbefore overbefore_tstzspanset_temporal	argument temp is a Temporal, a class the layer does not generate
 TsTzSpanSet.overbefore overleft_spanset_span	generated
 TsTzSpanSet.overbefore overleft_spanset_spanset	generated
 TsTzSpanSet.overlaps overlaps_spanset_span	generated
 TsTzSpanSet.overlaps overlaps_spanset_spanset	generated
-TsTzSpanSet.overlaps overlaps_tstzspanset_stbox	argument bbox is a STBox, a class the layer does not generate
-TsTzSpanSet.overlaps overlaps_tstzspanset_tbox	argument bbox is a TBox, a class the layer does not generate
+TsTzSpanSet.overlaps overlaps_tstzspanset_stbox	generated
+TsTzSpanSet.overlaps overlaps_tstzspanset_tbox	generated
 TsTzSpanSet.overlaps overlaps_tstzspanset_temporal	argument temp is a Temporal, a class the layer does not generate
 TsTzSpanSet.overleft overleft_spanset_span	generated
 TsTzSpanSet.overleft overleft_spanset_spanset	generated
@@ -2203,8 +2669,8 @@ TsTzSpanSet.right right_spanset_span	generated
 TsTzSpanSet.right right_spanset_spanset	generated
 TsTzSpanSet.right right_spanset_value	ooExclude: the model leaves it out
 TsTzSpanSet.right right_value_spanset	ooExclude: the model leaves it out
-TsTzSpanSet.same same_tstzspanset_stbox	argument bbox is a STBox, a class the layer does not generate
-TsTzSpanSet.same same_tstzspanset_tbox	argument bbox is a TBox, a class the layer does not generate
+TsTzSpanSet.same same_tstzspanset_stbox	generated
+TsTzSpanSet.same same_tstzspanset_tbox	generated
 TsTzSpanSet.same same_tstzspanset_temporal	argument temp is a Temporal, a class the layer does not generate
 TsTzSpanSet.scale tstzspanset_scale	generated
 TsTzSpanSet.set_stbox tstzspanset_set_stbox	ooExclude: the model leaves it out
@@ -2227,8 +2693,8 @@ TsTzSpanSet.tcount_transfn tstzspanset_tcount_transfn	ooExclude: the model leave
 TsTzSpanSet.timestamps tstzspanset_timestamps	generated
 TsTzSpanSet.timestamptz_n tstzspanset_timestamptz_n	generated
 TsTzSpanSet.to_datespanset tstzspanset_to_datespanset	generated
-TsTzSpanSet.to_stbox tstzspanset_to_stbox	answers a STBox, a class the layer does not generate
-TsTzSpanSet.to_tbox spanset_to_tbox	answers a TBox, a class the layer does not generate
+TsTzSpanSet.to_stbox tstzspanset_to_stbox	generated
+TsTzSpanSet.to_tbox spanset_to_tbox	generated
 TsTzSpanSet.tprecision tstzspanset_tprecision	generated
 TsTzSpanSet.type_ spanset_type	ooExclude: the model leaves it out
 TsTzSpanSet.union union_spanset_set	generated

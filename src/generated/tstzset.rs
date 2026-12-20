@@ -27,7 +27,7 @@
 // The documentation of each member is the catalog's prose.
 #![allow(clippy::doc_markdown)]
 
-use super::{ops, DateSet, TsTzSpan, TsTzSpanSet};
+use super::{ops, DateSet, STBox, TBox, TsTzSpan, TsTzSpanSet};
 use crate::ParseError;
 use chrono::{DateTime, TimeDelta, Utc};
 use std::{ffi::c_void, hash::Hash, hash::Hasher, ptr};
@@ -458,6 +458,18 @@ impl TsTzSet {
     #[doc(alias = "set_to_spanset")]
     pub fn to_spanset(&self) -> TsTzSpanSet {
         TsTzSpanSet::from_inner(unsafe { meos_call!(meos_sys::set_to_spanset(self.inner())) })
+    }
+
+    /// Convert a timestamptz set into a spatiotemporal box.
+    #[doc(alias = "tstzset_to_stbox")]
+    pub fn to_stbox(&self) -> STBox {
+        STBox::from_inner(unsafe { meos_call!(meos_sys::tstzset_to_stbox(self.inner())) })
+    }
+
+    /// Convert a number or a timestamptz set into a temporal box.
+    #[doc(alias = "set_to_tbox")]
+    pub fn to_tbox(&self) -> TBox {
+        TBox::from_inner(unsafe { meos_call!(meos_sys::set_to_tbox(self.inner())) })
     }
 
     /// Return a timestamptz set with the precision set to a time bin.

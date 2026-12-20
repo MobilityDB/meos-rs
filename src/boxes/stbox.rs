@@ -24,7 +24,7 @@
  *****************************************************************************/
 
 use crate::utils::take_meos_string;
-use std::{cmp, fmt::Debug, ptr};
+use std::ptr;
 
 use chrono::{DateTime, TimeDelta, TimeZone, Utc};
 #[cfg(feature = "geos")]
@@ -43,10 +43,7 @@ use crate::{
 };
 
 use super::r#box::Box as MeosBox;
-
-pub struct STBox {
-    _inner: ptr::NonNull<meos_sys::STBox>,
-}
+use crate::generated::STBox;
 
 impl MeosBox for STBox {
     fn from_wkb(wkb: &[u8]) -> Result<Self, ParseError> {
@@ -262,17 +259,6 @@ impl MeosBox for STBox {
 }
 
 impl STBox {
-    pub fn inner(&self) -> *const meos_sys::STBox {
-        self._inner.as_ptr()
-    }
-
-    /// # Panics
-    /// Panics if the inner pointer is null.
-    pub fn from_inner(inner: *mut meos_sys::STBox) -> Self {
-        Self {
-            _inner: ptr::NonNull::new(inner).expect("Null pointers not allowed"),
-        }
-    }
 
     /// # Panics
     /// Panics if the geometry cannot be converted to WKB.
@@ -297,10 +283,6 @@ impl STBox {
 
     // ------------------------- Transformation --------------------------------
 
-    pub fn expand_space(&self, value: f64) -> STBox {
-        unsafe { Self::from_inner(meos_call!(meos_sys::stbox_expand_space(self.inner(), value))) }
-    }
-
     // ------------------------- Positional operators --------------------------
 
     pub fn is_left(&self, other: &STBox) -> bool { unsafe { meos_call!(meos_sys::left_stbox_stbox(self.inner(), other.inner())) } }
@@ -316,7 +298,7 @@ impl STBox {
     pub fn is_back(&self, other: &STBox) -> bool { unsafe { meos_call!(meos_sys::back_stbox_stbox(self.inner(), other.inner())) } }
     pub fn is_over_or_back(&self, other: &STBox) -> bool { unsafe { meos_call!(meos_sys::overback_stbox_stbox(self.inner(), other.inner())) } }
     pub fn is_adjacent(&self, other: &STBox) -> bool { unsafe { meos_call!(meos_sys::adjacent_stbox_stbox(self.inner(), other.inner())) } }
-    pub fn overlaps(&self, other: &STBox) -> bool { unsafe { meos_call!(meos_sys::overlaps_stbox_stbox(self.inner(), other.inner())) } }
+
     pub fn is_same(&self, other: &STBox) -> bool { unsafe { meos_call!(meos_sys::same_stbox_stbox(self.inner(), other.inner())) } }
     pub fn is_contained_in(&self, other: &STBox) -> bool { unsafe { meos_call!(meos_sys::contained_stbox_stbox(self.inner(), other.inner())) } }
 }
@@ -326,67 +308,6 @@ impl Collection for STBox {
 
     fn contains(&self, content: &Self::Type) -> bool {
         unsafe { meos_call!(meos_sys::contains_stbox_stbox(self.inner(), content.inner())) }
-    }
-}
-
-impl cmp::PartialEq for STBox {
-    /// Checks if two `STBox` instances are equal.
-    ///
-    /// # Arguments
-    /// * `other` - Another `STBox` instance.
-    ///
-    /// ## Returns
-    /// * `true` if the spans are equal, `false` otherwise.
-    ///
-    /// ## Example
-    /// ```
-    /// # use meos::STBox;
-    /// # use meos::meos_initialize;
-    /// use std::str::FromStr;
-    /// # meos_initialize();
-    /// let span1: STBox = STBox::from_str("STBOX ZT(((1.0,2.0,3.0),(4.0,5.0,6.0)),[2001-01-01, 2001-01-02])").unwrap();
-    /// let span2: STBox = STBox::from_str("STBOX ZT(((1.0,2.0,3.0),(4.0,5.0,6.0)),[2001-01-01, 2001-01-02])").unwrap();
-    /// assert_eq!(span1, span2);
-    /// ```
-    fn eq(&self, other: &Self) -> bool {
-        unsafe { meos_call!(meos_sys::stbox_eq(self.inner(), other.inner())) }
-    }
-}
-
-impl cmp::Eq for STBox {}
-
-impl std::fmt::Display for STBox {
-    /// Writes the value as MEOS writes it, which `FromStr` reads, its floats with 15 decimal
-    /// digits or the precision of the format, as `{:.3}` states.
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        crate::utils::write_meos_text(f, |digits, size| unsafe {
-            meos_sys::stbox_out(self.inner(), digits, size)
-        })
-    }
-}
-
-impl Debug for STBox {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        let mut size = 0;
-        let out_str = unsafe { meos_call!(meos_sys::stbox_out(self.inner(), 3, &raw mut size)) };
-        let string = unsafe { take_meos_string(out_str, size) }.ok_or(std::fmt::Error)?;
-        f.write_str(&string)
-    }
-}
-
-impl Clone for STBox {
-    fn clone(&self) -> Self {
-        unsafe { Self::from_inner(meos_call!(meos_sys::stbox_copy(self.inner()))) }
-    }
-}
-
-// SAFETY: as for a temporal value (`impl_simple_traits_for_temporal!`): one block MEOS
-// allocated, with no reference to the thread that made it.
-unsafe impl Send for STBox {}
-
-impl Drop for STBox {
-    fn drop(&mut self) {
-        unsafe { libc::free(self._inner.as_ptr().cast()) };
     }
 }
 
