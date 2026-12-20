@@ -126,6 +126,7 @@ macro_rules! impl_ttext_traits {
                     self._inner.as_ptr() as *const meos_sys::Temporal
                 }
 
+                #[allow(deprecated)]
                 fn bounding_box(&self) -> Self::TBB {
                     self.timespan()
                 }
@@ -257,6 +258,7 @@ pub trait TTextTrait:
     TBB = TsTzSpan,
 >
 {
+    #[deprecated(note = "use `t_concat`")]
     fn concatenate_str(&self, string: &str) -> Self {
         Self::from_inner_as_temporal(unsafe {
             meos_call!(meos_sys::textcat_ttext_text(
@@ -266,10 +268,12 @@ pub trait TTextTrait:
         })
     }
 
+    #[deprecated(note = "use `lower`")]
     fn lowercase(&self) -> Self {
         Self::from_inner_as_temporal(unsafe { meos_call!(meos_sys::ttext_lower(self.inner())) })
     }
 
+    #[deprecated(note = "use `upper`")]
     fn uppercase(&self) -> Self {
         Self::from_inner_as_temporal(unsafe { meos_call!(meos_sys::ttext_upper(self.inner())) })
     }
@@ -492,6 +496,7 @@ impl Temporal for TText {
         }
     }
 
+    #[allow(deprecated)]
     fn bounding_box(&self) -> Self::TBB {
         self.timespan()
     }
@@ -666,15 +671,14 @@ mod tests {
         meos_initialize();
         meos_initialize_timezone("UTC");
         let ttext: TText = "{\"a\"@2001-01-01, \"b\"@2001-01-02}".parse().unwrap();
-        let b = || "b".to_owned();
-        assert_eq!(ttext.ever_eq_value(&b()), Some(true));
-        assert_eq!(ttext.always_eq_value(&b()), Some(false));
-        assert_eq!(ttext.ever_lt_value(&b()), Some(true));
-        assert_eq!(ttext.always_gt_value(&b()), Some(false));
+        assert!(ttext.e_equal("b"));
+        assert!(!ttext.a_equal("b"));
+        assert!(ttext.e_less_than("b"));
+        assert!(!ttext.a_greater_than("b"));
         assert!(Collection::contains(&ttext, &"a".to_owned()));
         let at_b: TBool = "{f@2001-01-01, t@2001-01-02}".parse().unwrap();
-        assert_eq!(ttext.temporal_eq_value(&b()), at_b);
-        assert_eq!(ttext.temporal_gt_value(&"a".to_owned()), at_b);
+        assert_eq!(ttext.t_equal("b"), at_b);
+        assert_eq!(ttext.t_greater_than("a"), at_b);
     }
 
     #[test]
@@ -700,7 +704,7 @@ mod tests {
         let ttext: TText = "\"a\"@2001-01-01".parse().unwrap();
         assert_eq!(ttext.minus_value(&"a".to_owned()), None);
         assert_eq!(ttext.minus_values(&["a".to_owned()]), None);
-        let instant = TTextInstant::from_value_and_timestamp("a".to_owned(), day(1));
+        let instant = TTextInstant::make("a", day(1));
         assert_eq!(instant.minus_value(&"a".to_owned()), None);
     }
 
@@ -708,11 +712,11 @@ mod tests {
     fn a_temporal_text_is_built_from_a_text() {
         meos_initialize();
         meos_initialize_timezone("UTC");
-        let instant = TTextInstant::from_value_and_timestamp("a".to_owned(), day(1));
+        let instant = TTextInstant::make("a", day(1));
         let expected: TText = "\"a\"@2001-01-01".parse().unwrap();
         assert_eq!(TText::from(instant.clone()), expected);
         let joined: TText = "\"ab\"@2001-01-01".parse().unwrap();
-        assert_eq!(TText::from(instant.concatenate_str("b")), joined);
+        assert_eq!(TText::from(instant.t_concat("b")), joined);
         let span: TsTzSpan = "[2001-01-01, 2001-01-02]".parse().unwrap();
         let sequence = TTextSequence::from_value_and_tstz_span::<chrono::Utc>("a", &span);
         assert_eq!(sequence.start_value(), "a");
@@ -726,17 +730,17 @@ mod tests {
         let early: TText = "[AAA@2001-01-01, AAA@2001-01-02)".parse().unwrap();
         let late: TText = "[AAA@2001-01-02, BBB@2001-01-03]".parse().unwrap();
         assert!(!early.overlaps(&late));
-        assert!(early.is_adjacent(&late));
+        assert!(early.adjacent(&late));
         assert!(early.is_left(&late));
         assert!(early.is_over_or_left(&late));
         assert!(!early.is_right(&late));
-        assert!(!early.is_contained_in(&late));
+        assert!(!early.contained(&late));
         let TText::Sequence(sequence) = early else {
             unreachable!("the text is a sequence")
         };
         let TText::Sequence(other) = late else {
             unreachable!("the text is a sequence")
         };
-        assert!(sequence.is_adjacent(&other));
+        assert!(sequence.adjacent(&other));
     }
 }

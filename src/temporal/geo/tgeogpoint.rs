@@ -60,18 +60,3 @@ impl_tgeo_type!(
     tgeogpoint_from_mfjson
 );
 
-impl TGeogPointSequence {
-    pub fn direction(&self) -> f64 {
-        let mut result = 0.;
-        unsafe { meos_call!(meos_sys::tpoint_direction(self.inner(), ptr::addr_of_mut!(result))) };
-        result
-    }
-}
-
-impl TGeogPointSequenceSet {
-    pub fn direction(&self) -> f64 {
-        let mut result = 0.;
-        unsafe { meos_call!(meos_sys::tpoint_direction(self.inner(), ptr::addr_of_mut!(result))) };
-        result
-    }
-}

@@ -42,9 +42,19 @@ its operands typed as the class's SQL signatures instantiate them. Members of
 one name over several operand types (``adjacent`` with a float, a span or a span
 set) are one generic method bound by the operation's trait in the ops module,
 so ``span.adjacent(1.5)`` and ``span.adjacent(&other)`` both resolve statically.
-An SQL signature binding a C argument (``boundArgs``) passes the bound value, a
+An SQL signature binding a C argument (``boundArgs``) passes the bound value, as an
+operator passes the default of an argument besides its two operands (``argDefaults``:
+``nad`` of a geography computes on the spheroid, as SQL's two-argument form does), a
 geometry is a geos::Geometry, whose members come with the geos feature, and a scalar
 the PG wrapper answers NULL for is an Option.
+
+The temporal families of #TEMPORAL_FAMILIES are types the crate defines (TFloat, an
+enum over its TFloatInstant, TFloatSequence and TFloatSequenceSet structs): the
+generator gives each the members of the family and of its ancestors in the catalog's
+lattice, and each struct those of its concrete subtype class (TFloatInst and its
+TInstant), in a macro invoked for every type of the class. A name a trait of the crate
+gives the type (tools/crate-methods.txt, which tools/renames.py writes) stays the
+trait's.
 
 Every member reaches the layer or is reported in tools/objectgen-ledger.txt with
 the reason no rule of this generator reads it; nothing is wrapped by hand.
@@ -73,6 +83,9 @@ from license_banner import c_banner  # noqa: E402
 
 OUT = ROOT / "src" / "generated"
 LEDGER = ROOT / "tools" / "objectgen-ledger.txt"
+# The methods the crate's traits give the types of the layer (TFloat's at_value, of the
+# trait Temporal), which tools/renames.py writes: the layer leaves those names to the trait.
+HELD = ROOT / "tools" / "crate-methods.txt"
 ALLOWLIST = ROOT / "sys" / "allowlist.txt"
 LICENSE = ROOT / "LICENSE"
 
@@ -81,8 +94,23 @@ LICENSE = ROOT / "LICENSE"
 # gains adds its abstract class here.
 FAMILIES = ("Set", "Span", "SpanSet", "Box")
 
+# The temporal families of the catalog's lattice the crate defines as an enum over its
+# instant, sequence and sequence-set structs (TFloat over TFloatInstant, TFloatSequence and
+# TFloatSequenceSet), the shape meos 0.3.0 releases: the layer gives each of those types the
+# members the lattice assigns the family and its ancestors.
+TEMPORAL_FAMILIES = ("TBool", "TText", "TInt", "TFloat", "TGeomPoint", "TGeogPoint", "TGeometry", "TGeography")
+
+# The trait of the crate a temporal value is, and the bound an argument of a family takes.
+TEMPORAL_TRAIT = "crate::Temporal"
+
+# The suffix of the catalog's concrete subtype classes (TFloatInst, TFloatSeq, TFloatSeqSet,
+# as its summary's concreteClasses spell them) and the abstract subtype class of each; and
+# the subtype traits of the crate whose from_inner reads a value of the subtype's C type.
+SUBTYPE_SUFFIX = {"Inst": "TInstant", "Seq": "TSequence", "SeqSet": "TSequenceSet"}
+SUBTYPE_TRAITS = {"TInstant": "crate::TInstant", "TSequence": "crate::TSequence", "TSequenceSet": "crate::TSequenceSet"}
+
 # The attribute of a member the crate's geos feature carries: one taking or answering a
-# geometry.
+# geometry, or a value of a spatial temporal family.
 GEOS = '#[cfg(feature = "geos")]'
 
 # The by-value guards a PG wrapper returns NULL on, as the catalog states them
@@ -171,12 +199,22 @@ class Model:
     def __init__(self, idl: dict, bound: set[str]):
         self.idl = idl
         self.functions = {f["name"]: f for f in idl["functions"]}
+        # An enum MEOS reads and writes as text (interpType through interptype_from_string and
+        # interptype_name) crosses as that text, as SQL writes it ('linear'): the function the
+        # catalog's enums[].text names reads it.
+        self.enum_text = {e["name"]: e["text"] for e in idl["enums"] if e.get("text")}
         self.bound = bound
         om = idl["objectModel"]
         self.classes = om["classes"]
         # The class trees the companions state (Collection, Box, Value), as one tree of nodes.
         self.nodes = {name: node for tree in om["companions"].values() if isinstance(tree, dict)
                       for name, node in (tree.get("nodes") or {}).items()}
+        # The temporal lattice (Temporal, TNumber, TFloat, ...) is a class tree as they are.
+        self.nodes.update({name: node for name, node in om["lattice"].items()
+                           if isinstance(node, dict) and "kind" in node})
+        # The structs of a temporal family, one per subtype of the catalog's subtype axis
+        # (TInstant is TFloatInstant).
+        self.subtypes = [v["class"].removeprefix("T") for v in om["axes"]["subtype"]["values"] if v.get("class")]
         # A class's SQL type is its name in lower case (FloatSpan is floatspan), the
         # spelling chapter 18 and the SQL signatures of the catalog use.
         self.by_sql = {name.lower(): name for name in self.nodes}
@@ -197,6 +235,57 @@ class Model:
     def ctype(self, cls: str) -> str:
         return self.classes[cls]["cType"]
 
+    def temporal(self) -> list[str]:
+        """The temporal families of #TEMPORAL_FAMILIES the catalog's lattice states."""
+        return [f for f in TEMPORAL_FAMILIES if f in self.classes and self.nodes.get(f, {}).get("kind") == "leaf"]
+
+    def subtype(self, cls: str) -> tuple[str, str, str] | None:
+        """For a concrete subtype class of a temporal family (TFloatInst): the family, its
+        abstract subtype class and the crate's struct of both (TFloat, TInstant, TFloatInstant)."""
+        for family in self.temporal():
+            for suffix, abstract in SUBTYPE_SUFFIX.items():
+                if cls == family + suffix:
+                    return family, abstract, family + abstract[1:]
+        return None
+
+    def concrete(self, family: str) -> list[str]:
+        """The concrete subtype classes of a temporal family the catalog states."""
+        return [family + s for s in SUBTYPE_SUFFIX if family + s in self.classes]
+
+    def family_of(self, cls: str) -> str | None:
+        """The temporal family of a family or of one of its concrete subtype classes."""
+        if cls in self.temporal():
+            return cls
+        sub = self.subtype(cls)
+        return sub[0] if sub else None
+
+    def rust(self, cls: str) -> str:
+        """The Rust type of a class: the crate's struct of a concrete subtype class."""
+        sub = self.subtype(cls)
+        return sub[2] if sub else cls
+
+    def receivers(self, leaf: str) -> list[str]:
+        """The Rust types a class's members are methods of: a temporal family's enum and its
+        subtype structs, a concrete subtype class its struct, any other class its own struct."""
+        if leaf in self.temporal():
+            return [leaf] + [leaf + s for s in self.subtypes]
+        return [self.rust(leaf)]
+
+    def spatial(self, leaf: str) -> bool:
+        """Whether a temporal family (or one of its subtype classes) is spatial (TSpatial is
+        among its ancestors): the crate defines those types with its geos feature."""
+        family = self.family_of(leaf)
+        return family is not None and "TSpatial" in (self.nodes.get(family, {}).get("ancestors") or [])
+
+    def chain(self, leaf: str) -> list[str]:
+        """The abstract classes whose members a concrete class has: its family, or for a
+        temporal family every ancestor of the lattice."""
+        sub = self.subtype(leaf)
+        if sub:
+            return [sub[1]]
+        node = self.nodes[leaf]
+        return list(node.get("ancestors") or []) if leaf in self.temporal() else [node["parent"]]
+
     def members(self, family: str, leaf: str) -> list[dict]:
         """The members of a concrete class: its own, those of its abstract class, and the
         operators of its abstract class that an `instantiations` pair gives it, each with
@@ -209,6 +298,15 @@ class Model:
             for e in self.classes[leaf].get(kind) or []:
                 out.append(dict(e, owner=leaf))
         # A family the model gives no class of its own (Box) gives no members.
+        for family in self.chain(leaf):
+            out += self.inherited(family, leaf)
+        named = [dict(e, ooName=e["readableName"], readableOf=e["ooName"])
+                 for e in out if e.get("readableName")]
+        return out + named
+
+    def inherited(self, family: str, leaf: str) -> list[dict]:
+        """The members of an abstract class a concrete class has."""
+        out = []
         abstract = self.classes.get(family) or {}
         for e in abstract.get("methods") or []:
             out.append(dict(e, owner=family))
@@ -222,9 +320,7 @@ class Model:
                 out.append(member)
                 if p.get("ooName") and p["ooName"] != e["ooName"]:
                     out.append(dict(member, ooName=p["ooName"], readableName=None))
-        named = [dict(e, ooName=e["readableName"], readableOf=e["ooName"])
-                 for e in out if e.get("readableName")]
-        return out + named
+        return out
 
 
 class Method:
@@ -247,9 +343,23 @@ class Method:
 
 
 class Generator:
+    def held(self) -> dict[str, dict[str, str]]:
+        """Each Rust type's names the crate's traits hold, with the trait holding each."""
+        out: dict[str, dict[str, str]] = defaultdict(dict)
+        if HELD.exists():
+            for line in HELD.read_text(encoding="utf-8").splitlines():
+                if line and not line.startswith("#"):
+                    typ, name, trait = line.split("\t")
+                    out[typ][name] = trait
+        return out
+
     def __init__(self, model: Model):
         self.m = model
         self.ledger: list[tuple[str, str]] = []
+        self.holds = self.held()
+        # The names each Rust type is given, so that a subtype class does not give its
+        # struct a name the family gives it.
+        self.given: dict[str, set[str]] = defaultdict(set)
 
     def defer(self, cls: str, entry: dict, reason: str) -> None:
         self.ledger.append((f"{cls}.{snake(entry['ooName'])} {entry['function']}", reason))
@@ -260,7 +370,7 @@ class Generator:
         """The SQL signature of the function for this class: the one whose receiver argument
         is the class (or, for a member taking no receiver, whose answer is the class), and
         for an operator whose other argument is the class `otherClass` names."""
-        sql = leaf.lower()
+        sql = (self.m.family_of(leaf) or leaf).lower()
         other = (entry.get("otherClass") or "").lower() or None
         fits = []
         for s in f.get("sqlSignatures") or []:
@@ -273,7 +383,10 @@ class Generator:
                 continue
             if len(args) <= at or args[at] != sql:
                 continue
-            if other and entry.get("role") == "operator" and (len(args) != 2 or args[1 - at] != other):
+            # An operator's form takes two operands; an argument SQL defaults is no operand.
+            defaults = s.get("argDefaults") or [None] * len(args)
+            operands = sum(d is None for d in defaults)
+            if other and entry.get("role") == "operator" and (operands != 2 or args[1 - at] != other):
                 continue
             fits.append(s)
         # Of the signatures of the class, the one binding fewest arguments (`asText(floatspan,
@@ -307,15 +420,17 @@ class Generator:
             v = self.m.macros[value]
             return "true" if v is True else "false" if v is False else str(v)
         if value in self.m.constants:
-            return f"meos_sys::{self.m.constants[value]}_{value}"
+            return f"meos_sys::{value}"
         return None
 
     def gated(self, text: str) -> bool:
-        """Whether a text names a geometry, which the crate's geos feature reads."""
-        return "geos::" in text
+        """Whether a text names a geometry or a type of a spatial temporal family, which
+        the crate's geos feature defines."""
+        names = [t for f in self.m.temporal() if self.m.spatial(f) for t in self.m.receivers(f)]
+        return "geos::" in text or any(re.search(rf"\b{t}\b", text) for t in names)
 
     def generated(self, cls: str | None) -> bool:
-        return cls is not None and any(cls == leaf for _f, leaf in self.m.leaves())
+        return cls is not None and (any(cls == leaf for _f, leaf in self.m.leaves()) or cls in self.m.temporal())
 
     def method(self, leaf: str, entry: dict) -> Method | None:
         fname = entry["function"]
@@ -364,8 +479,22 @@ class Generator:
         meth.receiver = at is not None
         sig = self.signature(leaf, entry, f, at)
         sql_args = (sig or {}).get("args") or []
-        bound = (sig or {}).get("boundArgs") or {}
+        bound = dict((sig or {}).get("boundArgs") or {})
         inputs = [p for p in params if p["name"] not in outs and p["name"] not in lengths and p["name"] not in bound]
+        # An operator takes its receiver and one other operand, as the catalog's entry states
+        # them (`receiver`, `other`): an argument besides them that the SQL signature gives a
+        # default (`spheroid` of nad over a geography, true) takes it, as an argument the
+        # signature binds does, and the method answers what SQL answers when the argument is
+        # left out. Any other member keeps every argument its SQL form takes. Each default is
+        # matched to its C argument through `sqlArgParams`, else by position.
+        defaults = (sig or {}).get("argDefaults") or []
+        if (entry.get("role") == "operator" and any(d is not None for d in defaults)
+                and len(sql_args) == len(inputs)):
+            order = (sig or {}).get("sqlArgParams") or [p["name"] for p in inputs]
+            given = {name: d for name, d in zip(order, defaults) if d is not None}
+            bound.update(given)
+            sql_args = [a for name, a in zip(order, sql_args) if name not in given]
+            inputs = [p for p in inputs if p["name"] not in given]
         ret = clean(f["returnType"]["canonical"])
 
         for i, p in enumerate(params):
@@ -373,7 +502,8 @@ class Generator:
             c = clean(p["canonical"])
             const = "const" in p["canonical"]
             if i == at:
-                meth.args.append("self.inner()")
+                # A subtype's struct answers its Temporal pointer, which is its TInstant.
+                meth.args.append("self.inner().cast()" if self.m.subtype(leaf) else "self.inner()")
                 continue
             if pname in bound:
                 # An argument the SQL signature of the class binds (`maxdd` of an intspan).
@@ -459,6 +589,11 @@ class Generator:
                 meth.params.append((rust, rt))
                 meth.args.append(to_c.format(rust))
                 continue
+            if c in self.m.enum_text:
+                meth.params.append((rust, "&str"))
+                meth.prelude.append(f'let {rust} = std::ffi::CString::new({rust}).expect("a C string holds no NUL");')
+                meth.args.append(f"meos_sys::{self.m.enum_text[c]['fromString']}({rust}.as_ptr())")
+                continue
             if c == "GSERIALIZED *" and sig and len(sql_args) == len(inputs):
                 # A geometry or geography, read by GEOS and made for the call.
                 kind = re.sub(r"\(.*", "", sql_args[inputs.index(p)])
@@ -508,7 +643,11 @@ class Generator:
                 if c != f"{self.m.ctype(cls)} *":
                     self.defer(leaf, entry, f"argument {pname} is a {c}, not the {cls} it names")
                     return None
-                meth.params.append((rust, f"&{cls}"))
+                if cls in self.m.temporal():
+                    # A temporal value of the family: its enum or any of its subtype structs.
+                    meth.params.append((rust, f"&impl {TEMPORAL_TRAIT}<Enum = {cls}>"))
+                else:
+                    meth.params.append((rust, f"&{cls}"))
                 meth.args.append(f"{rust}.inner()")
                 continue
             self.defer(leaf, entry, f"argument {pname} ({c}) has no rule")
@@ -608,6 +747,24 @@ class Generator:
                 return False
             meth.ret, meth.wrap = "Result<geos::Geometry, geos::Error>", "crate::temporal::take_geometry({})"
             return True
+        family = self.m.family_of(leaf)
+        if family and c.removesuffix(" *") in SUBTYPE_TRAITS and not array:
+            # An instant, sequence or sequence set of the receiver's family.
+            sub = c.removesuffix(" *")
+            rt, read = family + sub[1:], f"<{family + sub[1:]} as {SUBTYPE_TRAITS[sub]}>::from_inner"
+            if nullable:
+                meth.ret, meth.wrap = f"Option<{rt}>", f"Some({{}}).filter(|p| !p.is_null()).map({read})"
+            else:
+                meth.ret, meth.wrap = rt, f"{read}({{}})"
+            return True
+        if family and array and clean(array["element"]["canonical"]).removesuffix(" *") in SUBTYPE_TRAITS \
+                and c == clean(array["element"]["canonical"]) + "*":
+            # The instants (sequences) of a value, each owned by its struct.
+            sub = clean(array["element"]["canonical"]).removesuffix(" *")
+            rt, read = family + sub[1:], f"<{family + sub[1:]} as {SUBTYPE_TRAITS[sub]}>::from_inner"
+            meth.ret = f"Vec<{rt}>"
+            meth.wrap = f"unsafe {{ crate::utils::take_meos_array({{}}, count) }}.into_iter().map({read}).collect()"
+            return True
         cls = self.answer_class(leaf, entry, sig)
         if f["name"] == self.copy_function(leaf):
             # The copy member answers a value of the receiver's own class.
@@ -631,6 +788,13 @@ class Generator:
             if c != f"{self.m.ctype(cls)} *":
                 self.defer(leaf, entry, f"answers a {c}, not the {cls} it names")
                 return False
+            if cls in self.m.temporal():
+                # A temporal value is its family's enum, of the subtype MEOS answers.
+                if nullable:
+                    meth.ret, meth.wrap = f"Option<{cls}>", f"crate::factory_or_none::<{cls}>({{}})"
+                else:
+                    meth.ret, meth.wrap = cls, f"crate::factory::<{cls}>({{}})"
+                return True
             if nullable:
                 meth.ret, meth.wrap = f"Option<{cls}>", f"{cls}::from_nullable({{}})"
             else:
@@ -683,7 +847,12 @@ class Generator:
         if "unsafe" in meth.wrap:
             return "\n".join(meth.prelude + [f"let result = unsafe {{ meos_call!({call}) }};",
                                              meth.wrap.replace("{}", "result")])
-        return "\n".join(meth.prelude + [meth.wrap.replace("{}", f"unsafe {{ meos_call!({call}) }}")])
+        # A block opening an expression statement ends it, so a call an operator follows
+        # (`{} > 0`, a predicate MEOS answers as an int) is parenthesized.
+        answer = f"unsafe {{ meos_call!({call}) }}"
+        if re.match(r"\{\} [<>=!]", meth.wrap):
+            answer = f"({answer})"
+        return "\n".join(meth.prelude + [meth.wrap.replace("{}", answer)])
 
     @staticmethod
     def ret_of(meth: Method) -> str:
@@ -702,8 +871,9 @@ class Generator:
     def emit_class(self, leaf: str) -> tuple[str, dict[str, list[tuple[str, Method]]]]:
         """The module of a concrete class, and its operations of several operand types,
         each name with the (operand type, method) pairs #emit_ops writes."""
-        family = self.m.nodes[leaf]["parent"]
+        family = (self.m.nodes.get(leaf) or {}).get("parent")
         ctype = self.m.ctype(leaf)
+        temporal = self.m.family_of(leaf) is not None
         methods: dict[str, list[Method]] = defaultdict(list)
         std: dict[str, Method] = {}
         for entry in self.m.members(family, leaf):
@@ -712,14 +882,30 @@ class Generator:
                 continue
             if meth.name in STD_TRAIT and meth.receiver:
                 std.setdefault(meth.name, meth)
+                done = ("the crate implements" if temporal else "generated as")
                 self.ledger.append((f"{leaf}.{meth.name} {entry['function']}",
-                                    f"generated as {STD_TRAIT[meth.name]}"))
+                                    f"{done} {STD_TRAIT[meth.name]}"))
                 continue
             methods[meth.name].append(meth)
 
         inherent: list[str] = []
         overloads: dict[str, list[tuple[str, Method]]] = {}
+        spatial = self.m.spatial(leaf)
+        sub = self.m.subtype(leaf)
+        receiver = "self.inner().cast()" if sub else "self.inner()"
         for name in sorted(methods):
+            # A name a trait of the crate gives a type of the class stays the trait's, so a
+            # call resolves as it did; a name the family gives a subtype's struct is the family's.
+            traits = sorted({self.holds[t][name] for t in self.m.receivers(leaf) if name in self.holds[t]})
+            taken = any(name in self.given[t] for t in self.m.receivers(leaf))
+            if traits or taken:
+                fate = (f"the crate's trait {', '.join(traits)} holds the name" if traits
+                        else "the family's member of the name answers it")
+                for meth in methods[name]:
+                    self.ledger.append((f"{leaf}.{name} {meth.function['name']}", fate))
+                continue
+            for t in self.m.receivers(leaf):
+                self.given[t].add(name)
             # One method per Rust signature: a member whose signature another of its name
             # already has (the reflected `overleft` of a float and a span) is left out.
             seen: dict[tuple, Method] = {}
@@ -757,12 +943,23 @@ class Generator:
                 [f"/// {d}." for d in docs if d][:1]
                 + ["///", f"/// Over each operand type `ops::{pascal(name)}` is implemented for."]
                 + [f'#[doc(alias = "{m.function["name"]}")]' for m in group]
-                + [f"pub fn {name}<O: ops::{pascal(name)}<{leaf}>>(&self, other: O) -> O::Output {{",
+                + [f"pub fn {name}<O: ops::{pascal(name)}<{self.m.rust(leaf)}>>(&self, other: O) -> O::Output {{",
                    "// SAFETY: the pointer is the receiver's own value, alive for the call.",
-                   f"unsafe {{ O::{name.rstrip('_')}_of(self.inner(), other) }}",
+                   f"unsafe {{ O::{name.rstrip('_')}_of({receiver}, other) }}",
                    "}"]))
 
-        inherent = [(GEOS + "\n" + t) if self.gated(t) else t for t in inherent]
+        if not spatial:
+            inherent = [(GEOS + "\n" + t) if self.gated(t) else t for t in inherent]
+        if temporal:
+            # The crate defines the family's types (TFloat and its subtype structs) and their
+            # standard traits; the layer gives each the members, written once in a macro.
+            macro = f"{leaf.lower()}_members"
+            lines = [f"/// The members the catalog gives {leaf}, as methods of each Rust type `$t` of the class.",
+                     f"macro_rules! {macro} {{", "($t:ty) => {", "impl $t {"]
+            lines += [x for text in inherent for x in ("", text)]
+            lines += ["}", "};", "}", ""]
+            lines += [f"{macro}!({t});" for t in self.m.receivers(leaf)]
+            return "\n".join(lines), overloads
         lines = [
             f"/// A {leaf} of MEOS: the `{ctype}` it owns, released when dropped.",
             f"pub struct {leaf} {{",
@@ -840,6 +1037,8 @@ class Generator:
         """The reader of a block of values of the class MEOS answers (`spanset_spans`),
         emitted for a class some member answers such a block of."""
         ctype, copy = self.m.ctype(leaf), self.copy_function(leaf)
+        if copy is None:
+            raise SystemExit(f"{leaf} answers a block of values and states no copy member")
         return "\n".join([
             "",
             f"impl {leaf} {{",
@@ -854,14 +1053,14 @@ class Generator:
             "}",
         ])
 
-    def copy_function(self, leaf: str) -> str:
+    def copy_function(self, leaf: str) -> str | None:
         """The function copying a value of the class: the `copy` member of its abstract class,
         or of the class itself where the family states none (TBox, STBox)."""
         for cls in (self.m.nodes[leaf]["parent"], leaf):
             for e in (self.m.classes.get(cls) or {}).get("methods") or []:
                 if e["ooName"] == "copy":
                     return e["function"]
-        raise SystemExit(f"{leaf} states no copy member")
+        return None
 
     def emit_method(self, meth: Method) -> str:
         params = (["&self"] if meth.receiver else []) + [f"{n}: {t}" for n, t in meth.params]
@@ -921,7 +1120,9 @@ class Generator:
                  "/// pointer each of its types answers with `inner()`, the receiver of the operation.",
                  "pub trait Class {", "/// The receiver's pointer.", "type Ptr;", "}"]
         for leaf in classes:
-            lines += ["", f"impl Class for {leaf} {{", f"type Ptr = *const meos_sys::{self.m.ctype(leaf)};", "}"]
+            rust = self.m.rust(leaf)
+            lines += [""] + ([GEOS] if self.gated(rust) else []) + [
+                f"impl Class for {rust} {{", f"type Ptr = *const meos_sys::{self.m.ctype(leaf)};", "}"]
         for name in sorted(names):
             trait, fn = pascal(name), f"{name.rstrip('_')}_of"
             lines += [
@@ -940,18 +1141,22 @@ class Generator:
             for leaf, operand, meth in names[name]:
                 body = self.body(meth, receiver="receiver")
                 pname = meth.operand[0]
-                if operand.startswith("&"):
+                family = re.fullmatch(rf"&impl {re.escape(TEMPORAL_TRAIT)}<Enum = (\w+)>", operand)
+                if family:
+                    # A temporal operand of a family: its enum and each of its subtype structs.
+                    kinds = [(f"&'_ {t}", f"let {pname} = other;") for t in self.m.receivers(family.group(1))]
+                elif operand.startswith("&"):
                     kinds = [(f"&'_ {operand[1:]}", f"let {pname} = other;")]
                 else:
                     kinds = [(operand, f"let {pname} = other;"),
                              (f"&'_ {operand}", f"let {pname} = *other;")]
                 body = body.replace("receiver.inner()", "receiver")
                 for rust, bind in kinds:
-                    gate = [GEOS] if self.gated(f"{leaf} {rust} {body} {self.ret_of(meth)}") else []
+                    gate = [GEOS] if self.gated(f"{self.m.rust(leaf)} {rust} {body} {self.ret_of(meth)}") else []
                     lines += [
                         "",
                         *gate,
-                        f"impl {trait}<{leaf}> for {rust} {{",
+                        f"impl {trait}<{self.m.rust(leaf)}> for {rust} {{",
                         f"type Output = {self.ret_of(meth)};",
                         f"unsafe fn {fn}(receiver: *const meos_sys::{self.m.ctype(leaf)}, other: Self) -> Self::Output {{",
                         bind,
@@ -986,6 +1191,13 @@ class Generator:
         if own is not None and re.search(r"\bops::", text):
             local.append("ops")
         out += [("super", n) for n in sorted(local)]
+        # The temporal types the crate defines, and its Temporal trait, whose inner() a
+        # generated member calls on them.
+        crate = sorted({t for f in self.m.temporal() for t in self.m.receivers(f) if uses(t)})
+        out += [("crate", n) for n in crate]
+        # A temporal receiver's pointer, and a temporal operand's in the operations module.
+        if crate and ("self.inner()" in text or (own is None and ".inner()" in text)):
+            out.append(("crate", "Temporal as _"))
         if uses("ParseError"):
             out.append(("crate", "ParseError"))
         return out
@@ -1006,7 +1218,8 @@ class Generator:
         OUT.mkdir(parents=True)
         overloads: dict[str, dict[str, list[tuple[str, Method]]]] = {}
         texts: dict[str, str] = {}
-        for _family, leaf in self.m.leaves():
+        temporal = self.m.temporal()
+        for leaf in [lf for _f, lf in self.m.leaves()] + temporal + [c for f in temporal for c in self.m.concrete(f)]:
             texts[leaf], overloads[leaf] = self.emit_class(leaf)
         ops_text = self.emit_ops(overloads)
         everything = "\n".join(list(texts.values()) + [ops_text])
@@ -1031,8 +1244,9 @@ class Generator:
             ["//! The classes of the object layer, generated from the MEOS-API catalog by",
              "//! tools/objectgen.py; regenerate rather than edit.", "",
              "pub mod ops;"]
-            + [f"mod {module};" for module, _ in modules] + [""]
-            + [f"pub use {module}::{leaf};" for module, leaf in modules]))
+            + [(GEOS + "\n" if self.m.spatial(leaf) else "") + f"mod {module};"
+               for module, leaf in modules] + [""]
+            + [f"pub use {module}::{leaf};" for module, leaf in modules if self.m.family_of(leaf) is None]))
         rows = sorted(set(self.ledger))
         # The ledger opens with the licence banner in the hash form, as MobilityNebula's
         # tools/codegen/coverage-ledger.txt does.

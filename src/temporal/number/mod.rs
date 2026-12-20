@@ -107,8 +107,8 @@ mod tests {
     }
 
     use crate::{
-        FloatSpan, FloatSpanSet, OrderedTemporal, TBool, TFloat, TFloatInstant, TInstant, TInt,
-        TInterpolation, TNumber, Temporal, TsTzSpan, TsTzSpanSet,
+        FloatSpan, FloatSpanSet, OrderedTemporal, TBool, TFloat, TFloatInstant, TInt, TNumber,
+        Temporal, TsTzSpan, TsTzSpanSet,
     };
     use chrono::{TimeDelta, TimeZone, Utc};
 
@@ -130,13 +130,13 @@ mod tests {
         let mut values = tfloat.values();
         values.sort_by(f64::total_cmp);
         assert_eq!(values, [1.5, 2.5]);
-        assert_eq!(tint.ever_lt_value(&2), Some(true));
-        assert_eq!(tint.always_gt_value(&0), Some(true));
-        assert_eq!(tint.ever_eq_value(&3), Some(true));
+        assert!(tint.e_less_than(&2));
+        assert!(tint.a_greater_than(&0));
+        assert!(tint.e_equal(&3));
         let above_two: TBool = "{f@2001-01-01, t@2001-01-02, f@2001-01-03}"
             .parse()
             .unwrap();
-        assert_eq!(tint.temporal_gt_value(&2), above_two);
+        assert_eq!(tint.t_greater_than(&2), above_two);
     }
 
     #[test]
@@ -175,10 +175,10 @@ mod tests {
         let span_set = || "{[2001-01-01, 2001-01-02]}".parse::<TsTzSpanSet>().unwrap();
         assert_eq!(tfloat.minus_value(&1.0), None);
         assert_eq!(tfloat.minus_values(&[1.0]), None);
-        assert_eq!(tfloat.minus_timestamp(day(1)), None);
+        assert_eq!(tfloat.minus_timestamptz(day(1)), None);
         assert_eq!(tfloat.minus_timestamp_set(&[day(1)]), None);
-        assert_eq!(tfloat.minus_tstz_span(span()), None);
-        assert_eq!(tfloat.minus_tstz_span_set(span_set()), None);
+        assert_eq!(tfloat.minus_tstzspan(&span()), None);
+        assert_eq!(tfloat.minus_tstzspanset(&span_set()), None);
         assert_eq!(tfloat.minus_min(), None);
         assert_eq!(tfloat.minus_max(), None);
         assert_eq!(
@@ -186,13 +186,13 @@ mod tests {
             None
         );
         assert_eq!(
-            tfloat.minus_span_set("{[0, 2]}".parse::<FloatSpanSet>().unwrap()),
+            tfloat.minus_spanset(&"{[0, 2]}".parse::<FloatSpanSet>().unwrap()),
             None
         );
-        assert_eq!(tfloat.delete_at_timestamp(day(1), true), None);
-        assert_eq!(tfloat.delete_at_tstz_span(span(), true), None);
-        assert_eq!(tfloat.delete_at_tstz_span_set(span_set(), true), None);
-        let instant = TFloatInstant::from_value_and_timestamp(1.0, day(1));
+        assert_eq!(tfloat.delete_timestamptz(day(1), true), None);
+        assert_eq!(tfloat.delete_tstzspan(&span(), true), None);
+        assert_eq!(tfloat.delete_tstzspanset(&span_set(), true), None);
+        let instant = TFloatInstant::make(1.0, day(1));
         assert_eq!(instant.minus_value(&1.0), None);
         let tint: TInt = "1@2001-01-01".parse().unwrap();
         assert_eq!(tint.minus_value(&1), None);
@@ -203,11 +203,11 @@ mod tests {
         meos_initialize();
         meos_initialize_timezone("UTC");
         let tfloat: TFloat = "[1@2001-01-01, 2@2001-01-02]".parse().unwrap();
-        assert_eq!(tfloat.at_timestamp(day(5)), None);
+        assert_eq!(tfloat.at_timestamptz(day(5)), None);
         let later: TsTzSpan = "[2001-01-05, 2001-01-06]".parse().unwrap();
-        assert_eq!(tfloat.at_tstz_span(later), None);
+        assert_eq!(tfloat.at_tstzspan(&later), None);
         let later: TsTzSpanSet = "{[2001-01-05, 2001-01-06]}".parse().unwrap();
-        assert_eq!(tfloat.at_tstz_span_set(later), None);
+        assert_eq!(tfloat.at_tstzspanset(&later), None);
         let open_start: TFloat = "(1@2001-01-01, 2@2001-01-02]".parse().unwrap();
         assert_eq!(open_start.at_min(), None);
         let open_end: TFloat = "[1@2001-01-01, 2@2001-01-02)".parse().unwrap();
@@ -235,7 +235,7 @@ mod tests {
         let at: TFloat = "{[1@2001-01-01, 1.5@2001-01-01 12:00], [2@2001-01-02, 3@2001-01-03]}"
             .parse()
             .unwrap();
-        assert_eq!(rising.at_tstz_span_set(two_spans), Some(at));
+        assert_eq!(rising.at_tstzspanset(&two_spans), Some(at));
         let minus: TFloat =
             "{[1@2001-01-01, 1.5@2001-01-01 12:00), (2.5@2001-01-02 12:00, 3@2001-01-03]}"
                 .parse()
@@ -273,24 +273,24 @@ mod tests {
         meos_initialize_timezone("UTC");
         let early: TFloat = "[1@2001-01-01, 2@2001-01-02]".parse().unwrap();
         let late: TFloat = "[1@2001-01-05, 2@2001-01-06]".parse().unwrap();
-        assert_eq!(early.add(&late), None);
-        assert_eq!(early.sub(&late), None);
-        assert_eq!(early.mul(&late), None);
-        assert_eq!(early.div(&late), None);
+        assert_eq!(early.t_add(&late), None);
+        assert_eq!(early.t_sub(&late), None);
+        assert_eq!(early.t_mul(&late), None);
+        assert_eq!(early.t_div(&late), None);
         assert_eq!(early.distance(&late), None);
-        assert_eq!(early.nearest_approach_distance(&late), None);
-        assert_eq!(early.temporal_eq(&late), None);
-        assert_eq!(early.temporal_ne(&late), None);
-        assert_eq!(early.temporal_gt(&late), None);
-        assert_eq!(early.temporal_ge(&late), None);
-        assert_eq!(early.temporal_lt(&late), None);
-        assert_eq!(early.temporal_le(&late), None);
+        assert_eq!(early.nad(&late), None);
+        assert_eq!(early.t_equal(&late), None);
+        assert_eq!(early.t_not_equal(&late), None);
+        assert_eq!(early.t_greater_than(&late), None);
+        assert_eq!(early.t_greater_equal(&late), None);
+        assert_eq!(early.t_less_than(&late), None);
+        assert_eq!(early.t_less_equal(&late), None);
         assert_eq!(early.always_eq(&late), None);
         assert_eq!(early.ever_eq(&late), None);
         assert_eq!(early.always_lt(&late), None);
         let early: TInt = "[1@2001-01-01, 2@2001-01-02]".parse().unwrap();
         let late: TInt = "[1@2001-01-05, 2@2001-01-06]".parse().unwrap();
-        assert_eq!(early.nearest_approach_distance(&late), None);
+        assert_eq!(early.nad(&late), None);
     }
 
     #[test]
@@ -300,18 +300,18 @@ mod tests {
         let rising: TFloat = "[1@2001-01-01, 3@2001-01-03]".parse().unwrap();
         let falling: TFloat = "[3@2001-01-02, 1@2001-01-04]".parse().unwrap();
         let sum: TFloat = "[5@2001-01-02, 5@2001-01-03]".parse().unwrap();
-        assert_eq!(rising.add(&falling), Some(sum));
+        assert_eq!(rising.t_add(&falling), Some(sum));
         let distance: TFloat = "[1@2001-01-02, 0@2001-01-02 12:00, 1@2001-01-03]"
             .parse()
             .unwrap();
         assert_eq!(rising.distance(&falling), Some(distance));
-        assert_eq!(rising.nearest_approach_distance(&falling), Some(0.0));
+        assert_eq!(rising.nad(&falling), Some(0.0));
         let lower: TBool = "[t@2001-01-02, f@2001-01-02 12:00, f@2001-01-03]"
             .parse()
             .unwrap();
-        assert_eq!(rising.temporal_lt(&falling), Some(lower));
+        assert_eq!(rising.t_less_than(&falling), Some(lower));
         let tint: TInt = "[1@2001-01-01, 1@2001-01-02]".parse().unwrap();
-        assert_eq!(tint.nearest_approach_distance(&tint), Some(0));
+        assert_eq!(tint.nad(&tint), Some(0));
     }
 
     #[test]
@@ -327,16 +327,16 @@ mod tests {
         let at_two: TBool = "{[f@2001-01-01, t@2001-01-02], (f@2001-01-02, f@2001-01-03]}"
             .parse()
             .unwrap();
-        let equal = rising.temporal_eq_value(&2.0);
+        let equal = rising.t_equal(&2.0);
         assert!(matches!(equal, TBool::SequenceSet(_)), "{equal:?}");
         assert_eq!(equal, at_two);
-        let equal = rising.temporal_eq(&falling).unwrap();
+        let equal = rising.t_equal(&falling).unwrap();
         assert!(matches!(equal, TBool::SequenceSet(_)), "{equal:?}");
         assert_eq!(equal, at_two);
         let at_one: TBool = "{[t@2001-01-01], (f@2001-01-01, f@2001-01-03]}"
             .parse()
             .unwrap();
-        let lower = rising.temporal_le_value(&1.0);
+        let lower = rising.t_less_equal(&1.0);
         assert!(matches!(lower, TBool::SequenceSet(_)), "{lower:?}");
         assert_eq!(lower, at_one);
     }
@@ -354,12 +354,12 @@ mod tests {
         let at_three: TBool = "[f@2001-01-01, t@2001-01-02, f@2001-01-03]"
             .parse()
             .unwrap();
-        let equal = steps.temporal_eq_value(&3);
+        let equal = steps.t_equal(&3);
         assert!(matches!(equal, TBool::Sequence(_)), "{equal:?}");
         assert_eq!(equal, at_three);
-        let instant = TFloatInstant::from_value_and_timestamp(2.0, day(1));
+        let instant = TFloatInstant::make(2.0, day(1));
         let at_two: TBool = "t@2001-01-01".parse().unwrap();
-        let equal = instant.temporal_eq_value(&2.0);
+        let equal = instant.t_equal(&2.0);
         assert!(matches!(equal, TBool::Instant(_)), "{equal:?}");
         assert_eq!(equal, at_two);
     }
@@ -385,11 +385,11 @@ mod tests {
         meos_initialize_timezone("UTC");
         let within_a_day: TFloat = "[1@2001-01-01 10:00, 2@2001-01-01 11:00]".parse().unwrap();
         let sampled =
-            within_a_day.temporal_sample(TimeDelta::days(1), day(1), TInterpolation::Linear);
+            within_a_day.tsample(TimeDelta::days(1), day(1), "linear");
         assert_eq!(sampled, None);
         let sequence_set: TFloat = "{[1@2001-01-01, 3@2001-01-03]}".parse().unwrap();
         let sampled =
-            sequence_set.temporal_sample(TimeDelta::days(1), day(1), TInterpolation::Discrete);
+            sequence_set.tsample(TimeDelta::days(1), day(1), "discrete");
         assert_eq!(
             format!("{sampled:?}"),
             "Some(Sequence({1@2001-01-01 00:00:00+00, 2@2001-01-02 00:00:00+00, \

@@ -490,15 +490,9 @@ impl STBox {
 
     /// Return the nearest approach distance between two spatiotemporal boxes.
     #[doc(alias = "nad_stbox_stbox")]
-    pub fn nad(&self, box2: &STBox, spheroid: bool) -> Option<f64> {
-        Some(unsafe {
-            meos_call!(meos_sys::nad_stbox_stbox(
-                self.inner(),
-                box2.inner(),
-                spheroid
-            ))
-        })
-        .filter(|r| !meos_sys::no_answer::nad_stbox_stbox(*r))
+    pub fn nad(&self, box2: &STBox) -> Option<f64> {
+        Some(unsafe { meos_call!(meos_sys::nad_stbox_stbox(self.inner(), box2.inner(), true)) })
+            .filter(|r| !meos_sys::no_answer::nad_stbox_stbox(*r))
     }
 
     /// Return true if the first spatiotemporal box does not extend below the second one.

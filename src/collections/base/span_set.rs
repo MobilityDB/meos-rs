@@ -42,6 +42,7 @@ pub trait SpanSet: Collection + FromIterator<Self::SpanType> {
     ///
     /// ## Returns
     /// * A new `Span` instance.
+    #[deprecated(note = "use `from_binary`")]
     fn from_wkb(wkb: &[u8]) -> Result<Self, ParseError> {
         crate::read_with(|| unsafe { meos_sys::spanset_from_wkb(wkb.as_ptr(), wkb.len()) })
             .map(Self::from_inner)
@@ -68,6 +69,7 @@ pub trait SpanSet: Collection + FromIterator<Self::SpanType> {
 
     fn from_inner(inner: *mut meos_sys::SpanSet) -> Self;
 
+    #[deprecated(note = "use `as_binary`")]
     fn as_wkb(&self, variant: WKBVariant) -> Vec<u8> {
         unsafe {
             let mut size = 0;
@@ -158,10 +160,13 @@ pub trait SpanSet: Collection + FromIterator<Self::SpanType> {
         unsafe { meos_call!(meos_sys::spanset_hash(self.inner())) }
     }
 
+    #[deprecated(note = "use `distance`")]
     fn distance_to_value(&self, value: &Self::Type) -> Self::SubsetType;
 
+    #[deprecated(note = "use `distance`")]
     fn distance_to_span_set(&self, other: &Self) -> Self::SubsetType;
 
+    #[deprecated(note = "use `distance`")]
     fn distance_to_span(&self, span: &Self::SpanType) -> Self::SubsetType;
 }
 

@@ -39,6 +39,7 @@ pub trait Span: Collection {
     ///
     /// ## Returns
     /// * A new `Span` instance.
+    #[deprecated(note = "use `from_binary`")]
     fn from_wkb(wkb: &[u8]) -> Result<Self, ParseError> {
         crate::read_with(|| unsafe { meos_sys::span_from_wkb(wkb.as_ptr(), wkb.len()) })
             .map(Self::from_inner)
@@ -58,6 +59,7 @@ pub trait Span: Collection {
 
     fn from_inner(inner: *mut meos_sys::Span) -> Self;
 
+    #[deprecated(note = "use `as_binary`")]
     fn as_wkb(&self, variant: WKBVariant) -> Vec<u8> {
         unsafe {
             let mut size = 0;
@@ -77,7 +79,9 @@ pub trait Span: Collection {
     fn lower(&self) -> Self::Type;
     fn upper(&self) -> Self::Type;
 
+    #[deprecated(note = "use `distance`")]
     fn distance_to_value(&self, value: &Self::Type) -> Self::SubsetType;
+    #[deprecated(note = "use `distance`")]
     fn distance_to_span(&self, other: &Self) -> Self::SubsetType;
 
     /// Checks if the lower bound of the span is inclusive.
@@ -99,6 +103,7 @@ pub trait Span: Collection {
     /// let span: FloatSpan = FloatSpan::from_str("(23.9, 78.8]").unwrap();
     /// assert!(!span.is_lower_inclusive());
     /// ```
+    #[deprecated(note = "use `lower_inc`")]
     fn is_lower_inclusive(&self) -> bool {
         unsafe { meos_call!(meos_sys::span_lower_inc(self.inner())) }
     }
@@ -122,6 +127,7 @@ pub trait Span: Collection {
     /// let span: FloatSpan = (23.9..78.8).into();
     /// assert!(!span.is_upper_inclusive());
     /// ```
+    #[deprecated(note = "use `upper_inc`")]
     fn is_upper_inclusive(&self) -> bool {
         unsafe { meos_call!(meos_sys::span_upper_inc(self.inner())) }
     }

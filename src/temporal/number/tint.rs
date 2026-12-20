@@ -150,6 +150,7 @@ impl TInstant for TIntInstant {
 }
 
 impl<Tz: TimeZone> From<(i32, DateTime<Tz>)> for TIntInstant {
+    #[allow(deprecated)]
     fn from((v, t): (i32, DateTime<Tz>)) -> Self {
         Self::from_value_and_timestamp(v, t)
     }

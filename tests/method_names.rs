@@ -36,8 +36,8 @@ fn the_box_operations_of_a_temporal_number_resolve_with_every_trait_in_scope() {
     // Their bounding boxes don't overlap, since their values don't; their time spans do.
     assert!(!a.overlaps(&b));
     assert!(a.temporally_overlaps(&b));
-    assert!(!a.is_adjacent(&b));
-    assert!(!a.is_contained_in(&b));
+    assert!(!a.adjacent(&b));
+    assert!(!a.contained(&b));
     let expected: TBox = "TBOXFLOAT XT([1, 2],[2001-01-01, 2001-01-02])"
         .parse()
         .unwrap();

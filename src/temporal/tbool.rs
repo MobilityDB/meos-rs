@@ -101,6 +101,7 @@ macro_rules! impl_tbool_traits {
                     self._inner.as_ptr() as *const meos_sys::Temporal
                 }
 
+                #[allow(deprecated)]
                 fn bounding_box(&self) -> Self::TBB {
                     self.timespan()
                 }
@@ -193,6 +194,7 @@ macro_rules! impl_tbool_traits {
             impl BitAnd for $type {
                 type Output = Self;
 
+                #[allow(deprecated)]
                 fn bitand(self, rhs: Self) -> Self::Output {
                     self.temporal_and(&rhs).expect("the temporal booleans share no time")
                 }
@@ -210,6 +212,7 @@ macro_rules! impl_tbool_traits {
             impl BitOr for $type {
                 type Output = Self;
 
+                #[allow(deprecated)]
                 fn bitor(self, rhs: Self) -> Self::Output {
                     self.temporal_or(&rhs).expect("the temporal booleans share no time")
                 }
@@ -267,16 +270,19 @@ pub trait TBoolTrait:
     + BitOr
     + BitOr<bool>
 {
+    #[deprecated(note = "use `t_or`")]
     fn temporal_or(&self, other: &Self) -> Option<Self> {
         factory_or_none::<Self>(unsafe {
             meos_call!(meos_sys::tor_tbool_tbool(self.inner(), other.inner()))
         })
     }
+    #[deprecated(note = "use `t_and`")]
     fn temporal_and(&self, other: &Self) -> Option<Self> {
         factory_or_none::<Self>(unsafe {
             meos_call!(meos_sys::tand_tbool_tbool(self.inner(), other.inner()))
         })
     }
+    #[deprecated(note = "use `t_not`")]
     fn temporal_not(&self) -> Self {
         Self::from_inner_as_temporal(unsafe { meos_call!(meos_sys::tnot_tbool(self.inner())) })
     }
@@ -476,6 +482,7 @@ impl Temporal for TBool {
         }
     }
 
+    #[allow(deprecated)]
     fn bounding_box(&self) -> Self::TBB {
         self.timespan()
     }
@@ -561,6 +568,7 @@ impl Temporal for TBool {
 impl BitAnd for TBool {
     type Output = Self;
 
+    #[allow(deprecated)]
     fn bitand(self, rhs: Self) -> Self::Output {
         self.temporal_and(&rhs)
             .expect("the temporal booleans share no time")
@@ -579,6 +587,7 @@ impl BitAnd<bool> for TBool {
 impl BitOr for TBool {
     type Output = Self;
 
+    #[allow(deprecated)]
     fn bitor(self, rhs: Self) -> Self::Output {
         self.temporal_or(&rhs)
             .expect("the temporal booleans share no time")
@@ -648,8 +657,8 @@ mod tests {
         let mut values = tbool.values();
         values.sort_unstable();
         assert_eq!(values, [false, true]);
-        assert_eq!(tbool.ever_eq_value(&false), Some(true));
-        assert_eq!(tbool.always_eq_value(&true), Some(false));
+        assert!(tbool.e_equal(&false));
+        assert!(!tbool.a_equal(&true));
     }
 
     #[test]
@@ -660,14 +669,14 @@ mod tests {
         let late: TBool = "[f@2001-01-02, f@2001-01-04]".parse().unwrap();
         let both: TBool = "[f@2001-01-02, f@2001-01-03]".parse().unwrap();
         let either: TBool = "[t@2001-01-02, t@2001-01-03]".parse().unwrap();
-        assert_eq!(early.temporal_and(&late), Some(both.clone()));
-        assert_eq!(early.temporal_or(&late), Some(either.clone()));
+        assert_eq!(early.t_and(&late), Some(both.clone()));
+        assert_eq!(early.t_or(&late), Some(either.clone()));
         assert_eq!(early.clone() & late.clone(), both);
         assert_eq!(early | late, either);
         let earlier: TBool = "[t@2001-01-01, t@2001-01-02]".parse().unwrap();
         let later: TBool = "[t@2001-01-05, t@2001-01-06]".parse().unwrap();
-        assert_eq!(earlier.temporal_and(&later), None);
-        assert_eq!(earlier.temporal_or(&later), None);
+        assert_eq!(earlier.t_and(&later), None);
+        assert_eq!(earlier.t_or(&later), None);
     }
 
     #[test]
@@ -703,8 +712,8 @@ mod tests {
         assert!(early.is_over_or_left(&late));
         assert!(!early.is_right(&late));
         assert!(!early.is_over_or_right(&late));
-        assert!(!early.is_adjacent(&late));
-        assert!(!early.is_contained_in(&late));
+        assert!(!early.adjacent(&late));
+        assert!(!early.contained(&late));
         assert!(late.is_right(&early));
     }
 

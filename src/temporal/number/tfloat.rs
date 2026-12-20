@@ -154,6 +154,7 @@ impl_debug!(TFloatInstant);
 impl SimplifiableTemporal for TFloatInstant {}
 
 impl<Tz: TimeZone> From<(f64, DateTime<Tz>)> for TFloatInstant {
+    #[allow(deprecated)]
     fn from((v, t): (f64, DateTime<Tz>)) -> Self {
         Self::from_value_and_timestamp(v, t)
     }

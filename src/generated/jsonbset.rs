@@ -27,7 +27,7 @@
 // The documentation of each member is the catalog's prose.
 #![allow(clippy::doc_markdown)]
 
-use super::{IntSet, TextSet};
+use super::{BigIntSet, FloatSet, IntSet, TextSet};
 use crate::ParseError;
 use std::{ffi::c_void, hash::Hash, hash::Hasher, ptr};
 
@@ -64,6 +64,32 @@ impl JsonbSet {
     /// The value owning `inner`, or `None` where MEOS answers no Set.
     pub fn from_nullable(inner: *mut meos_sys::Set) -> Option<Self> {
         ptr::NonNull::new(inner).map(|inner| Self { inner })
+    }
+
+    /// Extract an array element from a JSONB set.
+    #[doc(alias = "jsonbset_array_element")]
+    pub fn array_element(&self, idx: impl Into<i32>, null_handle: &str) -> Option<JsonbSet> {
+        let null_handle = std::ffi::CString::new(null_handle).expect("a C string holds no NUL");
+        JsonbSet::from_nullable(unsafe {
+            meos_call!(meos_sys::jsonbset_array_element(
+                self.inner(),
+                idx.into(),
+                meos_sys::nullhandletype_from_string(null_handle.as_ptr())
+            ))
+        })
+    }
+
+    /// Extract an array element from a JSONB set as a text set.
+    #[doc(alias = "jsonbset_array_element_text")]
+    pub fn array_element_text(&self, idx: impl Into<i32>, null_handle: &str) -> Option<TextSet> {
+        let null_handle = std::ffi::CString::new(null_handle).expect("a C string holds no NUL");
+        TextSet::from_nullable(unsafe {
+            meos_call!(meos_sys::jsonbset_array_element_text(
+                self.inner(),
+                idx.into(),
+                meos_sys::nullhandletype_from_string(null_handle.as_ptr())
+            ))
+        })
     }
 
     /// Basic functions for JSONB set.
@@ -204,6 +230,46 @@ impl JsonbSet {
         unsafe { crate::utils::take_meos_array(result, count) }
     }
 
+    /// Extract a JSONB set specified by a path.
+    #[doc(alias = "jsonbset_extract_path")]
+    pub fn extract_path(&self, path_elems: &[&str], null_handle: &str) -> Option<JsonbSet> {
+        let path_elems: Vec<_> = path_elems
+            .iter()
+            .map(|v| crate::utils::to_ctext(v))
+            .collect();
+        let mut path_elems_ptrs: Vec<_> =
+            path_elems.iter().map(crate::utils::Owned::as_ptr).collect();
+        let null_handle = std::ffi::CString::new(null_handle).expect("a C string holds no NUL");
+        JsonbSet::from_nullable(unsafe {
+            meos_call!(meos_sys::jsonbset_extract_path(
+                self.inner(),
+                path_elems_ptrs.as_mut_ptr(),
+                i32::try_from(path_elems.len()).expect("MEOS reads at most i32::MAX values"),
+                meos_sys::nullhandletype_from_string(null_handle.as_ptr())
+            ))
+        })
+    }
+
+    /// Extract a JSONB set specified by a path as a text set.
+    #[doc(alias = "jsonbset_extract_path_text")]
+    pub fn extract_path_text(&self, path_elems: &[&str], null_handle: &str) -> Option<TextSet> {
+        let path_elems: Vec<_> = path_elems
+            .iter()
+            .map(|v| crate::utils::to_ctext(v))
+            .collect();
+        let mut path_elems_ptrs: Vec<_> =
+            path_elems.iter().map(crate::utils::Owned::as_ptr).collect();
+        let null_handle = std::ffi::CString::new(null_handle).expect("a C string holds no NUL");
+        TextSet::from_nullable(unsafe {
+            meos_call!(meos_sys::jsonbset_extract_path_text(
+                self.inner(),
+                path_elems_ptrs.as_mut_ptr(),
+                i32::try_from(path_elems.len()).expect("MEOS reads at most i32::MAX values"),
+                meos_sys::nullhandletype_from_string(null_handle.as_ptr())
+            ))
+        })
+    }
+
     /// Return a set from its Well-Known Binary (WKB) representation.
     #[doc(alias = "set_from_wkb")]
     pub fn from_binary(wkb: &[u8]) -> Result<JsonbSet, ParseError> {
@@ -259,6 +325,34 @@ impl JsonbSet {
         unsafe { meos_call!(meos_sys::set_num_values(self.inner())) }
     }
 
+    /// Extract a JSONB object field with the given key from a JSONB set.
+    #[doc(alias = "jsonbset_object_field")]
+    pub fn object_field(&self, key: &str, null_handle: &str) -> Option<JsonbSet> {
+        let key = crate::utils::to_ctext(key);
+        let null_handle = std::ffi::CString::new(null_handle).expect("a C string holds no NUL");
+        JsonbSet::from_nullable(unsafe {
+            meos_call!(meos_sys::jsonbset_object_field(
+                self.inner(),
+                key.as_ptr(),
+                meos_sys::nullhandletype_from_string(null_handle.as_ptr())
+            ))
+        })
+    }
+
+    /// Extract a JSONB object field with the given key from a JSONB set as a text set.
+    #[doc(alias = "jsonbset_object_field_text")]
+    pub fn object_field_text(&self, key: &str, null_handle: &str) -> Option<TextSet> {
+        let key = crate::utils::to_ctext(key);
+        let null_handle = std::ffi::CString::new(null_handle).expect("a C string holds no NUL");
+        TextSet::from_nullable(unsafe {
+            meos_call!(meos_sys::jsonbset_object_field_text(
+                self.inner(),
+                key.as_ptr(),
+                meos_sys::nullhandletype_from_string(null_handle.as_ptr())
+            ))
+        })
+    }
+
     /// Return true if two sets overlap.
     #[doc(alias = "overlaps_set_set")]
     pub fn overlaps(&self, s2: &JsonbSet) -> bool {
@@ -296,10 +390,66 @@ impl JsonbSet {
         })
     }
 
+    /// Convert a JSONB set to a temporal big integer by extracting one key.
+    #[doc(alias = "jsonbset_to_bigintset")]
+    pub fn to_bigintset(&self, key: &str, null_handle: &str) -> Option<BigIntSet> {
+        let key = std::ffi::CString::new(key).expect("a C string holds no NUL");
+        let null_handle = std::ffi::CString::new(null_handle).expect("a C string holds no NUL");
+        BigIntSet::from_nullable(unsafe {
+            meos_call!(meos_sys::jsonbset_to_bigintset(
+                self.inner(),
+                key.as_ptr(),
+                meos_sys::nullhandletype_from_string(null_handle.as_ptr())
+            ))
+        })
+    }
+
+    /// Convert a JSONB set to a float set by extracting one key.
+    #[doc(alias = "jsonbset_to_floatset")]
+    pub fn to_floatset(&self, key: &str, null_handle: &str) -> Option<FloatSet> {
+        let key = std::ffi::CString::new(key).expect("a C string holds no NUL");
+        let null_handle = std::ffi::CString::new(null_handle).expect("a C string holds no NUL");
+        FloatSet::from_nullable(unsafe {
+            meos_call!(meos_sys::jsonbset_to_floatset(
+                self.inner(),
+                key.as_ptr(),
+                meos_sys::nullhandletype_from_string(null_handle.as_ptr())
+            ))
+        })
+    }
+
+    /// Convert a JSONB set to a temporal integer by extracting one key.
+    #[doc(alias = "jsonbset_to_intset")]
+    pub fn to_intset(&self, key: &str, null_handle: &str) -> Option<IntSet> {
+        let key = std::ffi::CString::new(key).expect("a C string holds no NUL");
+        let null_handle = std::ffi::CString::new(null_handle).expect("a C string holds no NUL");
+        IntSet::from_nullable(unsafe {
+            meos_call!(meos_sys::jsonbset_to_intset(
+                self.inner(),
+                key.as_ptr(),
+                meos_sys::nullhandletype_from_string(null_handle.as_ptr())
+            ))
+        })
+    }
+
     /// Convert a JSONB set into a text set.
     #[doc(alias = "jsonbset_to_textset")]
     pub fn to_textset(&self) -> TextSet {
         TextSet::from_inner(unsafe { meos_call!(meos_sys::jsonbset_to_textset(self.inner())) })
+    }
+
+    /// Convert a JSONB set to a text set by extracting one key.
+    #[doc(alias = "jsonbset_to_textset_key")]
+    pub fn to_textset_key(&self, key: &str, null_handle: &str) -> Option<TextSet> {
+        let key = std::ffi::CString::new(key).expect("a C string holds no NUL");
+        let null_handle = std::ffi::CString::new(null_handle).expect("a C string holds no NUL");
+        TextSet::from_nullable(unsafe {
+            meos_call!(meos_sys::jsonbset_to_textset_key(
+                self.inner(),
+                key.as_ptr(),
+                meos_sys::nullhandletype_from_string(null_handle.as_ptr())
+            ))
+        })
     }
 
     /// Return the union of two sets.

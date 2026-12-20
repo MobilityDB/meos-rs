@@ -38,6 +38,7 @@ pub trait Collection: PartialEq + Debug + Clone {
     /// ## Returns
     ///
     /// * `true` if contained, `false` otherwise.
+    #[deprecated(note = "use `contained`")]
     fn is_contained_in(&self, container: &Self) -> bool;
 
     /// Determines if the collection contains the specified item.
@@ -117,6 +118,7 @@ pub trait Collection: PartialEq + Debug + Clone {
     /// ## Returns
     ///
     /// * `true` if adjacent, `false` otherwise.
+    #[deprecated(note = "use `adjacent`")]
     fn is_adjacent(&self, other: &Self) -> bool;
 }
 

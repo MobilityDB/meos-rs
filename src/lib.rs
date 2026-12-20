@@ -274,6 +274,7 @@ pub trait MeosEnum: Debug + Sized + Temporal {
     ///
     /// ## Returns
     /// A temporal object, or the `ParseError` of a WKB MEOS can't read.
+    #[deprecated(note = "use `from_binary`")]
     fn from_wkb(wkb: &[u8]) -> Result<Self, ParseError> {
         read_with(|| unsafe { meos_sys::temporal_from_wkb(wkb.as_ptr(), wkb.len()) })
             .map(factory::<Self>)
@@ -346,6 +347,7 @@ pub trait MeosEnum: Debug + Sized + Temporal {
     ///
     /// ## Returns
     /// The temporal object as WKB bytes.
+    #[deprecated(note = "use `as_binary`")]
     fn as_wkb(&self, variant: WKBVariant) -> Vec<u8> {
         unsafe {
             let mut size: usize = 0;
@@ -489,7 +491,7 @@ mod display_tests {
 mod wkb_tests {
     use crate::{
         meos_initialize, meos_initialize_timezone, Box as _, FloatSpan, FloatSpanSet, MeosEnum,
-        STBox, Span, SpanSet, TBox, TFloat, WKBVariant,
+        STBox, TBox, TFloat, WKBVariant,
     };
 
     #[test]
@@ -498,7 +500,7 @@ mod wkb_tests {
         meos_initialize_timezone("UTC");
         let span: FloatSpan = "[1, 2]".parse().unwrap();
         assert_eq!(
-            FloatSpan::from_wkb(&span.as_wkb(WKBVariant::NDR)).unwrap(),
+            FloatSpan::from_binary(&span.as_binary(WKBVariant::NDR)).unwrap(),
             span
         );
         assert_eq!(
@@ -508,7 +510,7 @@ mod wkb_tests {
         let spans: FloatSpanSet = "{[1, 2], [3, 4]}".parse().unwrap();
         assert_eq!(spans.spans().len(), 2);
         assert_eq!(
-            FloatSpanSet::from_wkb(&spans.as_wkb(WKBVariant::NDR)).unwrap(),
+            FloatSpanSet::from_binary(&spans.as_binary(WKBVariant::NDR)).unwrap(),
             spans
         );
         assert_eq!(
@@ -536,7 +538,7 @@ mod wkb_tests {
         );
         let tfloat: TFloat = "[1@2001-01-01, 2@2001-01-02]".parse().unwrap();
         assert_eq!(
-            TFloat::from_wkb(&tfloat.as_wkb(WKBVariant::NDR)).unwrap(),
+            TFloat::from_binary(&tfloat.as_binary(WKBVariant::NDR)).unwrap(),
             tfloat
         );
         assert_eq!(

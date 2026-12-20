@@ -180,6 +180,38 @@ generated method takes the name of a trait method with other parameters (`shift_
 both values, `DateSpan::shift` takes days), the trait method is reached through its trait,
 `Span::shift_scale(&span, Some(delta), None)`.
 
+The temporal types (`TBool`, `TText`, `TInt`, `TFloat`, `TGeomPoint`, `TGeogPoint`, `TGeometry`,
+`TGeography`, each an enum over its `Instant`, `Sequence` and `SequenceSet` structs) are the
+crate's, and the generator gives each of them the members the catalog assigns its family and the
+family's ancestors (`TFloat` those of `TFloat`, `TNumber` and `Temporal`), and each struct the
+members of its subtype class (`TFloatInstant` those of `TFloatInst` and `TInstant`). A member
+answering a temporal value answers the family's enum, or its struct where MEOS answers an
+instant, a sequence or a sequence set (`start_sequence`, `sequences`); a geometry is a
+`geos::Geometry`, and the members taking or answering one come with the `geos` feature.
+
+A name a trait of the crate gives a temporal type stays the trait's, so a call of meos 0.3.0
+resolves as before; `tools/crate-methods.txt` lists those names. A method of meos 0.3.0 that
+calls one MEOS function, which the catalog names otherwise, is the old name of that member: it
+is deprecated with a note naming the member (`start_timestamp` is `start_timestamptz`,
+`temporal_eq` is `teq`, `time_weighted_average` is `tw_avg`, `is_lower_inclusive` is
+`lower_inc`) and stays for one release, as the names of PyMEOS 1.3.0 stay in PyMEOS. The
+member is deprecated on its trait where every type of the trait names the same member; where
+the types disagree (`is_left` is `left` for numbers and `before` for time spans), the trait
+keeps the name. A type whose member of that name calls another MEOS function disagrees too,
+unless both are position operations, which compare one dimension of the bounding box whatever
+its family (`is_before` is `before` for numbers too, while `adjacent` of a number compares
+values and times where `is_temporally_adjacent` compares times). `tools/renames.txt` lists every method of the traits with its fate: the
+catalog's name, deprecated for a member, or the crate's own and why. `tools/renames.py`
+writes both files and the deprecations from the crate's macro expansion:
+
+```bash
+RUSTC_BOOTSTRAP=1 cargo rustc --lib --profile=check -- -Zunpretty=expanded > expanded.rs
+python3 tools/renames.py expanded.rs path/to/meos-idl.json --apply
+python3 tools/objectgen.py path/to/meos-idl.json
+```
+
+and CI checks that the committed files and deprecations are the tool's output.
+
 ## Contributing
 
 A class or member missing from the generated classes is added to the catalog or to the generator,

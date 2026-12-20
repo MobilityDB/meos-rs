@@ -51,6 +51,7 @@ pub trait TNumber: Temporal<TBB = TBox> {
     ///
     /// # Safety
     /// This function uses unsafe code to call the `meos_sys::tnumber_twavg` function.
+    #[deprecated(note = "use `tw_avg`")]
     fn time_weighted_average(&self) -> f64 {
         unsafe { meos_call!(meos_sys::tnumber_twavg(self.inner())) }
     }
@@ -72,6 +73,7 @@ pub trait TNumber: Temporal<TBB = TBox> {
     ///
     /// ## Arguments
     /// * `span_set` - A `IntSpanSet` or `FloatSpanSet` to subtract the values from
+    #[deprecated(note = "use `minus_spanset`")]
     fn minus_span_set(&self, span_set: impl NumberSpanSet) -> Option<Self::Enum> {
         factory_or_none::<Self::Enum>(unsafe {
             meos_call!(meos_sys::tnumber_minus_spanset(self.inner(), span_set.inner()))
@@ -83,6 +85,7 @@ pub trait TNumber: Temporal<TBB = TBox> {
     ///
     /// # Arguments
     /// * `other` - A temporal number to add to the value(s) of `self`.
+    #[deprecated(note = "use `t_add`")]
     fn add(&self, other: &Self) -> Option<Self> {
         factory_or_none::<Self>(unsafe {
             meos_call!(meos_sys::add_tnumber_tnumber(self.inner(), other.inner()))
@@ -94,6 +97,7 @@ pub trait TNumber: Temporal<TBB = TBox> {
     ///
     /// # Arguments
     /// * `other` - A temporal number to subtract from the value(s) of `self`.
+    #[deprecated(note = "use `t_sub`")]
     fn sub(&self, other: &Self) -> Option<Self> {
         factory_or_none::<Self>(unsafe {
             meos_call!(meos_sys::sub_tnumber_tnumber(self.inner(), other.inner()))
@@ -105,6 +109,7 @@ pub trait TNumber: Temporal<TBB = TBox> {
     ///
     /// # Arguments
     /// * `other` - A temporal number to multiply the value(s) of `self` by.
+    #[deprecated(note = "use `t_mul`")]
     fn mul(&self, other: &Self) -> Option<Self> {
         factory_or_none::<Self>(unsafe {
             meos_call!(meos_sys::mul_tnumber_tnumber(self.inner(), other.inner()))
@@ -115,6 +120,7 @@ pub trait TNumber: Temporal<TBB = TBox> {
     ///
     /// # Arguments
     /// * `other` - A temporal number to divide the value(s) of `self` by.
+    #[deprecated(note = "use `t_div`")]
     fn div(&self, other: &Self) -> Option<Self> {
         factory_or_none::<Self>(unsafe {
             meos_call!(meos_sys::div_tnumber_tnumber(self.inner(), other.inner()))
@@ -153,6 +159,7 @@ pub trait TNumber: Temporal<TBB = TBox> {
     ///
     /// # Arguments
     /// * `other` - A temporal number to compute the nearest approach distance to.
+    #[deprecated(note = "use `nad`")]
     fn nearest_approach_distance(
         &self,
         other: &impl Temporal<Enum = Self::Enum>,

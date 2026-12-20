@@ -174,6 +174,19 @@ jobs:
           exit 1
         fi
 
+    # tools/renames.py pairs the methods meos 0.3.0 gives through the crate's traits with the
+    # generated members, over the crate's macro expansion: the names the traits hold, the
+    # rename table and the deprecations it writes must be the committed ones.
+    - name: Pair the methods of meos 0.3.0 with the members and compare
+      run: |
+        sudo apt-get update && sudo apt-get install -y --fix-missing libgeos-dev
+        export MEOS_LIB_DIR="${{ steps.provision.outputs.libmeos-prefix }}/lib"
+        export PKG_CONFIG_PATH="${{ steps.provision.outputs.libmeos-prefix }}/lib/pkgconfig"
+        RUSTC_BOOTSTRAP=1 cargo rustc --lib --profile=check --no-default-features --features geos \
+          -- -Zunpretty=expanded > "$RUNNER_TEMP/expanded.rs"
+        python3 tools/renames.py "$RUNNER_TEMP/expanded.rs" "${{ steps.provision.outputs.catalog-path }}" --apply
+        git diff --exit-code -- src tools/crate-methods.txt tools/renames.txt
+
   test-bundled:
     name: Test (bundled MEOS)
     runs-on: ubuntu-latest
