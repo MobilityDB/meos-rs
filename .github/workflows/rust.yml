@@ -60,6 +60,13 @@ jobs:
     - name: Run tests
       run: cargo test --verbose --no-default-features --features geos
 
+    # The crate without the geos feature: the spatiotemporal types, the examples and the
+    # README examples are left out.
+    - name: Build, lint and test without the geos feature
+      run: |
+        cargo clippy --no-default-features -- -D warnings
+        cargo test --no-default-features
+
     - name: Download example data
       run: |
         mkdir -p data

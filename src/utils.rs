@@ -100,6 +100,7 @@ impl<T> Owned<T> {
     }
 
     /// Gives up ownership without freeing, for a caller that frees the value itself.
+    #[cfg(feature = "geos")]
     pub(crate) fn into_raw(self) -> *mut T {
         let ptr = self.0.as_ptr();
         std::mem::forget(self);
