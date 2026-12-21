@@ -48,7 +48,6 @@ use std::{
 };
 
 use bitmask_enum::bitmask;
-use boxes::Box as MeosBox;
 pub use meos_sys as sys;
 
 thread_local! {
@@ -79,7 +78,7 @@ macro_rules! meos_call {
 }
 
 mod boxes;
-pub use boxes::{Box, STBox, TBox};
+pub use boxes::{BoundingBox, STBox, TBox};
 
 mod cells;
 pub use cells::{H3Index, Quadbin, S2Cell};
@@ -105,10 +104,6 @@ extern "C" fn finalize() {
         meos_call!(meos_sys::meos_finalize());
     }
 }
-
-pub trait BoundingBox: Collection {}
-
-impl<T> BoundingBox for T where T: MeosBox {}
 
 /// The MEOS error handler: it records the message of an error for `check_meos_error`
 /// and returns, so the MEOS function returns its sentinel to the call `meos_call!`
@@ -373,8 +368,8 @@ mod error_tests {
 #[serial_test::serial]
 mod wkb_tests {
     use crate::{
-        meos_initialize, meos_initialize_timezone, Box as _, FloatSpan, FloatSpanSet, MeosEnum,
-        STBox, Span, SpanSet, TBox, TFloat, WKBVariant,
+        meos_initialize, meos_initialize_timezone, BoundingBox as _, FloatSpan, FloatSpanSet,
+        MeosEnum, STBox, Span, SpanSet, TBox, TFloat, WKBVariant,
     };
 
     #[test]

@@ -30,7 +30,7 @@ use crate::{
     WKBVariant,
 };
 
-pub trait Box: Collection {
+pub trait BoundingBox: Collection {
     fn from_wkb(wkb: &[u8]) -> Self;
     fn from_hexwkb(hexwkb: &[u8]) -> Self;
     fn from_time<Tz: TimeZone>(time: DateTime<Tz>) -> Self;

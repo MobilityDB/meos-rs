@@ -39,7 +39,6 @@ use crate::{
     collections::{base::{Collection, Span, impl_collection}},
     errors::ParseError,
     utils::{create_interval, from_meos_timestamp, from_owned_interval, to_meos_timestamp},
-    BoundingBox,
 };
 
 pub struct TsTzSpan {
@@ -311,8 +310,6 @@ impl TsTzSpan {
         from_owned_interval(unsafe { meos_call!(meos_sys::tstzspan_duration(self.inner())) })
     }
 }
-
-impl BoundingBox for TsTzSpan {}
 
 impl Clone for TsTzSpan {
     fn clone(&self) -> Self {

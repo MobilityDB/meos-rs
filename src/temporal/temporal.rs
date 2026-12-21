@@ -32,7 +32,7 @@ use crate::{
     },
     factory, factory_or_none,
     utils::{create_interval, from_meos_timestamp, from_owned_interval, to_meos_timestamp, Owned},
-    BoundingBox, MeosEnum,
+    MeosEnum,
 };
 use chrono::{DateTime, TimeDelta, TimeZone, Utc};
 
@@ -45,7 +45,7 @@ pub trait Temporal: Collection + Hash {
     type TI: TInstant;
     type TS: TSequence;
     type TSS: TSequenceSet;
-    type TBB: BoundingBox;
+    type TBB: Collection;
     type Enum: MeosEnum;
     type TBoolType: TBoolTrait;
 
