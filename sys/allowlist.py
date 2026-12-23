@@ -64,6 +64,10 @@ def main() -> None:
     (out / "src" / "no_answer.rs").write_text(tests)
     print(f"{tests.count('pub const fn ')} no-answer tests")
 
+    errors = meos_errors(catalog.get("objectModel", {}).get("errors", {}))
+    (out / "src" / "errors.rs").write_text(errors)
+    print(f"{errors.count('pub struct ')} error types")
+
 
 # The Rust type bindgen gives each C scalar a noAnswerTest is stated on.
 RUST_SCALAR = {
@@ -101,6 +105,76 @@ def no_answer_tests(functions: list) -> str:
             "//!\n"
             "//! sys/allowlist.py writes this file from the MEOS-API catalog, as it writes\n"
             "//! allowlist.txt, and sys/regenerate.sh runs it.\n"
+            "\n" + "\n".join(body))
+
+
+def meos_errors(errors: dict) -> str:
+    """The Rust source of errors.rs: the errors a MEOS call reports, from the catalog's
+    error contract (`objectModel.errors`), written beside the tests #no_answer_tests
+    writes, as the error types of MEOS.js, MEOS.NET and GoMEOS are written from the
+    same contract: the base the contract names (`MeosException`) carrying the code and
+    the message, one type per code under the code's `exception` name, each holding the
+    base and answering it as its `source`, and `raise`, which panics with the type of a
+    code. A contract without its base or a code without its name stops the run."""
+    base = errors.get("base")
+    codes = [c for c in errors.get("codes", []) if c.get("value")]
+    if not base or not codes:
+        sys.exit("the catalog states no error base or no error codes")
+    for c in codes:
+        if not c.get("exception"):
+            sys.exit(f"the catalog states no exception for {c['name']}")
+    body = [f"/// A MEOS call failed: the error code MEOS recorded and its message. Each code\n"
+            f"/// has a type of its own holding it.\n"
+            f"#[derive(Debug, Clone, PartialEq, Eq)]\n"
+            f"pub struct {base} {{\n"
+            f"    pub code: i32,\n"
+            f"    pub message: String,\n"
+            f"}}\n"
+            f"\n"
+            f"impl fmt::Display for {base} {{\n"
+            f"    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {{\n"
+            f"        f.write_str(&self.message)\n"
+            f"    }}\n"
+            f"}}\n"
+            f"\n"
+            f"impl std::error::Error for {base} {{}}\n"]
+    for c in codes:
+        name = c["exception"]
+        meaning = c.get("meaning", "").rstrip(".")
+        body.append(f"/// `{c['name']}`: {meaning}.\n"
+                    f"#[derive(Debug, Clone, PartialEq, Eq)]\n"
+                    f"pub struct {name}(pub {base});\n"
+                    f"\n"
+                    f"impl fmt::Display for {name} {{\n"
+                    f"    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {{\n"
+                    f"        self.0.fmt(f)\n"
+                    f"    }}\n"
+                    f"}}\n"
+                    f"\n"
+                    f"impl std::error::Error for {name} {{\n"
+                    f"    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {{\n"
+                    f"        Some(&self.0)\n"
+                    f"    }}\n"
+                    f"}}\n")
+    arms = "".join(f"        {int(c['value'])} => std::panic::panic_any({c['exception']}(error)),\n"
+                   for c in codes)
+    body.append(f"/// Panic with the error of the type of `code`, carrying `message`; a code the\n"
+                f"/// contract does not state panics with the base.\n"
+                f"pub fn raise(code: i32, message: String) -> ! {{\n"
+                f"    let error = {base} {{ code, message }};\n"
+                f"    match code {{\n"
+                f"{arms}"
+                f"        _ => std::panic::panic_any(error),\n"
+                f"    }}\n"
+                f"}}\n")
+    return ("//! The errors a MEOS call reports, as the catalog's error contract\n"
+            "//! (`objectModel.errors`) names them: a base carrying the code and the message,\n"
+            "//! and one type per code.\n"
+            "//!\n"
+            "//! sys/allowlist.py writes this file from the MEOS-API catalog, as it writes\n"
+            "//! allowlist.txt, and sys/regenerate.sh runs it.\n"
+            "\n"
+            "use std::fmt;\n"
             "\n" + "\n".join(body))
 
 
