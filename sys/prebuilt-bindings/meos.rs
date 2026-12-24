@@ -14864,6 +14864,57 @@ pub struct pj_ctx {
     _unused: [u8; 0],
 }
 pub type PJ_CONTEXT = pj_ctx;
+unsafe extern "C" {
+    #[doc = " Allocate memory"]
+    pub fn meos_alloc(size: usize) -> *mut ::std::os::raw::c_void;
+}
+unsafe extern "C" {
+    #[doc = " Allocate memory and set it to 0"]
+    pub fn meos_alloc0(size: usize) -> *mut ::std::os::raw::c_void;
+}
+unsafe extern "C" {
+    #[doc = " Allocate memory, or return NULL when there is none"]
+    pub fn meos_alloc_noexit(size: usize) -> *mut ::std::os::raw::c_void;
+}
+unsafe extern "C" {
+    #[doc = " Change the size of allocated memory, which may move"]
+    pub fn meos_realloc(
+        ptr: *mut ::std::os::raw::c_void,
+        size: usize,
+    ) -> *mut ::std::os::raw::c_void;
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct MeosMemory {
+    _unused: [u8; 0],
+}
+pub type meos_memory_create_fn = ::std::option::Option<
+    unsafe extern "C" fn(name: *const ::std::os::raw::c_char) -> *mut MeosMemory,
+>;
+pub type meos_memory_aggregate_fn =
+    ::std::option::Option<unsafe extern "C" fn() -> *mut MeosMemory>;
+pub type meos_memory_switch_fn =
+    ::std::option::Option<unsafe extern "C" fn(memory: *mut MeosMemory) -> *mut MeosMemory>;
+unsafe extern "C" {
+    #[doc = " Global variables that keep the functions, NULL in the MEOS library"]
+    pub fn meos_initialize_memory(
+        create_fn: meos_memory_create_fn,
+        aggregate_fn: meos_memory_aggregate_fn,
+        switch_fn: meos_memory_switch_fn,
+    );
+}
+unsafe extern "C" {
+    #[doc = " Create a place for memory that lives as long as the session"]
+    pub fn meos_memory_create(name: *const ::std::os::raw::c_char) -> *mut MeosMemory;
+}
+unsafe extern "C" {
+    #[doc = " Return the place for the state of the aggregate function that runs"]
+    pub fn meos_memory_aggregate() -> *mut MeosMemory;
+}
+unsafe extern "C" {
+    #[doc = " Allocate the memory in another place from now on"]
+    pub fn meos_memory_switch(memory: *mut MeosMemory) -> *mut MeosMemory;
+}
 #[doc = " @brief Structure of an expandable array"]
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]

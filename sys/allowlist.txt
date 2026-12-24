@@ -2086,6 +2086,9 @@ function lt_timestamp_timestamp
 function lt_timestamp_timestamptz
 function lt_timestamptz_date
 function lt_timestamptz_timestamp
+function meos_alloc
+function meos_alloc0
+function meos_alloc_noexit
 function meos_array_add
 function meos_array_add_intl
 function meos_array_count
@@ -2118,9 +2121,13 @@ function meos_initialize_allocator
 function meos_initialize_collation
 function meos_initialize_error_handler
 function meos_initialize_interrupt_handler
+function meos_initialize_memory
 function meos_initialize_noexit_error_handler
 function meos_initialize_pointcloud
 function meos_initialize_timezone
+function meos_memory_aggregate
+function meos_memory_create
+function meos_memory_switch
 function meos_pc_patch_deserialize
 function meos_pc_patch_serialize
 function meos_pc_patch_serialize_to_uncompressed
@@ -2142,6 +2149,7 @@ function meos_proj_get_context
 function meos_random_binomial20_half
 function meos_random_double
 function meos_random_exponential
+function meos_realloc
 function meos_set_datestyle
 function meos_set_intervalstyle
 function meos_set_pointcloud_schemas_xml
@@ -5649,6 +5657,7 @@ type LWTIN
 type LWTRIANGLE
 type Match
 type MeosArray
+type MeosMemory
 type MeosOper
 type MeosPixType
 type MeosType
