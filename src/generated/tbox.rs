@@ -42,7 +42,7 @@ unsafe impl Send for TBox {}
 
 impl Drop for TBox {
     fn drop(&mut self) {
-        unsafe { libc::free(self.inner.as_ptr().cast::<c_void>()) }
+        unsafe { meos_sys::meos_free(self.inner.as_ptr().cast::<c_void>()) }
     }
 }
 
@@ -1001,7 +1001,7 @@ impl TBox {
         let values = (0..usize::try_from(count).unwrap_or(0))
             .map(|i| Self::from_inner(unsafe { meos_call!(meos_sys::tbox_copy(block.add(i))) }))
             .collect();
-        unsafe { libc::free(block.cast::<c_void>()) };
+        unsafe { meos_sys::meos_free(block.cast::<c_void>()) };
         values
     }
 }

@@ -42,7 +42,7 @@ unsafe impl Send for DateSpanSet {}
 
 impl Drop for DateSpanSet {
     fn drop(&mut self) {
-        unsafe { libc::free(self.inner.as_ptr().cast::<c_void>()) }
+        unsafe { meos_sys::meos_free(self.inner.as_ptr().cast::<c_void>()) }
     }
 }
 

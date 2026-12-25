@@ -222,6 +222,24 @@ class Model:
         # (`boundArgs`: REST_AT, INTERP_NONE).
         self.macros = {m["name"]: m["value"] for m in idl.get("macros") or [] if "value" in m}
         self.constants = {v["name"]: e["name"] for e in idl.get("enums") or [] for v in e.get("values") or []}
+        # What releases a value of a C type is the catalog's to say (`release`, MEOS-API's
+        # parser/ownership.py), as MEOS.NET's objectgen reads it: each function answering one
+        # value of it the caller owns (`ownership` `caller`, no `shape.arrayReturn`, whose
+        # values are views into one block) states the releaser taking the pointer alone
+        # (`meos_free`, `rtree_free`), or nothing where no rule frees the value whole.
+        self.release_by_ctype: dict[str, set[str | None]] = {}
+        for f in idl["functions"]:
+            if f.get("ownership") != "caller" or (f.get("shape") or {}).get("arrayReturn"):
+                continue
+            base = clean(f["returnType"]["canonical"]).removesuffix("*").strip()
+            self.release_by_ctype.setdefault(base, set()).add(f.get("release"))
+        # The function MEOS states frees any memory it returns: a void function whose one
+        # parameter is a `void *` it frees (`@freed`, meos_free). A block of values MEOS
+        # answers is one such allocation.
+        self.free_any = next((f["name"] for f in idl["functions"]
+                              if f["returnType"]["canonical"] == "void"
+                              and [(clean(p["canonical"]), p.get("ownership")) for p in f.get("params") or []]
+                              == [("void *", "freed")]), None)
 
     def leaves(self) -> list[tuple[str, str]]:
         """(family, concrete class) for each concrete class of #FAMILIES, in model order."""
@@ -234,6 +252,22 @@ class Model:
 
     def ctype(self, cls: str) -> str:
         return self.classes[cls]["cType"]
+
+    def release_of(self, cls: str) -> str:
+        """The function the catalog states releases a value of the class: the one `release`
+        every function answering one value of its C type states (#release_by_ctype). A class
+        the catalog states no single release of stops the generation."""
+        stated = self.release_by_ctype.get(self.ctype(cls)) or set()
+        if len(stated) != 1 or None in stated:
+            raise SystemExit(f"the catalog states no single release of a {self.ctype(cls)}: {sorted(map(str, stated))}")
+        return next(iter(stated))
+
+    def release_of_any(self) -> str:
+        """The function the catalog states frees any memory MEOS returns (#free_any), which
+        releases a block of values; a catalog stating none stops the generation."""
+        if self.free_any is None:
+            raise SystemExit("the catalog states no function freeing any memory MEOS returns")
+        return self.free_any
 
     def temporal(self) -> list[str]:
         """The temporal families of #TEMPORAL_FAMILIES the catalog's lattice states."""
@@ -971,7 +1005,7 @@ class Generator:
             "",
             f"impl Drop for {leaf} {{",
             "fn drop(&mut self) {",
-            "unsafe { libc::free(self.inner.as_ptr().cast::<c_void>()) }",
+            f"unsafe {{ meos_sys::{self.m.release_of(leaf)}(self.inner.as_ptr().cast::<c_void>()) }}",
             "}",
             "}",
             "",
@@ -1047,7 +1081,7 @@ class Generator:
             "let values = (0..usize::try_from(count).unwrap_or(0))",
             f".map(|i| Self::from_inner(unsafe {{ meos_call!(meos_sys::{copy}(block.add(i))) }}))",
             ".collect();",
-            "unsafe { libc::free(block.cast::<c_void>()) };",
+            f"unsafe {{ meos_sys::{self.m.release_of_any()}(block.cast::<c_void>()) }};",
             "values",
             "}",
             "}",

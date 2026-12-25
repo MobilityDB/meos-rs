@@ -191,7 +191,12 @@ def functions(code: str, start: int, end: int) -> dict[str, tuple[int, int, int]
 class Crate:
     """The impls and traits of the crate's macro expansion."""
 
-    def __init__(self, text: str):
+    def __init__(self, text: str, releasers: frozenset[str] = frozenset()):
+        # The functions releasing a value MEOS answers, which a method calls beside the
+        # operation it performs and which pair it with no member: the catalog's `release`
+        # values, as objectgen's #release_of reads them for the Drop it writes, and the
+        # function freeing any memory (#release_of_any, meos_free).
+        self.releasers = releasers
         self.text, code = text, mask(text)
         # type -> name -> trait (None for an inherent method) -> (body, arguments)
         self.methods: dict[str, dict[str, dict[str | None, tuple[str, int]]]] = defaultdict(lambda: defaultdict(dict))
@@ -254,7 +259,7 @@ class Crate:
         if (typ, name) in seen or text is None:
             return set()
         body = mask(text)
-        out = set(re.findall(r"\bmeos_sys::(\w+)\s*\(", body))
+        out = set(re.findall(r"\bmeos_sys::(\w+)\s*\(", body)) - self.releasers
         # A delegation on the receiver (`self.shift_scale_time(..)`, `Temporal::at_value(self, ..)`);
         # a call making a value of a pointer (`Self::from_inner_as_temporal(ptr)`) answers nothing.
         for other in re.findall(r"\bself\.(\w+)\s*\(|\b(?:Self|[A-Z]\w*)::(\w+)\s*\(\s*&?self\b", body):
@@ -383,9 +388,15 @@ def main() -> None:
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     if len(args) != 2:
         raise SystemExit(__doc__.split("Usage: ")[1])
-    crate = Crate(Path(args[0]).read_text(encoding="utf-8"))
-    group = {f["name"]: f.get("group", "")
-             for f in json.loads(Path(args[1]).read_text(encoding="utf-8"))["functions"]}
+    catalog = json.loads(Path(args[1]).read_text(encoding="utf-8"))
+    # The releasers the catalog states: each function's `release` (MEOS-API's
+    # parser/ownership.py) and the function freeing any memory MEOS returns (objectgen's
+    # #Model.free_any).
+    model = objectgen.Model(catalog, set())
+    releasers = {f["release"] for f in catalog["functions"] if f.get("release")}
+    releasers |= {model.free_any} if model.free_any else set()
+    crate = Crate(Path(args[0]).read_text(encoding="utf-8"), frozenset(releasers))
+    group = {f["name"]: f.get("group", "") for f in catalog["functions"]}
     names, named, held_back = ledger(), catalog_names(), deferred()
     # The MEOS functions each class's member of a name calls.
     member_calls = defaultdict(set)

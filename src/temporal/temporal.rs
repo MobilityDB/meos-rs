@@ -876,7 +876,7 @@ pub trait Temporal: Collection + Hash {
                 ptr::addr_of_mut!(count),
             ))
         };
-        unsafe { libc::free(bins.cast()) };
+        unsafe { meos_sys::meos_free(bins.cast()) };
         if temps.is_null() {
             return Vec::new();
         }
@@ -1649,7 +1649,7 @@ macro_rules! impl_simple_traits_for_temporal {
         impl Drop for $type {
             fn drop(&mut self) {
                 unsafe {
-                    libc::free(self._inner.as_ptr().cast());
+                    meos_sys::meos_free(self._inner.as_ptr().cast());
                 }
             }
         }

@@ -41,7 +41,7 @@ unsafe impl Send for FloatSpanSet {}
 
 impl Drop for FloatSpanSet {
     fn drop(&mut self) {
-        unsafe { libc::free(self.inner.as_ptr().cast::<c_void>()) }
+        unsafe { meos_sys::meos_free(self.inner.as_ptr().cast::<c_void>()) }
     }
 }
 

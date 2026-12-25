@@ -66,7 +66,7 @@ macro_rules! impl_cell {
                         let mut size: usize = 0;
                         let ptr = meos_call!(meos_sys::[<$prefix _as_wkb>](self.0, variant.into(), &raw mut size));
                         let wkb = std::slice::from_raw_parts(ptr, size).to_vec();
-                        libc::free(ptr.cast());
+                        meos_sys::meos_free(ptr.cast());
                         wkb
                     }
                 }

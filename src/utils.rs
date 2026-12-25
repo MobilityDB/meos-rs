@@ -40,7 +40,7 @@ pub(crate) fn create_interval(t: chrono::TimeDelta) -> meos_sys::Interval {
     let days = i32::try_from(days).expect("a MEOS interval holds its days as a 32-bit count");
     let interval = unsafe { meos_call!(meos_sys::interval_from_parts(0, days, rest)) };
     let value = unsafe { interval.read() };
-    unsafe { libc::free(interval.cast()) };
+    unsafe { meos_sys::meos_free(interval.cast()) };
     value
 }
 
@@ -66,7 +66,7 @@ pub(crate) fn from_interval(interval: meos_sys::Interval) -> chrono::TimeDelta {
 /// Reads an interval MEOS allocated as a `TimeDelta`, then frees it.
 pub(crate) fn from_owned_interval(interval: *mut meos_sys::Interval) -> chrono::TimeDelta {
     let delta = from_interval(unsafe { interval.read() });
-    unsafe { libc::free(interval.cast()) };
+    unsafe { meos_sys::meos_free(interval.cast()) };
     delta
 }
 
@@ -78,7 +78,7 @@ pub(crate) fn from_owned_interval(interval: *mut meos_sys::Interval) -> chrono::
 pub(crate) unsafe fn take_meos_string(string: *mut std::ffi::c_char, size: usize) -> Option<String> {
     let bytes = unsafe { std::slice::from_raw_parts(string.cast::<u8>(), size.saturating_sub(1)) };
     let owned = std::str::from_utf8(bytes).ok().map(str::to_owned);
-    unsafe { libc::free(string.cast()) };
+    unsafe { meos_sys::meos_free(string.cast()) };
     owned
 }
 
@@ -120,7 +120,7 @@ impl<T> Owned<T> {
 
 impl<T> Drop for Owned<T> {
     fn drop(&mut self) {
-        unsafe { libc::free(self.0.as_ptr().cast()) };
+        unsafe { meos_sys::meos_free(self.0.as_ptr().cast()) };
     }
 }
 
@@ -160,7 +160,7 @@ pub(crate) unsafe fn take_meos_array<T: Copy>(values: *mut T, count: i32) -> Vec
         return Vec::new();
     }
     let owned = unsafe { std::slice::from_raw_parts(values, count as usize) }.to_vec();
-    unsafe { libc::free(values.cast()) };
+    unsafe { meos_sys::meos_free(values.cast()) };
     owned
 }
 
@@ -170,7 +170,7 @@ pub(crate) unsafe fn take_meos_array<T: Copy>(values: *mut T, count: i32) -> Vec
 /// `bytes` holds `size` bytes MEOS allocated, not yet freed.
 pub(crate) unsafe fn take_meos_bytes(bytes: *mut u8, size: usize) -> Vec<u8> {
     let owned = unsafe { std::slice::from_raw_parts(bytes, size) }.to_vec();
-    unsafe { libc::free(bytes.cast()) };
+    unsafe { meos_sys::meos_free(bytes.cast()) };
     owned
 }
 
@@ -182,7 +182,7 @@ pub(crate) fn take_text(ctext: *mut meos_sys::text) -> String {
         let string = std::ffi::CStr::from_ptr(cstr).to_str().unwrap();
         let result = string.to_owned();
 
-        libc::free(cstr.cast());
+        meos_sys::meos_free(cstr.cast());
 
         result
     }
