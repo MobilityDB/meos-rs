@@ -878,10 +878,10 @@ pub trait TGeoTrait: Temporal {
     ///
     /// * `nad_tgeo_geo`, `nad_tgeo_stbox`, `nad_tgeo_tgeo`
     fn nearest_approach_distance(&self, other: &Self::Enum) -> Option<f64> {
-        // MEOS answers DBL_MAX when they share no time
+        // MEOS answers no distance when they share no time
         let distance =
             unsafe { meos_call!(meos_sys::nad_tgeo_tgeo(self.inner(), other.inner(), true)) };
-        (distance < f64::MAX).then_some(distance)
+        (!meos_sys::no_answer::nad_tgeo_tgeo(distance)).then_some(distance)
     }
 
     /// Returns the nearest approach distance between the temporal point and `other`.
@@ -1096,7 +1096,7 @@ pub trait TGeoTrait: Temporal {
     fn ever_contains(&self, other: &Self::Enum) -> Option<bool> {
         let result =
             unsafe { meos_call!(meos_sys::econtains_tgeo_tgeo(self.inner(), other.inner())) };
-        if result == -1 {
+        if meos_sys::no_answer::econtains_tgeo_tgeo(result) {
             None
         } else {
             Some(result == 1)
@@ -1114,7 +1114,7 @@ pub trait TGeoTrait: Temporal {
     fn ever_covers(&self, other: &Self::Enum) -> Option<bool> {
         let result =
             unsafe { meos_call!(meos_sys::ecovers_tgeo_tgeo(self.inner(), other.inner())) };
-        if result == -1 {
+        if meos_sys::no_answer::ecovers_tgeo_tgeo(result) {
             None
         } else {
             Some(result == 1)
@@ -1138,7 +1138,7 @@ pub trait TGeoTrait: Temporal {
     fn ever_intersects(&self, other: &Self::Enum) -> Option<bool> {
         let result =
             unsafe { meos_call!(meos_sys::eintersects_tgeo_tgeo(self.inner(), other.inner())) };
-        if result == -1 {
+        if meos_sys::no_answer::eintersects_tgeo_tgeo(result) {
             None
         } else {
             Some(result == 1)
@@ -1156,7 +1156,7 @@ pub trait TGeoTrait: Temporal {
     fn ever_touches(&self, other: &Self::Enum) -> Option<bool> {
         let result =
             unsafe { meos_call!(meos_sys::etouches_tgeo_tgeo(self.inner(), other.inner())) };
-        if result == -1 {
+        if meos_sys::no_answer::etouches_tgeo_tgeo(result) {
             None
         } else {
             Some(result == 1)
@@ -1180,7 +1180,7 @@ pub trait TGeoTrait: Temporal {
                 true
             ))
         };
-        if result == -1 {
+        if meos_sys::no_answer::edwithin_tgeo_tgeo(result) {
             None
         } else {
             Some(result == 1)
@@ -1198,7 +1198,7 @@ pub trait TGeoTrait: Temporal {
     fn always_contains(&self, other: &Self::Enum) -> Option<bool> {
         let result =
             unsafe { meos_call!(meos_sys::acontains_tgeo_tgeo(self.inner(), other.inner())) };
-        if result == -1 {
+        if meos_sys::no_answer::acontains_tgeo_tgeo(result) {
             None
         } else {
             Some(result == 1)
@@ -1216,7 +1216,7 @@ pub trait TGeoTrait: Temporal {
     fn always_intersects(&self, other: &Self::Enum) -> Option<bool> {
         let result =
             unsafe { meos_call!(meos_sys::aintersects_tgeo_tgeo(self.inner(), other.inner())) };
-        if result == -1 {
+        if meos_sys::no_answer::aintersects_tgeo_tgeo(result) {
             None
         } else {
             Some(result == 1)
@@ -1234,7 +1234,7 @@ pub trait TGeoTrait: Temporal {
     fn always_touches(&self, other: &Self::Enum) -> Option<bool> {
         let result =
             unsafe { meos_call!(meos_sys::atouches_tgeo_tgeo(self.inner(), other.inner())) };
-        if result == -1 {
+        if meos_sys::no_answer::atouches_tgeo_tgeo(result) {
             None
         } else {
             Some(result == 1)
@@ -1258,7 +1258,7 @@ pub trait TGeoTrait: Temporal {
                 true
             ))
         };
-        if result == -1 {
+        if meos_sys::no_answer::adwithin_tgeo_tgeo(result) {
             None
         } else {
             Some(result == 1)
@@ -1980,7 +1980,7 @@ mod tests {
             .parse()
             .unwrap();
         let boxes = tpoint.stboxes();
-        let xmins: Vec<_> = boxes.iter().map(|b| b.xmin()).collect();
+        let xmins: Vec<_> = boxes.iter().map(crate::Box::xmin).collect();
         assert_eq!(xmins, [Some(0.0), Some(2.0)]);
         let copy = boxes[1].clone();
         drop(boxes);

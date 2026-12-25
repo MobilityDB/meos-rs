@@ -202,10 +202,10 @@ pub(crate) fn from_meos_date(date: meos_sys::DateADT) -> NaiveDate {
 mod tests {
     use super::*;
 
-    /// A duration crosses #create_interval as the interval of the same length, its whole days
+    /// A duration crosses `#create_interval` as the interval of the same length, its whole days
     /// as days and the rest as microseconds, as `GoMEOS`'s `TimedeltaToInterval`
     /// (functions/casts.go) splits a `time.Duration`: a day is one day and no microseconds, and
-    /// #from_interval reads it back as the same duration.
+    /// `#from_interval` reads it back as the same duration.
     #[test]
     fn a_day_is_one_day() {
         crate::meos_initialize();
@@ -214,8 +214,8 @@ mod tests {
         assert_eq!(from_interval(interval), chrono::TimeDelta::days(1));
     }
 
-    /// A span holds the dates and instants between its bounds, each crossing #to_meos_date or
-    /// #to_meos_timestamp as the cast of its value, as #a_day_is_one_day reads an interval.
+    /// A span holds the dates and instants between its bounds, each crossing `#to_meos_date` or
+    /// `#to_meos_timestamp` as the cast of its value, as `#a_day_is_one_day` reads an interval.
     #[test]
     fn a_span_contains_its_values() {
         use crate::collections::base::Collection;
@@ -235,7 +235,7 @@ mod tests {
         assert!(instants.contains(&instant(5)));
     }
 
-    /// Each `duration` reads the interval MEOS allocates for it through #from_owned_interval, which
+    /// Each `duration` reads the interval MEOS allocates for it through `#from_owned_interval`, which
     /// frees it, so the CI's valgrind run of this test reports a leak should one read it in place.
     #[test]
     fn a_duration_frees_its_interval() {
@@ -256,7 +256,7 @@ mod tests {
         assert_eq!(values.duration(false), two_days);
     }
 
-    /// A duration below a day crosses #create_interval as its microseconds alone.
+    /// A duration below a day crosses `#create_interval` as its microseconds alone.
     #[test]
     fn an_hour_is_its_microseconds() {
         crate::meos_initialize();
