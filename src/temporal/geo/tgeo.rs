@@ -1980,7 +1980,7 @@ mod tests {
             .parse()
             .unwrap();
         let boxes = tpoint.stboxes();
-        let xmins: Vec<_> = boxes.iter().map(|b| b.xmin()).collect();
+        let xmins: Vec<_> = boxes.iter().map(crate::Box::xmin).collect();
         assert_eq!(xmins, [Some(0.0), Some(2.0)]);
         let copy = boxes[1].clone();
         drop(boxes);

@@ -55,7 +55,7 @@ jobs:
       run: cargo build --verbose --no-default-features --features geos
 
     - name: Clippy
-      run: cargo clippy --no-default-features --features geos -- -D warnings
+      run: cargo clippy --all-targets --no-default-features --features geos -- -D warnings
 
     - name: Run tests
       run: cargo test --verbose --no-default-features --features geos
@@ -199,7 +199,7 @@ jobs:
       run: cargo build --verbose --features bundled
 
     - name: Clippy
-      run: cargo clippy --features bundled -- -D warnings
+      run: cargo clippy --all-targets --features bundled -- -D warnings
 
     - name: Run tests
       run: cargo test --verbose --features bundled
