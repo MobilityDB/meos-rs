@@ -93,7 +93,11 @@ fn main() {
         NO_RECORDS_BATCH
     );
 
-    for line in lines.flatten() {
+    for line in lines {
+        let line = line.unwrap_or_else(|_| {
+            println!("Error reading input file");
+            process::exit(1);
+        });
         let rec = parse_ais_record(&line);
         if rec.is_none() {
             no_nulls += 1;

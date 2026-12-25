@@ -68,7 +68,11 @@ fn main() {
     }
 
     // Continue reading the file
-    for line in lines.flatten() {
+    for line in lines {
+        let line = line.unwrap_or_else(|_| {
+            println!("Error reading input file");
+            process::exit(1);
+        });
         let parts: Vec<&str> = line.split(',').collect();
         if parts.len() == 5 {
             let timestamp_buffer = parts[0];
