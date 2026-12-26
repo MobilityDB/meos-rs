@@ -32,7 +32,9 @@ use crate::TGeometrySequenceSet;
 /// The members the catalog gives TGeometrySeqSet, as methods of each Rust type `$t` of the class.
 macro_rules! tgeometryseqset_members {
     ($t:ty) => {
-        impl $t {}
+        impl $t {
+            methods! {}
+        }
     };
 }
 

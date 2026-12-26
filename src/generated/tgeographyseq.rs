@@ -32,7 +32,9 @@ use crate::TGeographySequence;
 /// The members the catalog gives TGeographySeq, as methods of each Rust type `$t` of the class.
 macro_rules! tgeographyseq_members {
     ($t:ty) => {
-        impl $t {}
+        impl $t {
+            methods! {}
+        }
     };
 }
 

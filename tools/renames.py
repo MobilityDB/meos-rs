@@ -51,6 +51,10 @@ makes is written out) and from tools/objectgen-ledger.txt:
   its fate: the catalog's name, renamed to a member, or the crate's own (it calls no
   MEOS function, several, or one the generator names with other arguments).
 
+meos 0.3.0 is released, so the pairing changes only with the crate's traits: the tables
+and the deprecations are committed, and the tool runs again where a change to a trait
+needs them rewritten. CI does not run it, as the expansion it reads is nightly-only.
+
 Usage: renames.py EXPANDED CATALOG [--apply], EXPANDED being the output of
   RUSTC_BOOTSTRAP=1 cargo rustc --lib --profile=check -- -Zunpretty=expanded
   and CATALOG the meos-idl.json tools/objectgen.py reads

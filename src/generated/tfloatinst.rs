@@ -32,28 +32,20 @@ use chrono::{DateTime, Utc};
 
 /// The members the catalog gives TFloatInst, as methods of each Rust type `$t` of the class.
 macro_rules! tfloatinst_members {
-    ($t:ty) => {
-        impl $t {
-            /// Return a temporal float instant from a float and a timestamptz.
-            #[doc(alias = "tfloatinst_make")]
-            pub fn make(d: impl Into<f64>, t: DateTime<Utc>) -> TFloatInstant {
-                <TFloatInstant as crate::TInstant>::from_inner(unsafe {
-                    meos_call!(meos_sys::tfloatinst_make(
-                        d.into(),
-                        crate::utils::to_meos_timestamp(&t)
-                    ))
-                })
-            }
+($t:ty) => {
+impl $t {
+methods! {
 
-            /// Return the timestamptz of a temporal instant.
-            #[doc(alias = "tinstant_timestamptz")]
-            pub fn timestamptz(&self) -> DateTime<Utc> {
-                crate::utils::from_meos_timestamp(unsafe {
-                    meos_call!(meos_sys::tinstant_timestamptz(self.inner().cast()))
-                })
-            }
-        }
-    };
+/// Return a temporal float instant from a float and a timestamptz.
+#[doc(alias = "tfloatinst_make")]
+fn make(d: impl Into<f64>, t: DateTime<Utc>) -> TFloatInstant = tfloatinst_make(Into::<f64>::into(d), t);
+
+/// Return the timestamptz of a temporal instant.
+#[doc(alias = "tinstant_timestamptz")]
+fn timestamptz(&self) -> DateTime<Utc> = tinstant_timestamptz(self.inner().cast());
+}
+}
+};
 }
 
 tfloatinst_members!(TFloatInstant);

@@ -32,20 +32,16 @@ use crate::TBoolSequenceSet;
 
 /// The members the catalog gives TBoolSeqSet, as methods of each Rust type `$t` of the class.
 macro_rules! tboolseqset_members {
-    ($t:ty) => {
-        impl $t {
-            /// Return a temporal boolean sequence set from a boolean and a timestamptz span set.
-            #[doc(alias = "tboolseqset_from_base_tstzspanset")]
-            pub fn from_base_tstzspanset(b: impl Into<bool>, ss: &TsTzSpanSet) -> TBoolSequenceSet {
-                <TBoolSequenceSet as crate::TSequenceSet>::from_inner(unsafe {
-                    meos_call!(meos_sys::tboolseqset_from_base_tstzspanset(
-                        b.into(),
-                        ss.inner()
-                    ))
-                })
-            }
-        }
-    };
+($t:ty) => {
+impl $t {
+methods! {
+
+/// Return a temporal boolean sequence set from a boolean and a timestamptz span set.
+#[doc(alias = "tboolseqset_from_base_tstzspanset")]
+fn from_base_tstzspanset(b: impl Into<bool>, ss: &TsTzSpanSet) -> TBoolSequenceSet = tboolseqset_from_base_tstzspanset(Into::<bool>::into(b), ss.inner());
+}
+}
+};
 }
 
 tboolseqset_members!(TBoolSequenceSet);

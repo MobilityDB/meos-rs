@@ -32,20 +32,16 @@ use crate::TIntSequenceSet;
 
 /// The members the catalog gives TIntSeqSet, as methods of each Rust type `$t` of the class.
 macro_rules! tintseqset_members {
-    ($t:ty) => {
-        impl $t {
-            /// Return a temporal integer sequence set from an integer and a timestamptz span set.
-            #[doc(alias = "tintseqset_from_base_tstzspanset")]
-            pub fn from_base_tstzspanset(i: impl Into<i32>, ss: &TsTzSpanSet) -> TIntSequenceSet {
-                <TIntSequenceSet as crate::TSequenceSet>::from_inner(unsafe {
-                    meos_call!(meos_sys::tintseqset_from_base_tstzspanset(
-                        i.into(),
-                        ss.inner()
-                    ))
-                })
-            }
-        }
-    };
+($t:ty) => {
+impl $t {
+methods! {
+
+/// Return a temporal integer sequence set from an integer and a timestamptz span set.
+#[doc(alias = "tintseqset_from_base_tstzspanset")]
+fn from_base_tstzspanset(i: impl Into<i32>, ss: &TsTzSpanSet) -> TIntSequenceSet = tintseqset_from_base_tstzspanset(Into::<i32>::into(i), ss.inner());
+}
+}
+};
 }
 
 tintseqset_members!(TIntSequenceSet);

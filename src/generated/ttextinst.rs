@@ -34,24 +34,15 @@ use chrono::{DateTime, Utc};
 macro_rules! ttextinst_members {
     ($t:ty) => {
         impl $t {
+            methods! {
+
             /// Return a temporal text instant from a text and a timestamptz.
             #[doc(alias = "ttextinst_make")]
-            pub fn make(txt: &str, t: DateTime<Utc>) -> TTextInstant {
-                let txt = crate::utils::to_ctext(txt);
-                <TTextInstant as crate::TInstant>::from_inner(unsafe {
-                    meos_call!(meos_sys::ttextinst_make(
-                        txt.as_ptr(),
-                        crate::utils::to_meos_timestamp(&t)
-                    ))
-                })
-            }
+            fn make(txt: &str, t: DateTime<Utc>) -> TTextInstant = ttextinst_make(txt, t);
 
             /// Return the timestamptz of a temporal instant.
             #[doc(alias = "tinstant_timestamptz")]
-            pub fn timestamptz(&self) -> DateTime<Utc> {
-                crate::utils::from_meos_timestamp(unsafe {
-                    meos_call!(meos_sys::tinstant_timestamptz(self.inner().cast()))
-                })
+            fn timestamptz(&self) -> DateTime<Utc> = tinstant_timestamptz(self.inner().cast());
             }
         }
     };

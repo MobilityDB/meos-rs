@@ -67,6 +67,101 @@ impl DateSpan {
         ptr::NonNull::new(inner).map(|inner| Self { inner })
     }
 
+    methods! {
+
+    /// Return the Well-Known Binary (WKB) representation of a span.
+    #[doc(alias = "span_as_wkb")]
+    fn as_binary(&self, variant: impl Into<u8>) -> Vec<u8> = span_as_wkb(self.inner(), Into::<u8>::into(variant), &raw mut size_out) [sized size_out];
+
+    /// Return the ASCII hex-encoded Well-Known Binary (HexWKB) representation of a span.
+    #[doc(alias = "span_as_hexwkb")]
+    fn as_hexwkb(&self, variant: impl Into<u8>) -> String = span_as_hexwkb(self.inner(), Into::<u8>::into(variant), &raw mut size_out) [sized size_out];
+
+    /// Return the Well-Known Text (WKT) representation of a span, the output of every span type, as #span_as_wkb writes its Well-Known Binary.
+    #[doc(alias = "span_out")]
+    fn as_text(&self) -> String = span_out(self.inner(), 15, &raw mut size_out) [sized size_out];
+
+    /// Return the bins of a date span.
+    #[doc(alias = "datespan_bins")]
+    fn bins(&self, duration: TimeDelta, torigin: NaiveDate, border_inc: impl Into<bool>) -> Vec<DateSpan> = datespan_bins(self.inner(), duration, torigin, Into::<bool>::into(border_inc), &raw mut count) [block count];
+
+    /// Return the duration of a date span as an interval.
+    #[doc(alias = "datespan_duration")]
+    fn duration(&self) -> TimeDelta = datespan_duration(self.inner());
+
+    /// Return a span from its Well-Known Binary (WKB) representation.
+    #[doc(alias = "span_from_wkb")]
+    fn from_binary(wkb: &[u8]) -> Result<DateSpan, ParseError> = span_from_wkb(wkb, wkb.len()) [read];
+
+    /// Convert a date into a span.
+    #[doc(alias = "date_to_span")]
+    fn from_date(d: NaiveDate) -> DateSpan = date_to_span(d);
+
+    /// Return a span from its ASCII hex-encoded Well-Known Binary (WKB) representation.
+    #[doc(alias = "span_from_hexwkb")]
+    fn from_hexwkb(hexwkb: &str) -> Result<DateSpan, ParseError> = span_from_hexwkb(hexwkb) [read hexwkb];
+
+    /// Return a date span from its Well-Known Text (WKT) representation.
+    #[doc(alias = "datespan_in")]
+    fn from_text(str: &str) -> Result<DateSpan, ParseError> = datespan_in(str) [read str];
+
+    /// Return the bin that contains a date.
+    #[doc(alias = "datespan_get_bin")]
+    fn get_bin(d: NaiveDate, duration: TimeDelta, torigin: NaiveDate) -> DateSpan = datespan_get_bin(d, duration, torigin);
+
+    /// Return the 64-bit hash of a span using a seed.
+    #[doc(alias = "span_hash_extended")]
+    fn hash_extended(&self, seed: impl Into<u64>) -> u64 = span_hash_extended(self.inner(), Into::<u64>::into(seed));
+
+    /// Return the lower bound of a date span.
+    #[doc(alias = "datespan_lower")]
+    fn lower(&self) -> NaiveDate = datespan_lower(self.inner());
+
+    /// Return true if the lower bound of a span is inclusive.
+    #[doc(alias = "span_lower_inc")]
+    fn lower_inc(&self) -> bool = span_lower_inc(self.inner());
+
+    /// Return a date span from the bounds.
+    #[doc(alias = "datespan_make")]
+    fn make(lower: NaiveDate, upper: NaiveDate, lower_inc: impl Into<bool>, upper_inc: impl Into<bool>) -> DateSpan = datespan_make(lower, upper, Into::<bool>::into(lower_inc), Into::<bool>::into(upper_inc));
+
+    /// Return a date span scaled to a width in days.
+    #[doc(alias = "datespan_scale")]
+    fn scale(&self, width: impl Into<i32>) -> DateSpan = datespan_scale(self.inner(), Into::<i32>::into(width));
+
+    /// Return a date span shifted by a number of days.
+    #[doc(alias = "datespan_shift")]
+    fn shift(&self, shift: impl Into<i32>) -> DateSpan = datespan_shift(self.inner(), Into::<i32>::into(shift));
+
+    /// Return a date span shifted by a number of days and scaled to a width in days.
+    #[doc(alias = "datespan_shift_scale")]
+    fn shift_scale(&self, shift: impl Into<i32>, width: impl Into<i32>) -> DateSpan = datespan_shift_scale(self.inner(), Into::<i32>::into(shift), Into::<i32>::into(width));
+
+    /// Return the sort key of a span, the bytes whose unsigned byte order is the order of #span_cmp and whose byte equality is #span_eq.
+    #[doc(alias = "span_sortkey")]
+    fn sortkey(&self) -> Vec<u8> = span_sortkey(self.inner(), &raw mut size_out) [sized size_out];
+
+    /// Convert a span into a span set.
+    #[doc(alias = "span_to_spanset")]
+    fn to_spanset(&self) -> DateSpanSet = span_to_spanset(self.inner());
+
+    /// Convert a date span into a timestamptz span.
+    #[doc(alias = "datespan_to_tstzspan")]
+    fn to_tstzspan(&self) -> TsTzSpan = datespan_to_tstzspan(self.inner());
+
+    /// Return the upper bound of a date span.
+    #[doc(alias = "datespan_upper")]
+    fn upper(&self) -> NaiveDate = datespan_upper(self.inner());
+
+    /// Return true if the upper bound of a span is inclusive.
+    #[doc(alias = "span_upper_inc")]
+    fn upper_inc(&self) -> bool = span_upper_inc(self.inner());
+
+    /// Return the dates of a date span that fall on the given days of the week.
+    #[doc(alias = "datespan_weekdays")]
+    fn weekdays(&self, weekdays: impl Into<i32>) -> Option<DateSet> = datespan_weekdays(self.inner(), Into::<i32>::into(weekdays));
+    }
+
     /// Return true if a span and a date are adjacent.
     ///
     /// Over each operand type `ops::Adjacent` is implemented for.
@@ -89,44 +184,6 @@ impl DateSpan {
         unsafe { O::after_of(self.inner(), other) }
     }
 
-    /// Return the Well-Known Binary (WKB) representation of a span.
-    #[doc(alias = "span_as_wkb")]
-    pub fn as_binary(&self, variant: impl Into<u8>) -> Vec<u8> {
-        let mut size_out: usize = 0;
-        let result = unsafe {
-            meos_call!(meos_sys::span_as_wkb(
-                self.inner(),
-                variant.into(),
-                &raw mut size_out
-            ))
-        };
-        unsafe { crate::utils::take_meos_bytes(result, size_out) }
-    }
-
-    /// Return the ASCII hex-encoded Well-Known Binary (HexWKB) representation of a span.
-    #[doc(alias = "span_as_hexwkb")]
-    pub fn as_hexwkb(&self, variant: impl Into<u8>) -> String {
-        let mut size_out: usize = 0;
-        let result = unsafe {
-            meos_call!(meos_sys::span_as_hexwkb(
-                self.inner(),
-                variant.into(),
-                &raw mut size_out
-            ))
-        };
-        unsafe { crate::utils::take_meos_string(result, size_out) }
-            .expect("MEOS writes its text as UTF-8")
-    }
-
-    /// Return the Well-Known Text (WKT) representation of a span, the output of every span type, as #span_as_wkb writes its Well-Known Binary.
-    #[doc(alias = "span_out")]
-    pub fn as_text(&self) -> String {
-        let mut size_out: usize = 0;
-        let result = unsafe { meos_call!(meos_sys::span_out(self.inner(), 15, &raw mut size_out)) };
-        unsafe { crate::utils::take_meos_string(result, size_out) }
-            .expect("MEOS writes its text as UTF-8")
-    }
-
     /// Return true if a span is before a date.
     ///
     /// Over each operand type `ops::Before` is implemented for.
@@ -136,30 +193,6 @@ impl DateSpan {
     pub fn before<O: ops::Before<DateSpan>>(&self, other: O) -> O::Output {
         // SAFETY: the pointer is the receiver's own value, alive for the call.
         unsafe { O::before_of(self.inner(), other) }
-    }
-
-    /// Return the bins of a date span.
-    #[doc(alias = "datespan_bins")]
-    pub fn bins(
-        &self,
-        duration: TimeDelta,
-        torigin: NaiveDate,
-        border_inc: impl Into<bool>,
-    ) -> Vec<DateSpan> {
-        let duration = crate::utils::create_interval(duration);
-        let mut count: i32 = 0;
-        DateSpan::from_block(
-            unsafe {
-                meos_call!(meos_sys::datespan_bins(
-                    self.inner(),
-                    &raw const duration,
-                    crate::utils::to_meos_date(torigin),
-                    border_inc.into(),
-                    &raw mut count
-                ))
-            },
-            count,
-        )
     }
 
     /// Return true if a span is contained in a span set.
@@ -193,62 +226,6 @@ impl DateSpan {
         unsafe { O::distance_of(self.inner(), other) }
     }
 
-    /// Return the duration of a date span as an interval.
-    #[doc(alias = "datespan_duration")]
-    pub fn duration(&self) -> TimeDelta {
-        crate::utils::from_owned_interval(unsafe {
-            meos_call!(meos_sys::datespan_duration(self.inner()))
-        })
-    }
-
-    /// Return a span from its Well-Known Binary (WKB) representation.
-    #[doc(alias = "span_from_wkb")]
-    pub fn from_binary(wkb: &[u8]) -> Result<DateSpan, ParseError> {
-        crate::read_with(|| unsafe { meos_sys::span_from_wkb(wkb.as_ptr(), wkb.len()) })
-            .map(DateSpan::from_inner)
-    }
-
-    /// Convert a date into a span.
-    #[doc(alias = "date_to_span")]
-    pub fn from_date(d: NaiveDate) -> DateSpan {
-        DateSpan::from_inner(unsafe {
-            meos_call!(meos_sys::date_to_span(crate::utils::to_meos_date(d)))
-        })
-    }
-
-    /// Return a span from its ASCII hex-encoded Well-Known Binary (WKB) representation.
-    #[doc(alias = "span_from_hexwkb")]
-    pub fn from_hexwkb(hexwkb: &str) -> Result<DateSpan, ParseError> {
-        crate::read_text(hexwkb, |text| unsafe { meos_sys::span_from_hexwkb(text) })
-            .map(DateSpan::from_inner)
-    }
-
-    /// Return a date span from its Well-Known Text (WKT) representation.
-    #[doc(alias = "datespan_in")]
-    pub fn from_text(str: &str) -> Result<DateSpan, ParseError> {
-        crate::read_text(str, |text| unsafe { meos_sys::datespan_in(text) })
-            .map(DateSpan::from_inner)
-    }
-
-    /// Return the bin that contains a date.
-    #[doc(alias = "datespan_get_bin")]
-    pub fn get_bin(d: NaiveDate, duration: TimeDelta, torigin: NaiveDate) -> DateSpan {
-        let duration = crate::utils::create_interval(duration);
-        DateSpan::from_inner(unsafe {
-            meos_call!(meos_sys::datespan_get_bin(
-                crate::utils::to_meos_date(d),
-                &raw const duration,
-                crate::utils::to_meos_date(torigin)
-            ))
-        })
-    }
-
-    /// Return the 64-bit hash of a span using a seed.
-    #[doc(alias = "span_hash_extended")]
-    pub fn hash_extended(&self, seed: impl Into<u64>) -> u64 {
-        unsafe { meos_call!(meos_sys::span_hash_extended(self.inner(), seed.into())) }
-    }
-
     /// Return the intersection of a span and a date.
     ///
     /// Over each operand type `ops::Intersection` is implemented for.
@@ -269,36 +246,6 @@ impl DateSpan {
     pub fn left<O: ops::Left<DateSpan>>(&self, other: O) -> O::Output {
         // SAFETY: the pointer is the receiver's own value, alive for the call.
         unsafe { O::left_of(self.inner(), other) }
-    }
-
-    /// Return the lower bound of a date span.
-    #[doc(alias = "datespan_lower")]
-    pub fn lower(&self) -> NaiveDate {
-        crate::utils::from_meos_date(unsafe { meos_call!(meos_sys::datespan_lower(self.inner())) })
-    }
-
-    /// Return true if the lower bound of a span is inclusive.
-    #[doc(alias = "span_lower_inc")]
-    pub fn lower_inc(&self) -> bool {
-        unsafe { meos_call!(meos_sys::span_lower_inc(self.inner())) }
-    }
-
-    /// Return a date span from the bounds.
-    #[doc(alias = "datespan_make")]
-    pub fn make(
-        lower: NaiveDate,
-        upper: NaiveDate,
-        lower_inc: impl Into<bool>,
-        upper_inc: impl Into<bool>,
-    ) -> DateSpan {
-        DateSpan::from_inner(unsafe {
-            meos_call!(meos_sys::datespan_make(
-                crate::utils::to_meos_date(lower),
-                crate::utils::to_meos_date(upper),
-                lower_inc.into(),
-                upper_inc.into()
-            ))
-        })
     }
 
     /// Return the difference of a span and a date.
@@ -375,54 +322,6 @@ impl DateSpan {
         unsafe { O::right_of(self.inner(), other) }
     }
 
-    /// Return a date span scaled to a width in days.
-    #[doc(alias = "datespan_scale")]
-    pub fn scale(&self, width: impl Into<i32>) -> DateSpan {
-        DateSpan::from_inner(unsafe {
-            meos_call!(meos_sys::datespan_scale(self.inner(), width.into()))
-        })
-    }
-
-    /// Return a date span shifted by a number of days.
-    #[doc(alias = "datespan_shift")]
-    pub fn shift(&self, shift: impl Into<i32>) -> DateSpan {
-        DateSpan::from_inner(unsafe {
-            meos_call!(meos_sys::datespan_shift(self.inner(), shift.into()))
-        })
-    }
-
-    /// Return a date span shifted by a number of days and scaled to a width in days.
-    #[doc(alias = "datespan_shift_scale")]
-    pub fn shift_scale(&self, shift: impl Into<i32>, width: impl Into<i32>) -> DateSpan {
-        DateSpan::from_inner(unsafe {
-            meos_call!(meos_sys::datespan_shift_scale(
-                self.inner(),
-                shift.into(),
-                width.into()
-            ))
-        })
-    }
-
-    /// Return the sort key of a span, the bytes whose unsigned byte order is the order of #span_cmp and whose byte equality is #span_eq.
-    #[doc(alias = "span_sortkey")]
-    pub fn sortkey(&self) -> Vec<u8> {
-        let mut size_out: usize = 0;
-        let result = unsafe { meos_call!(meos_sys::span_sortkey(self.inner(), &raw mut size_out)) };
-        unsafe { crate::utils::take_meos_bytes(result, size_out) }
-    }
-
-    /// Convert a span into a span set.
-    #[doc(alias = "span_to_spanset")]
-    pub fn to_spanset(&self) -> DateSpanSet {
-        DateSpanSet::from_inner(unsafe { meos_call!(meos_sys::span_to_spanset(self.inner())) })
-    }
-
-    /// Convert a date span into a timestamptz span.
-    #[doc(alias = "datespan_to_tstzspan")]
-    pub fn to_tstzspan(&self) -> TsTzSpan {
-        TsTzSpan::from_inner(unsafe { meos_call!(meos_sys::datespan_to_tstzspan(self.inner())) })
-    }
-
     /// Return the union of a span and a date.
     ///
     /// Over each operand type `ops::Union` is implemented for.
@@ -434,25 +333,12 @@ impl DateSpan {
         // SAFETY: the pointer is the receiver's own value, alive for the call.
         unsafe { O::union_of(self.inner(), other) }
     }
+}
 
-    /// Return the upper bound of a date span.
-    #[doc(alias = "datespan_upper")]
-    pub fn upper(&self) -> NaiveDate {
-        crate::utils::from_meos_date(unsafe { meos_call!(meos_sys::datespan_upper(self.inner())) })
-    }
-
-    /// Return true if the upper bound of a span is inclusive.
-    #[doc(alias = "span_upper_inc")]
-    pub fn upper_inc(&self) -> bool {
-        unsafe { meos_call!(meos_sys::span_upper_inc(self.inner())) }
-    }
-
-    /// Return the dates of a date span that fall on the given days of the week.
-    #[doc(alias = "datespan_weekdays")]
-    pub fn weekdays(&self, weekdays: impl Into<i32>) -> Option<DateSet> {
-        DateSet::from_nullable(unsafe {
-            meos_call!(meos_sys::datespan_weekdays(self.inner(), weekdays.into()))
-        })
+impl crate::call::FromPtr for DateSpan {
+    type C = meos_sys::Span;
+    fn from_ptr(ptr: *mut meos_sys::Span) -> Self {
+        Self::from_inner(ptr)
     }
 }
 
@@ -509,5 +395,12 @@ impl DateSpan {
             .collect();
         unsafe { meos_sys::meos_free(block.cast::<c_void>()) };
         values
+    }
+}
+
+impl crate::call::FromBlock for DateSpan {
+    type C = meos_sys::Span;
+    fn read_block(block: *mut meos_sys::Span, count: i32) -> Vec<Self> {
+        Self::from_block(block, count)
     }
 }

@@ -66,60 +66,151 @@ impl FloatSet {
         ptr::NonNull::new(inner).map(|inner| Self { inner })
     }
 
+    methods! {
+
     /// Return the Well-Known Binary (WKB) representation of a set.
     #[doc(alias = "set_as_wkb")]
-    pub fn as_binary(&self, variant: impl Into<u8>) -> Vec<u8> {
-        let mut size_out: usize = 0;
-        let result = unsafe {
-            meos_call!(meos_sys::set_as_wkb(
-                self.inner(),
-                variant.into(),
-                &raw mut size_out
-            ))
-        };
-        unsafe { crate::utils::take_meos_bytes(result, size_out) }
-    }
+    fn as_binary(&self, variant: impl Into<u8>) -> Vec<u8> = set_as_wkb(self.inner(), Into::<u8>::into(variant), &raw mut size_out) [sized size_out];
 
     /// Return the ASCII hex-encoded Well-Known Binary (HexWKB) representation of a set.
     #[doc(alias = "set_as_hexwkb")]
-    pub fn as_hexwkb(&self, variant: impl Into<u8>) -> String {
-        let mut size_out: usize = 0;
-        let result = unsafe {
-            meos_call!(meos_sys::set_as_hexwkb(
-                self.inner(),
-                variant.into(),
-                &raw mut size_out
-            ))
-        };
-        unsafe { crate::utils::take_meos_string(result, size_out) }
-            .expect("MEOS writes its text as UTF-8")
-    }
+    fn as_hexwkb(&self, variant: impl Into<u8>) -> String = set_as_hexwkb(self.inner(), Into::<u8>::into(variant), &raw mut size_out) [sized size_out];
 
     /// Return the Well-Known Text (WKT) representation of a set, the output of every set type, as #set_as_wkb writes its Well-Known Binary.
     #[doc(alias = "set_out")]
-    pub fn as_text(&self, maxdd: impl Into<i32>) -> String {
-        let mut size_out: usize = 0;
-        let result = unsafe {
-            meos_call!(meos_sys::set_out(
-                self.inner(),
-                maxdd.into(),
-                &raw mut size_out
-            ))
-        };
-        unsafe { crate::utils::take_meos_string(result, size_out) }
-            .expect("MEOS writes its text as UTF-8")
-    }
+    fn as_text(&self, maxdd: impl Into<i32>) -> String = set_out(self.inner(), Into::<i32>::into(maxdd), &raw mut size_out) [sized size_out];
 
     /// Return a float set rounded up to the nearest integer.
     #[doc(alias = "floatset_ceil")]
-    pub fn ceil(&self) -> FloatSet {
-        FloatSet::from_inner(unsafe { meos_call!(meos_sys::floatset_ceil(self.inner())) })
-    }
+    fn ceil(&self) -> FloatSet = floatset_ceil(self.inner());
 
     /// Return true if the first set is contained in the second one.
     #[doc(alias = "contained_set_set")]
-    pub fn contained(&self, s2: &FloatSet) -> bool {
-        unsafe { meos_call!(meos_sys::contained_set_set(self.inner(), s2.inner())) }
+    fn contained(&self, s2: &FloatSet) -> bool = contained_set_set(self.inner(), s2.inner());
+
+    /// Convert a float set with the values into degrees.
+    #[doc(alias = "floatset_degrees")]
+    fn degrees(&self, normalize: impl Into<bool>) -> FloatSet = floatset_degrees(self.inner(), Into::<bool>::into(normalize));
+
+    /// Return the end value of a float set.
+    #[doc(alias = "floatset_end_value")]
+    fn end_value(&self) -> f64 = floatset_end_value(self.inner());
+
+    /// Return a float set rounded down to the nearest integer.
+    #[doc(alias = "floatset_floor")]
+    fn floor(&self) -> FloatSet = floatset_floor(self.inner());
+
+    /// Return a set from its Well-Known Binary (WKB) representation.
+    #[doc(alias = "set_from_wkb")]
+    fn from_binary(wkb: &[u8]) -> Result<FloatSet, ParseError> = set_from_wkb(wkb, wkb.len()) [read];
+
+    /// Convert a float into a set.
+    #[doc(alias = "float_to_set")]
+    fn from_float(d: impl Into<f64>) -> FloatSet = float_to_set(Into::<f64>::into(d));
+
+    /// Return a set from its ASCII hex-encoded Well-Known Binary (WKB) representation.
+    #[doc(alias = "set_from_hexwkb")]
+    fn from_hexwkb(hexwkb: &str) -> Result<FloatSet, ParseError> = set_from_hexwkb(hexwkb) [read hexwkb];
+
+    /// Return a set from its Well-Known Text (WKT) representation.
+    #[doc(alias = "floatset_in")]
+    fn from_text(str: &str) -> Result<FloatSet, ParseError> = floatset_in(str) [read str];
+
+    /// Return the 64-bit hash of a set using a seed.
+    #[doc(alias = "set_hash_extended")]
+    fn hash_extended(&self, seed: impl Into<u64>) -> u64 = set_hash_extended(self.inner(), Into::<u64>::into(seed));
+
+    /// Return a float set from an array of values.
+    #[doc(alias = "floatset_make")]
+    fn make(values: &[f64]) -> FloatSet = floatset_make(values, values.len());
+
+    /// Return the size in bytes of a set.
+    #[doc(alias = "set_mem_size")]
+    fn mem_size(&self) -> i32 = set_mem_size(self.inner());
+
+    /// Return an array of spans obtained by merging the boxes of the consecutive elements of a set, each time the consecutive pair whose union adds the least size to theirs, until a box holds on average a number of them.
+    #[doc(alias = "set_merge_each_n_spans")]
+    fn merge_each_n_spans(&self, elems_per_span: impl Into<i32>) -> Vec<FloatSpan> = set_merge_each_n_spans(self.inner(), Into::<i32>::into(elems_per_span), &raw mut count) [block count];
+
+    /// Return an array of N spans obtained by merging the boxes of the consecutive elements of a set, each time the consecutive pair whose union adds the least size to theirs.
+    #[doc(alias = "set_merge_n_spans")]
+    fn merge_n_spans(&self, span_count: impl Into<i32>) -> Vec<FloatSpan> = set_merge_n_spans(self.inner(), Into::<i32>::into(span_count), &raw mut count) [block count];
+
+    /// Return an array of spans obtained by merging the boxes of the consecutive elements of a set into those a query of the width of a query span is expected to read least.
+    #[doc(alias = "set_merge_query_spans")]
+    fn merge_query_spans(&self, query: &FloatSpan) -> Vec<FloatSpan> = set_merge_query_spans(self.inner(), query.inner(), &raw mut count) [block count];
+
+    /// Return the number of values of a set.
+    #[doc(alias = "set_num_values")]
+    fn num_values(&self) -> i32 = set_num_values(self.inner());
+
+    /// Return true if two sets overlap.
+    #[doc(alias = "overlaps_set_set")]
+    fn overlaps(&self, s2: &FloatSet) -> bool = overlaps_set_set(self.inner(), s2.inner());
+
+    /// Convert a float set with the values into radians.
+    #[doc(alias = "floatset_radians")]
+    fn radians(&self) -> FloatSet = floatset_radians(self.inner());
+
+    /// Return a set with the precision of the values set to a number of decimal places.
+    #[doc(alias = "set_round")]
+    fn round(&self, maxdd: impl Into<i32>) -> FloatSet = set_round(self.inner(), Into::<i32>::into(maxdd));
+
+    /// Return a float set scaled to a width.
+    #[doc(alias = "floatset_scale")]
+    fn scale(&self, width: impl Into<f64>) -> FloatSet = floatset_scale(self.inner(), Into::<f64>::into(width));
+
+    /// Return a float set shifted by a value.
+    #[doc(alias = "floatset_shift")]
+    fn shift(&self, shift: impl Into<f64>) -> FloatSet = floatset_shift(self.inner(), Into::<f64>::into(shift));
+
+    /// Return a float set shifted by a value and scaled to a width.
+    #[doc(alias = "floatset_shift_scale")]
+    fn shift_scale(&self, shift: impl Into<f64>, width: impl Into<f64>) -> FloatSet = floatset_shift_scale(self.inner(), Into::<f64>::into(shift), Into::<f64>::into(width));
+
+    /// Return the sort key of a set, the bytes whose unsigned byte order is the order of #set_cmp and whose byte equality is #set_eq.
+    #[doc(alias = "set_sortkey")]
+    fn sortkey(&self) -> Vec<u8> = set_sortkey(self.inner(), &raw mut size_out) [sized size_out];
+
+    /// Return an array of spans from the values of a set.
+    #[doc(alias = "set_spans")]
+    fn spans(&self) -> Vec<FloatSpan> = set_spans(self.inner(), &raw mut count) [block count];
+
+    /// Return an array of spans from a set obtained by merging consecutive elements.
+    #[doc(alias = "set_split_each_n_spans")]
+    fn split_each_n_spans(&self, elems_per_span: impl Into<i32>) -> Vec<FloatSpan> = set_split_each_n_spans(self.inner(), Into::<i32>::into(elems_per_span), &raw mut count) [block count];
+
+    /// Return an array of N spans from the values of a set.
+    #[doc(alias = "set_split_n_spans")]
+    fn split_n_spans(&self, span_count: impl Into<i32>) -> Vec<FloatSpan> = set_split_n_spans(self.inner(), Into::<i32>::into(span_count), &raw mut count) [block count];
+
+    /// Return the start value of a float set.
+    #[doc(alias = "floatset_start_value")]
+    fn start_value(&self) -> f64 = floatset_start_value(self.inner());
+
+    /// Convert a float set into an integer set.
+    #[doc(alias = "floatset_to_intset")]
+    fn to_intset(&self) -> IntSet = floatset_to_intset(self.inner());
+
+    /// Convert a set into a span.
+    #[doc(alias = "set_to_span")]
+    fn to_span(&self) -> FloatSpan = set_to_span(self.inner());
+
+    /// Convert a set into a span set.
+    #[doc(alias = "set_to_spanset")]
+    fn to_spanset(&self) -> FloatSpanSet = set_to_spanset(self.inner());
+
+    /// Convert a number or a timestamptz set into a temporal box.
+    #[doc(alias = "set_to_tbox")]
+    fn to_tbox(&self) -> TBox = set_to_tbox(self.inner());
+
+    /// Return in the last argument the n-th value of a float set.
+    #[doc(alias = "floatset_value_n")]
+    fn value_n(&self, n: impl Into<i32>) -> Option<f64> = floatset_value_n(self.inner(), Into::<i32>::into(n), &raw mut result) [found result];
+
+    /// Return the array of values of a float set.
+    #[doc(alias = "floatset_values")]
+    fn values(&self) -> Vec<f64> = floatset_values(self.inner(), &raw mut count) [array count];
     }
 
     /// Return true if a set contains a float.
@@ -132,14 +223,6 @@ impl FloatSet {
         unsafe { O::contains_of(self.inner(), other) }
     }
 
-    /// Convert a float set with the values into degrees.
-    #[doc(alias = "floatset_degrees")]
-    pub fn degrees(&self, normalize: impl Into<bool>) -> FloatSet {
-        FloatSet::from_inner(unsafe {
-            meos_call!(meos_sys::floatset_degrees(self.inner(), normalize.into()))
-        })
-    }
-
     /// Return the distance between a float set and a span.
     ///
     /// Over each operand type `ops::Distance` is implemented for.
@@ -150,51 +233,6 @@ impl FloatSet {
     pub fn distance<O: ops::Distance<FloatSet>>(&self, other: O) -> O::Output {
         // SAFETY: the pointer is the receiver's own value, alive for the call.
         unsafe { O::distance_of(self.inner(), other) }
-    }
-
-    /// Return the end value of a float set.
-    #[doc(alias = "floatset_end_value")]
-    pub fn end_value(&self) -> f64 {
-        unsafe { meos_call!(meos_sys::floatset_end_value(self.inner())) }
-    }
-
-    /// Return a float set rounded down to the nearest integer.
-    #[doc(alias = "floatset_floor")]
-    pub fn floor(&self) -> FloatSet {
-        FloatSet::from_inner(unsafe { meos_call!(meos_sys::floatset_floor(self.inner())) })
-    }
-
-    /// Return a set from its Well-Known Binary (WKB) representation.
-    #[doc(alias = "set_from_wkb")]
-    pub fn from_binary(wkb: &[u8]) -> Result<FloatSet, ParseError> {
-        crate::read_with(|| unsafe { meos_sys::set_from_wkb(wkb.as_ptr(), wkb.len()) })
-            .map(FloatSet::from_inner)
-    }
-
-    /// Convert a float into a set.
-    #[doc(alias = "float_to_set")]
-    pub fn from_float(d: impl Into<f64>) -> FloatSet {
-        FloatSet::from_inner(unsafe { meos_call!(meos_sys::float_to_set(d.into())) })
-    }
-
-    /// Return a set from its ASCII hex-encoded Well-Known Binary (WKB) representation.
-    #[doc(alias = "set_from_hexwkb")]
-    pub fn from_hexwkb(hexwkb: &str) -> Result<FloatSet, ParseError> {
-        crate::read_text(hexwkb, |text| unsafe { meos_sys::set_from_hexwkb(text) })
-            .map(FloatSet::from_inner)
-    }
-
-    /// Return a set from its Well-Known Text (WKT) representation.
-    #[doc(alias = "floatset_in")]
-    pub fn from_text(str: &str) -> Result<FloatSet, ParseError> {
-        crate::read_text(str, |text| unsafe { meos_sys::floatset_in(text) })
-            .map(FloatSet::from_inner)
-    }
-
-    /// Return the 64-bit hash of a set using a seed.
-    #[doc(alias = "set_hash_extended")]
-    pub fn hash_extended(&self, seed: impl Into<u64>) -> u64 {
-        unsafe { meos_call!(meos_sys::set_hash_extended(self.inner(), seed.into())) }
     }
 
     /// Return the intersection of a set and a float.
@@ -219,71 +257,6 @@ impl FloatSet {
         unsafe { O::left_of(self.inner(), other) }
     }
 
-    /// Return a float set from an array of values.
-    #[doc(alias = "floatset_make")]
-    pub fn make(values: &[f64]) -> FloatSet {
-        FloatSet::from_inner(unsafe {
-            meos_call!(meos_sys::floatset_make(
-                values.as_ptr(),
-                i32::try_from(values.len()).expect("MEOS reads at most i32::MAX values")
-            ))
-        })
-    }
-
-    /// Return the size in bytes of a set.
-    #[doc(alias = "set_mem_size")]
-    pub fn mem_size(&self) -> i32 {
-        unsafe { meos_call!(meos_sys::set_mem_size(self.inner())) }
-    }
-
-    /// Return an array of spans obtained by merging the boxes of the consecutive elements of a set, each time the consecutive pair whose union adds the least size to theirs, until a box holds on average a number of them.
-    #[doc(alias = "set_merge_each_n_spans")]
-    pub fn merge_each_n_spans(&self, elems_per_span: impl Into<i32>) -> Vec<FloatSpan> {
-        let mut count: i32 = 0;
-        FloatSpan::from_block(
-            unsafe {
-                meos_call!(meos_sys::set_merge_each_n_spans(
-                    self.inner(),
-                    elems_per_span.into(),
-                    &raw mut count
-                ))
-            },
-            count,
-        )
-    }
-
-    /// Return an array of N spans obtained by merging the boxes of the consecutive elements of a set, each time the consecutive pair whose union adds the least size to theirs.
-    #[doc(alias = "set_merge_n_spans")]
-    pub fn merge_n_spans(&self, span_count: impl Into<i32>) -> Vec<FloatSpan> {
-        let mut count: i32 = 0;
-        FloatSpan::from_block(
-            unsafe {
-                meos_call!(meos_sys::set_merge_n_spans(
-                    self.inner(),
-                    span_count.into(),
-                    &raw mut count
-                ))
-            },
-            count,
-        )
-    }
-
-    /// Return an array of spans obtained by merging the boxes of the consecutive elements of a set into those a query of the width of a query span is expected to read least.
-    #[doc(alias = "set_merge_query_spans")]
-    pub fn merge_query_spans(&self, query: &FloatSpan) -> Vec<FloatSpan> {
-        let mut count: i32 = 0;
-        FloatSpan::from_block(
-            unsafe {
-                meos_call!(meos_sys::set_merge_query_spans(
-                    self.inner(),
-                    query.inner(),
-                    &raw mut count
-                ))
-            },
-            count,
-        )
-    }
-
     /// Return the difference of a set and a float.
     ///
     /// Over each operand type `ops::Minus` is implemented for.
@@ -294,18 +267,6 @@ impl FloatSet {
     pub fn minus<O: ops::Minus<FloatSet>>(&self, other: O) -> O::Output {
         // SAFETY: the pointer is the receiver's own value, alive for the call.
         unsafe { O::minus_of(self.inner(), other) }
-    }
-
-    /// Return the number of values of a set.
-    #[doc(alias = "set_num_values")]
-    pub fn num_values(&self) -> i32 {
-        unsafe { meos_call!(meos_sys::set_num_values(self.inner())) }
-    }
-
-    /// Return true if two sets overlap.
-    #[doc(alias = "overlaps_set_set")]
-    pub fn overlaps(&self, s2: &FloatSet) -> bool {
-        unsafe { meos_call!(meos_sys::overlaps_set_set(self.inner(), s2.inner())) }
     }
 
     /// Return true if a set does not extend to the right of a float.
@@ -328,12 +289,6 @@ impl FloatSet {
         unsafe { O::overright_of(self.inner(), other) }
     }
 
-    /// Convert a float set with the values into radians.
-    #[doc(alias = "floatset_radians")]
-    pub fn radians(&self) -> FloatSet {
-        FloatSet::from_inner(unsafe { meos_call!(meos_sys::floatset_radians(self.inner())) })
-    }
-
     /// Return true if a set is to the right of a float.
     ///
     /// Over each operand type `ops::Right` is implemented for.
@@ -342,120 +297,6 @@ impl FloatSet {
     pub fn right<O: ops::Right<FloatSet>>(&self, other: O) -> O::Output {
         // SAFETY: the pointer is the receiver's own value, alive for the call.
         unsafe { O::right_of(self.inner(), other) }
-    }
-
-    /// Return a set with the precision of the values set to a number of decimal places.
-    #[doc(alias = "set_round")]
-    pub fn round(&self, maxdd: impl Into<i32>) -> FloatSet {
-        FloatSet::from_inner(unsafe { meos_call!(meos_sys::set_round(self.inner(), maxdd.into())) })
-    }
-
-    /// Return a float set scaled to a width.
-    #[doc(alias = "floatset_scale")]
-    pub fn scale(&self, width: impl Into<f64>) -> FloatSet {
-        FloatSet::from_inner(unsafe {
-            meos_call!(meos_sys::floatset_scale(self.inner(), width.into()))
-        })
-    }
-
-    /// Return a float set shifted by a value.
-    #[doc(alias = "floatset_shift")]
-    pub fn shift(&self, shift: impl Into<f64>) -> FloatSet {
-        FloatSet::from_inner(unsafe {
-            meos_call!(meos_sys::floatset_shift(self.inner(), shift.into()))
-        })
-    }
-
-    /// Return a float set shifted by a value and scaled to a width.
-    #[doc(alias = "floatset_shift_scale")]
-    pub fn shift_scale(&self, shift: impl Into<f64>, width: impl Into<f64>) -> FloatSet {
-        FloatSet::from_inner(unsafe {
-            meos_call!(meos_sys::floatset_shift_scale(
-                self.inner(),
-                shift.into(),
-                width.into()
-            ))
-        })
-    }
-
-    /// Return the sort key of a set, the bytes whose unsigned byte order is the order of #set_cmp and whose byte equality is #set_eq.
-    #[doc(alias = "set_sortkey")]
-    pub fn sortkey(&self) -> Vec<u8> {
-        let mut size_out: usize = 0;
-        let result = unsafe { meos_call!(meos_sys::set_sortkey(self.inner(), &raw mut size_out)) };
-        unsafe { crate::utils::take_meos_bytes(result, size_out) }
-    }
-
-    /// Return an array of spans from the values of a set.
-    #[doc(alias = "set_spans")]
-    pub fn spans(&self) -> Vec<FloatSpan> {
-        let mut count: i32 = 0;
-        FloatSpan::from_block(
-            unsafe { meos_call!(meos_sys::set_spans(self.inner(), &raw mut count)) },
-            count,
-        )
-    }
-
-    /// Return an array of spans from a set obtained by merging consecutive elements.
-    #[doc(alias = "set_split_each_n_spans")]
-    pub fn split_each_n_spans(&self, elems_per_span: impl Into<i32>) -> Vec<FloatSpan> {
-        let mut count: i32 = 0;
-        FloatSpan::from_block(
-            unsafe {
-                meos_call!(meos_sys::set_split_each_n_spans(
-                    self.inner(),
-                    elems_per_span.into(),
-                    &raw mut count
-                ))
-            },
-            count,
-        )
-    }
-
-    /// Return an array of N spans from the values of a set.
-    #[doc(alias = "set_split_n_spans")]
-    pub fn split_n_spans(&self, span_count: impl Into<i32>) -> Vec<FloatSpan> {
-        let mut count: i32 = 0;
-        FloatSpan::from_block(
-            unsafe {
-                meos_call!(meos_sys::set_split_n_spans(
-                    self.inner(),
-                    span_count.into(),
-                    &raw mut count
-                ))
-            },
-            count,
-        )
-    }
-
-    /// Return the start value of a float set.
-    #[doc(alias = "floatset_start_value")]
-    pub fn start_value(&self) -> f64 {
-        unsafe { meos_call!(meos_sys::floatset_start_value(self.inner())) }
-    }
-
-    /// Convert a float set into an integer set.
-    #[doc(alias = "floatset_to_intset")]
-    pub fn to_intset(&self) -> IntSet {
-        IntSet::from_inner(unsafe { meos_call!(meos_sys::floatset_to_intset(self.inner())) })
-    }
-
-    /// Convert a set into a span.
-    #[doc(alias = "set_to_span")]
-    pub fn to_span(&self) -> FloatSpan {
-        FloatSpan::from_inner(unsafe { meos_call!(meos_sys::set_to_span(self.inner())) })
-    }
-
-    /// Convert a set into a span set.
-    #[doc(alias = "set_to_spanset")]
-    pub fn to_spanset(&self) -> FloatSpanSet {
-        FloatSpanSet::from_inner(unsafe { meos_call!(meos_sys::set_to_spanset(self.inner())) })
-    }
-
-    /// Convert a number or a timestamptz set into a temporal box.
-    #[doc(alias = "set_to_tbox")]
-    pub fn to_tbox(&self) -> TBox {
-        TBox::from_inner(unsafe { meos_call!(meos_sys::set_to_tbox(self.inner())) })
     }
 
     /// Return the union of a set and a float.
@@ -469,27 +310,12 @@ impl FloatSet {
         // SAFETY: the pointer is the receiver's own value, alive for the call.
         unsafe { O::union_of(self.inner(), other) }
     }
+}
 
-    /// Return in the last argument the n-th value of a float set.
-    #[doc(alias = "floatset_value_n")]
-    pub fn value_n(&self, n: impl Into<i32>) -> Option<f64> {
-        let mut result: f64 = Default::default();
-        unsafe {
-            meos_call!(meos_sys::floatset_value_n(
-                self.inner(),
-                n.into(),
-                &raw mut result
-            ))
-        }
-        .then_some(result)
-    }
-
-    /// Return the array of values of a float set.
-    #[doc(alias = "floatset_values")]
-    pub fn values(&self) -> Vec<f64> {
-        let mut count: i32 = 0;
-        let result = unsafe { meos_call!(meos_sys::floatset_values(self.inner(), &raw mut count)) };
-        unsafe { crate::utils::take_meos_array(result, count) }
+impl crate::call::FromPtr for FloatSet {
+    type C = meos_sys::Set;
+    fn from_ptr(ptr: *mut meos_sys::Set) -> Self {
+        Self::from_inner(ptr)
     }
 }
 

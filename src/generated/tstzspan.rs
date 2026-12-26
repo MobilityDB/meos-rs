@@ -67,6 +67,113 @@ impl TsTzSpan {
         ptr::NonNull::new(inner).map(|inner| Self { inner })
     }
 
+    methods! {
+
+    /// Return the Well-Known Binary (WKB) representation of a span.
+    #[doc(alias = "span_as_wkb")]
+    fn as_binary(&self, variant: impl Into<u8>) -> Vec<u8> = span_as_wkb(self.inner(), Into::<u8>::into(variant), &raw mut size_out) [sized size_out];
+
+    /// Return the ASCII hex-encoded Well-Known Binary (HexWKB) representation of a span.
+    #[doc(alias = "span_as_hexwkb")]
+    fn as_hexwkb(&self, variant: impl Into<u8>) -> String = span_as_hexwkb(self.inner(), Into::<u8>::into(variant), &raw mut size_out) [sized size_out];
+
+    /// Return the Well-Known Text (WKT) representation of a span, the output of every span type, as #span_as_wkb writes its Well-Known Binary.
+    #[doc(alias = "span_out")]
+    fn as_text(&self) -> String = span_out(self.inner(), 15, &raw mut size_out) [sized size_out];
+
+    /// Return the bins of a timestamptz span.
+    #[doc(alias = "tstzspan_bins")]
+    fn bins(&self, duration: TimeDelta, torigin: DateTime<Utc>, border_inc: impl Into<bool>) -> Vec<TsTzSpan> = tstzspan_bins(self.inner(), duration, torigin, Into::<bool>::into(border_inc), &raw mut count) [block count];
+
+    /// Return the duration of a timestamptz span as an interval.
+    #[doc(alias = "tstzspan_duration")]
+    fn duration(&self) -> TimeDelta = tstzspan_duration(self.inner());
+
+    /// Return a timestamptz span with its bounds expanded/decreased by an interval.
+    #[doc(alias = "tstzspan_expand")]
+    fn expand(&self, interv: TimeDelta) -> Option<TsTzSpan> = tstzspan_expand(self.inner(), interv);
+
+    /// Return a span from its Well-Known Binary (WKB) representation.
+    #[doc(alias = "span_from_wkb")]
+    fn from_binary(wkb: &[u8]) -> Result<TsTzSpan, ParseError> = span_from_wkb(wkb, wkb.len()) [read];
+
+    /// Return a span from its ASCII hex-encoded Well-Known Binary (WKB) representation.
+    #[doc(alias = "span_from_hexwkb")]
+    fn from_hexwkb(hexwkb: &str) -> Result<TsTzSpan, ParseError> = span_from_hexwkb(hexwkb) [read hexwkb];
+
+    /// Return a timestamptz span from its Well-Known Text (WKT) representation.
+    #[doc(alias = "tstzspan_in")]
+    fn from_text(str: &str) -> Result<TsTzSpan, ParseError> = tstzspan_in(str) [read str];
+
+    /// Convert a timestamptz into a span.
+    #[doc(alias = "timestamptz_to_span")]
+    fn from_timestamptz(t: DateTime<Utc>) -> TsTzSpan = timestamptz_to_span(t);
+
+    /// Return the bin that contains a timestamptz.
+    #[doc(alias = "tstzspan_get_bin")]
+    fn get_bin(t: DateTime<Utc>, duration: TimeDelta, torigin: DateTime<Utc>) -> TsTzSpan = tstzspan_get_bin(t, duration, torigin);
+
+    /// Return the 64-bit hash of a span using a seed.
+    #[doc(alias = "span_hash_extended")]
+    fn hash_extended(&self, seed: impl Into<u64>) -> u64 = span_hash_extended(self.inner(), Into::<u64>::into(seed));
+
+    /// Return the lower bound of a timestamptz span.
+    #[doc(alias = "tstzspan_lower")]
+    fn lower(&self) -> DateTime<Utc> = tstzspan_lower(self.inner());
+
+    /// Return true if the lower bound of a span is inclusive.
+    #[doc(alias = "span_lower_inc")]
+    fn lower_inc(&self) -> bool = span_lower_inc(self.inner());
+
+    /// Return a timestamptz span from the bounds.
+    #[doc(alias = "tstzspan_make")]
+    fn make(lower: DateTime<Utc>, upper: DateTime<Utc>, lower_inc: impl Into<bool>, upper_inc: impl Into<bool>) -> TsTzSpan = tstzspan_make(lower, upper, Into::<bool>::into(lower_inc), Into::<bool>::into(upper_inc));
+
+    /// Return a timestamptz span scaled by an interval.
+    #[doc(alias = "tstzspan_scale")]
+    fn scale(&self, duration: TimeDelta) -> TsTzSpan = tstzspan_scale(self.inner(), duration);
+
+    /// Return a timestamptz span shifted by an interval.
+    #[doc(alias = "tstzspan_shift")]
+    fn shift(&self, shift: TimeDelta) -> TsTzSpan = tstzspan_shift(self.inner(), shift);
+
+    /// Return a timestamptz span shifted and scaled by two intervals.
+    #[doc(alias = "tstzspan_shift_scale")]
+    fn shift_scale(&self, shift: TimeDelta, duration: TimeDelta) -> TsTzSpan = tstzspan_shift_scale(self.inner(), shift, duration);
+
+    /// Return the sort key of a span, the bytes whose unsigned byte order is the order of #span_cmp and whose byte equality is #span_eq.
+    #[doc(alias = "span_sortkey")]
+    fn sortkey(&self) -> Vec<u8> = span_sortkey(self.inner(), &raw mut size_out) [sized size_out];
+
+    /// Convert a timestamptz span into a date span.
+    #[doc(alias = "tstzspan_to_datespan")]
+    fn to_datespan(&self) -> DateSpan = tstzspan_to_datespan(self.inner());
+
+    /// Convert a span into a span set.
+    #[doc(alias = "span_to_spanset")]
+    fn to_spanset(&self) -> TsTzSpanSet = span_to_spanset(self.inner());
+
+    /// Convert a timestamptz span into a spatiotemporal box.
+    #[doc(alias = "tstzspan_to_stbox")]
+    fn to_stbox(&self) -> STBox = tstzspan_to_stbox(self.inner());
+
+    /// Convert a number span into a temporal box.
+    #[doc(alias = "span_to_tbox")]
+    fn to_tbox(&self) -> TBox = span_to_tbox(self.inner());
+
+    /// Return a timestamptz span with the precision set to a time bin.
+    #[doc(alias = "tstzspan_tprecision")]
+    fn tprecision(&self, duration: TimeDelta, torigin: DateTime<Utc>) -> TsTzSpan = tstzspan_tprecision(self.inner(), duration, torigin);
+
+    /// Return the upper bound of a timestamptz span.
+    #[doc(alias = "tstzspan_upper")]
+    fn upper(&self) -> DateTime<Utc> = tstzspan_upper(self.inner());
+
+    /// Return true if the upper bound of a span is inclusive.
+    #[doc(alias = "span_upper_inc")]
+    fn upper_inc(&self) -> bool = span_upper_inc(self.inner());
+    }
+
     /// Return true if a span and a span set are adjacent.
     ///
     /// Over each operand type `ops::Adjacent` is implemented for.
@@ -93,44 +200,6 @@ impl TsTzSpan {
         unsafe { O::after_of(self.inner(), other) }
     }
 
-    /// Return the Well-Known Binary (WKB) representation of a span.
-    #[doc(alias = "span_as_wkb")]
-    pub fn as_binary(&self, variant: impl Into<u8>) -> Vec<u8> {
-        let mut size_out: usize = 0;
-        let result = unsafe {
-            meos_call!(meos_sys::span_as_wkb(
-                self.inner(),
-                variant.into(),
-                &raw mut size_out
-            ))
-        };
-        unsafe { crate::utils::take_meos_bytes(result, size_out) }
-    }
-
-    /// Return the ASCII hex-encoded Well-Known Binary (HexWKB) representation of a span.
-    #[doc(alias = "span_as_hexwkb")]
-    pub fn as_hexwkb(&self, variant: impl Into<u8>) -> String {
-        let mut size_out: usize = 0;
-        let result = unsafe {
-            meos_call!(meos_sys::span_as_hexwkb(
-                self.inner(),
-                variant.into(),
-                &raw mut size_out
-            ))
-        };
-        unsafe { crate::utils::take_meos_string(result, size_out) }
-            .expect("MEOS writes its text as UTF-8")
-    }
-
-    /// Return the Well-Known Text (WKT) representation of a span, the output of every span type, as #span_as_wkb writes its Well-Known Binary.
-    #[doc(alias = "span_out")]
-    pub fn as_text(&self) -> String {
-        let mut size_out: usize = 0;
-        let result = unsafe { meos_call!(meos_sys::span_out(self.inner(), 15, &raw mut size_out)) };
-        unsafe { crate::utils::take_meos_string(result, size_out) }
-            .expect("MEOS writes its text as UTF-8")
-    }
-
     /// Return true if a span is before a span set.
     ///
     /// Over each operand type `ops::Before` is implemented for.
@@ -142,30 +211,6 @@ impl TsTzSpan {
     pub fn before<O: ops::Before<TsTzSpan>>(&self, other: O) -> O::Output {
         // SAFETY: the pointer is the receiver's own value, alive for the call.
         unsafe { O::before_of(self.inner(), other) }
-    }
-
-    /// Return the bins of a timestamptz span.
-    #[doc(alias = "tstzspan_bins")]
-    pub fn bins(
-        &self,
-        duration: TimeDelta,
-        torigin: DateTime<Utc>,
-        border_inc: impl Into<bool>,
-    ) -> Vec<TsTzSpan> {
-        let duration = crate::utils::create_interval(duration);
-        let mut count: i32 = 0;
-        TsTzSpan::from_block(
-            unsafe {
-                meos_call!(meos_sys::tstzspan_bins(
-                    self.inner(),
-                    &raw const duration,
-                    crate::utils::to_meos_timestamp(&torigin),
-                    border_inc.into(),
-                    &raw mut count
-                ))
-            },
-            count,
-        )
     }
 
     /// Return true if a span is contained in a span set.
@@ -205,73 +250,6 @@ impl TsTzSpan {
         unsafe { O::distance_of(self.inner(), other) }
     }
 
-    /// Return the duration of a timestamptz span as an interval.
-    #[doc(alias = "tstzspan_duration")]
-    pub fn duration(&self) -> TimeDelta {
-        crate::utils::from_owned_interval(unsafe {
-            meos_call!(meos_sys::tstzspan_duration(self.inner()))
-        })
-    }
-
-    /// Return a timestamptz span with its bounds expanded/decreased by an interval.
-    #[doc(alias = "tstzspan_expand")]
-    pub fn expand(&self, interv: TimeDelta) -> Option<TsTzSpan> {
-        let interv = crate::utils::create_interval(interv);
-        TsTzSpan::from_nullable(unsafe {
-            meos_call!(meos_sys::tstzspan_expand(self.inner(), &raw const interv))
-        })
-    }
-
-    /// Return a span from its Well-Known Binary (WKB) representation.
-    #[doc(alias = "span_from_wkb")]
-    pub fn from_binary(wkb: &[u8]) -> Result<TsTzSpan, ParseError> {
-        crate::read_with(|| unsafe { meos_sys::span_from_wkb(wkb.as_ptr(), wkb.len()) })
-            .map(TsTzSpan::from_inner)
-    }
-
-    /// Return a span from its ASCII hex-encoded Well-Known Binary (WKB) representation.
-    #[doc(alias = "span_from_hexwkb")]
-    pub fn from_hexwkb(hexwkb: &str) -> Result<TsTzSpan, ParseError> {
-        crate::read_text(hexwkb, |text| unsafe { meos_sys::span_from_hexwkb(text) })
-            .map(TsTzSpan::from_inner)
-    }
-
-    /// Return a timestamptz span from its Well-Known Text (WKT) representation.
-    #[doc(alias = "tstzspan_in")]
-    pub fn from_text(str: &str) -> Result<TsTzSpan, ParseError> {
-        crate::read_text(str, |text| unsafe { meos_sys::tstzspan_in(text) })
-            .map(TsTzSpan::from_inner)
-    }
-
-    /// Convert a timestamptz into a span.
-    #[doc(alias = "timestamptz_to_span")]
-    pub fn from_timestamptz(t: DateTime<Utc>) -> TsTzSpan {
-        TsTzSpan::from_inner(unsafe {
-            meos_call!(meos_sys::timestamptz_to_span(
-                crate::utils::to_meos_timestamp(&t)
-            ))
-        })
-    }
-
-    /// Return the bin that contains a timestamptz.
-    #[doc(alias = "tstzspan_get_bin")]
-    pub fn get_bin(t: DateTime<Utc>, duration: TimeDelta, torigin: DateTime<Utc>) -> TsTzSpan {
-        let duration = crate::utils::create_interval(duration);
-        TsTzSpan::from_inner(unsafe {
-            meos_call!(meos_sys::tstzspan_get_bin(
-                crate::utils::to_meos_timestamp(&t),
-                &raw const duration,
-                crate::utils::to_meos_timestamp(&torigin)
-            ))
-        })
-    }
-
-    /// Return the 64-bit hash of a span using a seed.
-    #[doc(alias = "span_hash_extended")]
-    pub fn hash_extended(&self, seed: impl Into<u64>) -> u64 {
-        unsafe { meos_call!(meos_sys::span_hash_extended(self.inner(), seed.into())) }
-    }
-
     /// Return the intersection of a span and a set.
     ///
     /// Over each operand type `ops::Intersection` is implemented for.
@@ -292,38 +270,6 @@ impl TsTzSpan {
     pub fn left<O: ops::Left<TsTzSpan>>(&self, other: O) -> O::Output {
         // SAFETY: the pointer is the receiver's own value, alive for the call.
         unsafe { O::left_of(self.inner(), other) }
-    }
-
-    /// Return the lower bound of a timestamptz span.
-    #[doc(alias = "tstzspan_lower")]
-    pub fn lower(&self) -> DateTime<Utc> {
-        crate::utils::from_meos_timestamp(unsafe {
-            meos_call!(meos_sys::tstzspan_lower(self.inner()))
-        })
-    }
-
-    /// Return true if the lower bound of a span is inclusive.
-    #[doc(alias = "span_lower_inc")]
-    pub fn lower_inc(&self) -> bool {
-        unsafe { meos_call!(meos_sys::span_lower_inc(self.inner())) }
-    }
-
-    /// Return a timestamptz span from the bounds.
-    #[doc(alias = "tstzspan_make")]
-    pub fn make(
-        lower: DateTime<Utc>,
-        upper: DateTime<Utc>,
-        lower_inc: impl Into<bool>,
-        upper_inc: impl Into<bool>,
-    ) -> TsTzSpan {
-        TsTzSpan::from_inner(unsafe {
-            meos_call!(meos_sys::tstzspan_make(
-                crate::utils::to_meos_timestamp(&lower),
-                crate::utils::to_meos_timestamp(&upper),
-                lower_inc.into(),
-                upper_inc.into()
-            ))
-        })
     }
 
     /// Return the difference of a span and a set.
@@ -416,83 +362,6 @@ impl TsTzSpan {
         unsafe { O::same_of(self.inner(), other) }
     }
 
-    /// Return a timestamptz span scaled by an interval.
-    #[doc(alias = "tstzspan_scale")]
-    pub fn scale(&self, duration: TimeDelta) -> TsTzSpan {
-        let duration = crate::utils::create_interval(duration);
-        TsTzSpan::from_inner(unsafe {
-            meos_call!(meos_sys::tstzspan_scale(self.inner(), &raw const duration))
-        })
-    }
-
-    /// Return a timestamptz span shifted by an interval.
-    #[doc(alias = "tstzspan_shift")]
-    pub fn shift(&self, shift: TimeDelta) -> TsTzSpan {
-        let shift = crate::utils::create_interval(shift);
-        TsTzSpan::from_inner(unsafe {
-            meos_call!(meos_sys::tstzspan_shift(self.inner(), &raw const shift))
-        })
-    }
-
-    /// Return a timestamptz span shifted and scaled by two intervals.
-    #[doc(alias = "tstzspan_shift_scale")]
-    pub fn shift_scale(&self, shift: TimeDelta, duration: TimeDelta) -> TsTzSpan {
-        let shift = crate::utils::create_interval(shift);
-        let duration = crate::utils::create_interval(duration);
-        TsTzSpan::from_inner(unsafe {
-            meos_call!(meos_sys::tstzspan_shift_scale(
-                self.inner(),
-                &raw const shift,
-                &raw const duration
-            ))
-        })
-    }
-
-    /// Return the sort key of a span, the bytes whose unsigned byte order is the order of #span_cmp and whose byte equality is #span_eq.
-    #[doc(alias = "span_sortkey")]
-    pub fn sortkey(&self) -> Vec<u8> {
-        let mut size_out: usize = 0;
-        let result = unsafe { meos_call!(meos_sys::span_sortkey(self.inner(), &raw mut size_out)) };
-        unsafe { crate::utils::take_meos_bytes(result, size_out) }
-    }
-
-    /// Convert a timestamptz span into a date span.
-    #[doc(alias = "tstzspan_to_datespan")]
-    pub fn to_datespan(&self) -> DateSpan {
-        DateSpan::from_inner(unsafe { meos_call!(meos_sys::tstzspan_to_datespan(self.inner())) })
-    }
-
-    /// Convert a span into a span set.
-    #[doc(alias = "span_to_spanset")]
-    pub fn to_spanset(&self) -> TsTzSpanSet {
-        TsTzSpanSet::from_inner(unsafe { meos_call!(meos_sys::span_to_spanset(self.inner())) })
-    }
-
-    /// Convert a timestamptz span into a spatiotemporal box.
-    #[doc(alias = "tstzspan_to_stbox")]
-    pub fn to_stbox(&self) -> STBox {
-        STBox::from_inner(unsafe { meos_call!(meos_sys::tstzspan_to_stbox(self.inner())) })
-    }
-
-    /// Convert a number span into a temporal box.
-    #[doc(alias = "span_to_tbox")]
-    pub fn to_tbox(&self) -> TBox {
-        TBox::from_inner(unsafe { meos_call!(meos_sys::span_to_tbox(self.inner())) })
-    }
-
-    /// Return a timestamptz span with the precision set to a time bin.
-    #[doc(alias = "tstzspan_tprecision")]
-    pub fn tprecision(&self, duration: TimeDelta, torigin: DateTime<Utc>) -> TsTzSpan {
-        let duration = crate::utils::create_interval(duration);
-        TsTzSpan::from_inner(unsafe {
-            meos_call!(meos_sys::tstzspan_tprecision(
-                self.inner(),
-                &raw const duration,
-                crate::utils::to_meos_timestamp(&torigin)
-            ))
-        })
-    }
-
     /// Return the union of a span and a set.
     ///
     /// Over each operand type `ops::Union` is implemented for.
@@ -504,19 +373,12 @@ impl TsTzSpan {
         // SAFETY: the pointer is the receiver's own value, alive for the call.
         unsafe { O::union_of(self.inner(), other) }
     }
+}
 
-    /// Return the upper bound of a timestamptz span.
-    #[doc(alias = "tstzspan_upper")]
-    pub fn upper(&self) -> DateTime<Utc> {
-        crate::utils::from_meos_timestamp(unsafe {
-            meos_call!(meos_sys::tstzspan_upper(self.inner()))
-        })
-    }
-
-    /// Return true if the upper bound of a span is inclusive.
-    #[doc(alias = "span_upper_inc")]
-    pub fn upper_inc(&self) -> bool {
-        unsafe { meos_call!(meos_sys::span_upper_inc(self.inner())) }
+impl crate::call::FromPtr for TsTzSpan {
+    type C = meos_sys::Span;
+    fn from_ptr(ptr: *mut meos_sys::Span) -> Self {
+        Self::from_inner(ptr)
     }
 }
 
@@ -573,5 +435,12 @@ impl TsTzSpan {
             .collect();
         unsafe { meos_sys::meos_free(block.cast::<c_void>()) };
         values
+    }
+}
+
+impl crate::call::FromBlock for TsTzSpan {
+    type C = meos_sys::Span;
+    fn read_block(block: *mut meos_sys::Span, count: i32) -> Vec<Self> {
+        Self::from_block(block, count)
     }
 }

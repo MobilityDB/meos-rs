@@ -32,25 +32,20 @@ use crate::TIntSequence;
 
 /// The members the catalog gives TIntSeq, as methods of each Rust type `$t` of the class.
 macro_rules! tintseq_members {
-    ($t:ty) => {
-        impl $t {
-            /// Return a temporal integer discrete sequence from an integer and a timestamptz set.
-            #[doc(alias = "tintseq_from_base_tstzset")]
-            pub fn from_base_tstzset(i: impl Into<i32>, s: &TsTzSet) -> TIntSequence {
-                <TIntSequence as crate::TSequence>::from_inner(unsafe {
-                    meos_call!(meos_sys::tintseq_from_base_tstzset(i.into(), s.inner()))
-                })
-            }
+($t:ty) => {
+impl $t {
+methods! {
 
-            /// Return a temporal integer sequence from an integer and a timestamptz span.
-            #[doc(alias = "tintseq_from_base_tstzspan")]
-            pub fn from_base_tstzspan(i: impl Into<i32>, s: &TsTzSpan) -> TIntSequence {
-                <TIntSequence as crate::TSequence>::from_inner(unsafe {
-                    meos_call!(meos_sys::tintseq_from_base_tstzspan(i.into(), s.inner()))
-                })
-            }
-        }
-    };
+/// Return a temporal integer discrete sequence from an integer and a timestamptz set.
+#[doc(alias = "tintseq_from_base_tstzset")]
+fn from_base_tstzset(i: impl Into<i32>, s: &TsTzSet) -> TIntSequence = tintseq_from_base_tstzset(Into::<i32>::into(i), s.inner());
+
+/// Return a temporal integer sequence from an integer and a timestamptz span.
+#[doc(alias = "tintseq_from_base_tstzspan")]
+fn from_base_tstzspan(i: impl Into<i32>, s: &TsTzSpan) -> TIntSequence = tintseq_from_base_tstzspan(Into::<i32>::into(i), s.inner());
+}
+}
+};
 }
 
 tintseq_members!(TIntSequence);

@@ -32,26 +32,16 @@ use crate::TFloatSequenceSet;
 
 /// The members the catalog gives TFloatSeqSet, as methods of each Rust type `$t` of the class.
 macro_rules! tfloatseqset_members {
-    ($t:ty) => {
-        impl $t {
-            /// Return a temporal float sequence set from a float and a timestamptz span set.
-            #[doc(alias = "tfloatseqset_from_base_tstzspanset")]
-            pub fn from_base_tstzspanset(
-                d: impl Into<f64>,
-                ss: &TsTzSpanSet,
-                interp: &str,
-            ) -> TFloatSequenceSet {
-                let interp = std::ffi::CString::new(interp).expect("a C string holds no NUL");
-                <TFloatSequenceSet as crate::TSequenceSet>::from_inner(unsafe {
-                    meos_call!(meos_sys::tfloatseqset_from_base_tstzspanset(
-                        d.into(),
-                        ss.inner(),
-                        meos_sys::interptype_from_string(interp.as_ptr())
-                    ))
-                })
-            }
-        }
-    };
+($t:ty) => {
+impl $t {
+methods! {
+
+/// Return a temporal float sequence set from a float and a timestamptz span set.
+#[doc(alias = "tfloatseqset_from_base_tstzspanset")]
+fn from_base_tstzspanset(d: impl Into<f64>, ss: &TsTzSpanSet, interp: &str) -> TFloatSequenceSet = tfloatseqset_from_base_tstzspanset(Into::<f64>::into(d), ss.inner(), meos!(@call interptype_from_string(interp)));
+}
+}
+};
 }
 
 tfloatseqset_members!(TFloatSequenceSet);

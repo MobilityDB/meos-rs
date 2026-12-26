@@ -34,12 +34,11 @@ use chrono::{DateTime, Utc};
 macro_rules! tgeographyinst_members {
     ($t:ty) => {
         impl $t {
+            methods! {
+
             /// Return the timestamptz of a temporal instant.
             #[doc(alias = "tinstant_timestamptz")]
-            pub fn timestamptz(&self) -> DateTime<Utc> {
-                crate::utils::from_meos_timestamp(unsafe {
-                    meos_call!(meos_sys::tinstant_timestamptz(self.inner().cast()))
-                })
+            fn timestamptz(&self) -> DateTime<Utc> = tinstant_timestamptz(self.inner().cast());
             }
         }
     };

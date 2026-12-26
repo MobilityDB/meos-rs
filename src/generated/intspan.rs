@@ -66,6 +66,109 @@ impl IntSpan {
         ptr::NonNull::new(inner).map(|inner| Self { inner })
     }
 
+    methods! {
+
+    /// Return the Well-Known Binary (WKB) representation of a span.
+    #[doc(alias = "span_as_wkb")]
+    fn as_binary(&self, variant: impl Into<u8>) -> Vec<u8> = span_as_wkb(self.inner(), Into::<u8>::into(variant), &raw mut size_out) [sized size_out];
+
+    /// Return the ASCII hex-encoded Well-Known Binary (HexWKB) representation of a span.
+    #[doc(alias = "span_as_hexwkb")]
+    fn as_hexwkb(&self, variant: impl Into<u8>) -> String = span_as_hexwkb(self.inner(), Into::<u8>::into(variant), &raw mut size_out) [sized size_out];
+
+    /// Return the Well-Known Text (WKT) representation of a span, the output of every span type, as #span_as_wkb writes its Well-Known Binary.
+    #[doc(alias = "span_out")]
+    fn as_text(&self) -> String = span_out(self.inner(), 15, &raw mut size_out) [sized size_out];
+
+    /// Return the bins of an integer span.
+    #[doc(alias = "intspan_bins")]
+    fn bins(&self, vsize: impl Into<i32>, vorigin: impl Into<i32>, border_inc: impl Into<bool>) -> Vec<IntSpan> = intspan_bins(self.inner(), Into::<i32>::into(vsize), Into::<i32>::into(vorigin), Into::<bool>::into(border_inc), &raw mut count) [block count];
+
+    /// Return an integer span with its bounds expanded/decreased by a value.
+    #[doc(alias = "intspan_expand")]
+    fn expand(&self, value: impl Into<i32>) -> Option<IntSpan> = intspan_expand(self.inner(), Into::<i32>::into(value));
+
+    /// Return a span from its Well-Known Binary (WKB) representation.
+    #[doc(alias = "span_from_wkb")]
+    fn from_binary(wkb: &[u8]) -> Result<IntSpan, ParseError> = span_from_wkb(wkb, wkb.len()) [read];
+
+    /// Return a span from its ASCII hex-encoded Well-Known Binary (WKB) representation.
+    #[doc(alias = "span_from_hexwkb")]
+    fn from_hexwkb(hexwkb: &str) -> Result<IntSpan, ParseError> = span_from_hexwkb(hexwkb) [read hexwkb];
+
+    /// Convert an integer into a span.
+    #[doc(alias = "int_to_span")]
+    fn from_int(i: impl Into<i32>) -> IntSpan = int_to_span(Into::<i32>::into(i));
+
+    /// Return an integer span from its Well-Known Text (WKT) representation.
+    #[doc(alias = "intspan_in")]
+    fn from_text(str: &str) -> Result<IntSpan, ParseError> = intspan_in(str) [read str];
+
+    /// Return the bin that contains an integer.
+    #[doc(alias = "intspan_get_bin")]
+    fn get_bin(value: impl Into<i32>, vsize: impl Into<i32>, vorigin: impl Into<i32>) -> IntSpan = intspan_get_bin(Into::<i32>::into(value), Into::<i32>::into(vsize), Into::<i32>::into(vorigin));
+
+    /// Return the 64-bit hash of a span using a seed.
+    #[doc(alias = "span_hash_extended")]
+    fn hash_extended(&self, seed: impl Into<u64>) -> u64 = span_hash_extended(self.inner(), Into::<u64>::into(seed));
+
+    /// Return the lower bound of an integer span.
+    #[doc(alias = "intspan_lower")]
+    fn lower(&self) -> i32 = intspan_lower(self.inner());
+
+    /// Return true if the lower bound of a span is inclusive.
+    #[doc(alias = "span_lower_inc")]
+    fn lower_inc(&self) -> bool = span_lower_inc(self.inner());
+
+    /// Return an integer span from the bounds.
+    #[doc(alias = "intspan_make")]
+    fn make(lower: impl Into<i32>, upper: impl Into<i32>, lower_inc: impl Into<bool>, upper_inc: impl Into<bool>) -> IntSpan = intspan_make(Into::<i32>::into(lower), Into::<i32>::into(upper), Into::<bool>::into(lower_inc), Into::<bool>::into(upper_inc));
+
+    /// Return the nearest approach distance between an integer span and a temporal box, the distance of the box of the span to the box.
+    #[doc(alias = "nad_intspan_tbox")]
+    fn nad(&self, bbox: &TBox) -> i32 = nad_intspan_tbox(self.inner(), bbox.inner());
+
+    /// Return an integer span scaled to a width.
+    #[doc(alias = "intspan_scale")]
+    fn scale(&self, width: impl Into<i32>) -> IntSpan = intspan_scale(self.inner(), Into::<i32>::into(width));
+
+    /// Return an integer span shifted by a value.
+    #[doc(alias = "intspan_shift")]
+    fn shift(&self, shift: impl Into<i32>) -> IntSpan = intspan_shift(self.inner(), Into::<i32>::into(shift));
+
+    /// Return an integer span shifted by a value and scaled to a width.
+    #[doc(alias = "intspan_shift_scale")]
+    fn shift_scale(&self, shift: impl Into<i32>, width: impl Into<i32>) -> IntSpan = intspan_shift_scale(self.inner(), Into::<i32>::into(shift), Into::<i32>::into(width));
+
+    /// Return the sort key of a span, the bytes whose unsigned byte order is the order of #span_cmp and whose byte equality is #span_eq.
+    #[doc(alias = "span_sortkey")]
+    fn sortkey(&self) -> Vec<u8> = span_sortkey(self.inner(), &raw mut size_out) [sized size_out];
+
+    /// Convert an integer span into a float span.
+    #[doc(alias = "intspan_to_floatspan")]
+    fn to_floatspan(&self) -> FloatSpan = intspan_to_floatspan(self.inner());
+
+    /// Convert a span into a span set.
+    #[doc(alias = "span_to_spanset")]
+    fn to_spanset(&self) -> IntSpanSet = span_to_spanset(self.inner());
+
+    /// Convert a number span into a temporal box.
+    #[doc(alias = "span_to_tbox")]
+    fn to_tbox(&self) -> TBox = span_to_tbox(self.inner());
+
+    /// Return the upper bound of an integer span.
+    #[doc(alias = "intspan_upper")]
+    fn upper(&self) -> i32 = intspan_upper(self.inner());
+
+    /// Return true if the upper bound of a span is inclusive.
+    #[doc(alias = "span_upper_inc")]
+    fn upper_inc(&self) -> bool = span_upper_inc(self.inner());
+
+    /// Return the width of an integer span.
+    #[doc(alias = "intspan_width")]
+    fn width(&self) -> i32 = intspan_width(self.inner());
+    }
+
     /// Return true if a span and a span set are adjacent.
     ///
     /// Over each operand type `ops::Adjacent` is implemented for.
@@ -75,67 +178,6 @@ impl IntSpan {
     pub fn adjacent<O: ops::Adjacent<IntSpan>>(&self, other: O) -> O::Output {
         // SAFETY: the pointer is the receiver's own value, alive for the call.
         unsafe { O::adjacent_of(self.inner(), other) }
-    }
-
-    /// Return the Well-Known Binary (WKB) representation of a span.
-    #[doc(alias = "span_as_wkb")]
-    pub fn as_binary(&self, variant: impl Into<u8>) -> Vec<u8> {
-        let mut size_out: usize = 0;
-        let result = unsafe {
-            meos_call!(meos_sys::span_as_wkb(
-                self.inner(),
-                variant.into(),
-                &raw mut size_out
-            ))
-        };
-        unsafe { crate::utils::take_meos_bytes(result, size_out) }
-    }
-
-    /// Return the ASCII hex-encoded Well-Known Binary (HexWKB) representation of a span.
-    #[doc(alias = "span_as_hexwkb")]
-    pub fn as_hexwkb(&self, variant: impl Into<u8>) -> String {
-        let mut size_out: usize = 0;
-        let result = unsafe {
-            meos_call!(meos_sys::span_as_hexwkb(
-                self.inner(),
-                variant.into(),
-                &raw mut size_out
-            ))
-        };
-        unsafe { crate::utils::take_meos_string(result, size_out) }
-            .expect("MEOS writes its text as UTF-8")
-    }
-
-    /// Return the Well-Known Text (WKT) representation of a span, the output of every span type, as #span_as_wkb writes its Well-Known Binary.
-    #[doc(alias = "span_out")]
-    pub fn as_text(&self) -> String {
-        let mut size_out: usize = 0;
-        let result = unsafe { meos_call!(meos_sys::span_out(self.inner(), 15, &raw mut size_out)) };
-        unsafe { crate::utils::take_meos_string(result, size_out) }
-            .expect("MEOS writes its text as UTF-8")
-    }
-
-    /// Return the bins of an integer span.
-    #[doc(alias = "intspan_bins")]
-    pub fn bins(
-        &self,
-        vsize: impl Into<i32>,
-        vorigin: impl Into<i32>,
-        border_inc: impl Into<bool>,
-    ) -> Vec<IntSpan> {
-        let mut count: i32 = 0;
-        IntSpan::from_block(
-            unsafe {
-                meos_call!(meos_sys::intspan_bins(
-                    self.inner(),
-                    vsize.into(),
-                    vorigin.into(),
-                    border_inc.into(),
-                    &raw mut count
-                ))
-            },
-            count,
-        )
     }
 
     /// Return true if a span is contained in a span set.
@@ -169,62 +211,6 @@ impl IntSpan {
         unsafe { O::distance_of(self.inner(), other) }
     }
 
-    /// Return an integer span with its bounds expanded/decreased by a value.
-    #[doc(alias = "intspan_expand")]
-    pub fn expand(&self, value: impl Into<i32>) -> Option<IntSpan> {
-        IntSpan::from_nullable(unsafe {
-            meos_call!(meos_sys::intspan_expand(self.inner(), value.into()))
-        })
-    }
-
-    /// Return a span from its Well-Known Binary (WKB) representation.
-    #[doc(alias = "span_from_wkb")]
-    pub fn from_binary(wkb: &[u8]) -> Result<IntSpan, ParseError> {
-        crate::read_with(|| unsafe { meos_sys::span_from_wkb(wkb.as_ptr(), wkb.len()) })
-            .map(IntSpan::from_inner)
-    }
-
-    /// Return a span from its ASCII hex-encoded Well-Known Binary (WKB) representation.
-    #[doc(alias = "span_from_hexwkb")]
-    pub fn from_hexwkb(hexwkb: &str) -> Result<IntSpan, ParseError> {
-        crate::read_text(hexwkb, |text| unsafe { meos_sys::span_from_hexwkb(text) })
-            .map(IntSpan::from_inner)
-    }
-
-    /// Convert an integer into a span.
-    #[doc(alias = "int_to_span")]
-    pub fn from_int(i: impl Into<i32>) -> IntSpan {
-        IntSpan::from_inner(unsafe { meos_call!(meos_sys::int_to_span(i.into())) })
-    }
-
-    /// Return an integer span from its Well-Known Text (WKT) representation.
-    #[doc(alias = "intspan_in")]
-    pub fn from_text(str: &str) -> Result<IntSpan, ParseError> {
-        crate::read_text(str, |text| unsafe { meos_sys::intspan_in(text) }).map(IntSpan::from_inner)
-    }
-
-    /// Return the bin that contains an integer.
-    #[doc(alias = "intspan_get_bin")]
-    pub fn get_bin(
-        value: impl Into<i32>,
-        vsize: impl Into<i32>,
-        vorigin: impl Into<i32>,
-    ) -> IntSpan {
-        IntSpan::from_inner(unsafe {
-            meos_call!(meos_sys::intspan_get_bin(
-                value.into(),
-                vsize.into(),
-                vorigin.into()
-            ))
-        })
-    }
-
-    /// Return the 64-bit hash of a span using a seed.
-    #[doc(alias = "span_hash_extended")]
-    pub fn hash_extended(&self, seed: impl Into<u64>) -> u64 {
-        unsafe { meos_call!(meos_sys::span_hash_extended(self.inner(), seed.into())) }
-    }
-
     /// Return the intersection of a span and a set.
     ///
     /// Over each operand type `ops::Intersection` is implemented for.
@@ -248,36 +234,6 @@ impl IntSpan {
         unsafe { O::left_of(self.inner(), other) }
     }
 
-    /// Return the lower bound of an integer span.
-    #[doc(alias = "intspan_lower")]
-    pub fn lower(&self) -> i32 {
-        unsafe { meos_call!(meos_sys::intspan_lower(self.inner())) }
-    }
-
-    /// Return true if the lower bound of a span is inclusive.
-    #[doc(alias = "span_lower_inc")]
-    pub fn lower_inc(&self) -> bool {
-        unsafe { meos_call!(meos_sys::span_lower_inc(self.inner())) }
-    }
-
-    /// Return an integer span from the bounds.
-    #[doc(alias = "intspan_make")]
-    pub fn make(
-        lower: impl Into<i32>,
-        upper: impl Into<i32>,
-        lower_inc: impl Into<bool>,
-        upper_inc: impl Into<bool>,
-    ) -> IntSpan {
-        IntSpan::from_inner(unsafe {
-            meos_call!(meos_sys::intspan_make(
-                lower.into(),
-                upper.into(),
-                lower_inc.into(),
-                upper_inc.into()
-            ))
-        })
-    }
-
     /// Return the difference of a span and a set.
     ///
     /// Over each operand type `ops::Minus` is implemented for.
@@ -288,12 +244,6 @@ impl IntSpan {
     pub fn minus<O: ops::Minus<IntSpan>>(&self, other: O) -> O::Output {
         // SAFETY: the pointer is the receiver's own value, alive for the call.
         unsafe { O::minus_of(self.inner(), other) }
-    }
-
-    /// Return the nearest approach distance between an integer span and a temporal box, the distance of the box of the span to the box.
-    #[doc(alias = "nad_intspan_tbox")]
-    pub fn nad(&self, bbox: &TBox) -> i32 {
-        unsafe { meos_call!(meos_sys::nad_intspan_tbox(self.inner(), bbox.inner())) }
     }
 
     /// Return true if a span and a span set overlap.
@@ -339,60 +289,6 @@ impl IntSpan {
         unsafe { O::right_of(self.inner(), other) }
     }
 
-    /// Return an integer span scaled to a width.
-    #[doc(alias = "intspan_scale")]
-    pub fn scale(&self, width: impl Into<i32>) -> IntSpan {
-        IntSpan::from_inner(unsafe {
-            meos_call!(meos_sys::intspan_scale(self.inner(), width.into()))
-        })
-    }
-
-    /// Return an integer span shifted by a value.
-    #[doc(alias = "intspan_shift")]
-    pub fn shift(&self, shift: impl Into<i32>) -> IntSpan {
-        IntSpan::from_inner(unsafe {
-            meos_call!(meos_sys::intspan_shift(self.inner(), shift.into()))
-        })
-    }
-
-    /// Return an integer span shifted by a value and scaled to a width.
-    #[doc(alias = "intspan_shift_scale")]
-    pub fn shift_scale(&self, shift: impl Into<i32>, width: impl Into<i32>) -> IntSpan {
-        IntSpan::from_inner(unsafe {
-            meos_call!(meos_sys::intspan_shift_scale(
-                self.inner(),
-                shift.into(),
-                width.into()
-            ))
-        })
-    }
-
-    /// Return the sort key of a span, the bytes whose unsigned byte order is the order of #span_cmp and whose byte equality is #span_eq.
-    #[doc(alias = "span_sortkey")]
-    pub fn sortkey(&self) -> Vec<u8> {
-        let mut size_out: usize = 0;
-        let result = unsafe { meos_call!(meos_sys::span_sortkey(self.inner(), &raw mut size_out)) };
-        unsafe { crate::utils::take_meos_bytes(result, size_out) }
-    }
-
-    /// Convert an integer span into a float span.
-    #[doc(alias = "intspan_to_floatspan")]
-    pub fn to_floatspan(&self) -> FloatSpan {
-        FloatSpan::from_inner(unsafe { meos_call!(meos_sys::intspan_to_floatspan(self.inner())) })
-    }
-
-    /// Convert a span into a span set.
-    #[doc(alias = "span_to_spanset")]
-    pub fn to_spanset(&self) -> IntSpanSet {
-        IntSpanSet::from_inner(unsafe { meos_call!(meos_sys::span_to_spanset(self.inner())) })
-    }
-
-    /// Convert a number span into a temporal box.
-    #[doc(alias = "span_to_tbox")]
-    pub fn to_tbox(&self) -> TBox {
-        TBox::from_inner(unsafe { meos_call!(meos_sys::span_to_tbox(self.inner())) })
-    }
-
     /// Return the union of a span and a set.
     ///
     /// Over each operand type `ops::Union` is implemented for.
@@ -404,23 +300,12 @@ impl IntSpan {
         // SAFETY: the pointer is the receiver's own value, alive for the call.
         unsafe { O::union_of(self.inner(), other) }
     }
+}
 
-    /// Return the upper bound of an integer span.
-    #[doc(alias = "intspan_upper")]
-    pub fn upper(&self) -> i32 {
-        unsafe { meos_call!(meos_sys::intspan_upper(self.inner())) }
-    }
-
-    /// Return true if the upper bound of a span is inclusive.
-    #[doc(alias = "span_upper_inc")]
-    pub fn upper_inc(&self) -> bool {
-        unsafe { meos_call!(meos_sys::span_upper_inc(self.inner())) }
-    }
-
-    /// Return the width of an integer span.
-    #[doc(alias = "intspan_width")]
-    pub fn width(&self) -> i32 {
-        unsafe { meos_call!(meos_sys::intspan_width(self.inner())) }
+impl crate::call::FromPtr for IntSpan {
+    type C = meos_sys::Span;
+    fn from_ptr(ptr: *mut meos_sys::Span) -> Self {
+        Self::from_inner(ptr)
     }
 }
 
@@ -477,5 +362,12 @@ impl IntSpan {
             .collect();
         unsafe { meos_sys::meos_free(block.cast::<c_void>()) };
         values
+    }
+}
+
+impl crate::call::FromBlock for IntSpan {
+    type C = meos_sys::Span;
+    fn read_block(block: *mut meos_sys::Span, count: i32) -> Vec<Self> {
+        Self::from_block(block, count)
     }
 }

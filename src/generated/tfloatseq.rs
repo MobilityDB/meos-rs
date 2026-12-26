@@ -32,34 +32,20 @@ use crate::TFloatSequence;
 
 /// The members the catalog gives TFloatSeq, as methods of each Rust type `$t` of the class.
 macro_rules! tfloatseq_members {
-    ($t:ty) => {
-        impl $t {
-            /// Return a temporal float discrete sequence from a float and a timestamptz set.
-            #[doc(alias = "tfloatseq_from_base_tstzset")]
-            pub fn from_base_tstzset(d: impl Into<f64>, s: &TsTzSet) -> TFloatSequence {
-                <TFloatSequence as crate::TSequence>::from_inner(unsafe {
-                    meos_call!(meos_sys::tfloatseq_from_base_tstzset(d.into(), s.inner()))
-                })
-            }
+($t:ty) => {
+impl $t {
+methods! {
 
-            /// Return a temporal float sequence from a float and a timestamptz span.
-            #[doc(alias = "tfloatseq_from_base_tstzspan")]
-            pub fn from_base_tstzspan(
-                d: impl Into<f64>,
-                s: &TsTzSpan,
-                interp: &str,
-            ) -> TFloatSequence {
-                let interp = std::ffi::CString::new(interp).expect("a C string holds no NUL");
-                <TFloatSequence as crate::TSequence>::from_inner(unsafe {
-                    meos_call!(meos_sys::tfloatseq_from_base_tstzspan(
-                        d.into(),
-                        s.inner(),
-                        meos_sys::interptype_from_string(interp.as_ptr())
-                    ))
-                })
-            }
-        }
-    };
+/// Return a temporal float discrete sequence from a float and a timestamptz set.
+#[doc(alias = "tfloatseq_from_base_tstzset")]
+fn from_base_tstzset(d: impl Into<f64>, s: &TsTzSet) -> TFloatSequence = tfloatseq_from_base_tstzset(Into::<f64>::into(d), s.inner());
+
+/// Return a temporal float sequence from a float and a timestamptz span.
+#[doc(alias = "tfloatseq_from_base_tstzspan")]
+fn from_base_tstzspan(d: impl Into<f64>, s: &TsTzSpan, interp: &str) -> TFloatSequence = tfloatseq_from_base_tstzspan(Into::<f64>::into(d), s.inner(), meos!(@call interptype_from_string(interp)));
+}
+}
+};
 }
 
 tfloatseq_members!(TFloatSequence);

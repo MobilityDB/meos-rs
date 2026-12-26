@@ -67,402 +67,202 @@ impl TPCBox {
         ptr::NonNull::new(inner).map(|inner| Self { inner })
     }
 
+    methods! {
+
     /// Return @p true if box1 is strictly above box2 (Y-axis).
     #[doc(alias = "above_tpcbox_tpcbox")]
-    pub fn above(&self, box2: &TPCBox) -> bool {
-        unsafe { meos_call!(meos_sys::above_tpcbox_tpcbox(self.inner(), box2.inner())) }
-    }
+    fn above(&self, box2: &TPCBox) -> bool = above_tpcbox_tpcbox(self.inner(), box2.inner());
 
     /// Return @p true if two TPCBox values touch but do not overlap.
     #[doc(alias = "adjacent_tpcbox_tpcbox")]
-    pub fn adjacent(&self, box2: &TPCBox) -> bool {
-        unsafe { meos_call!(meos_sys::adjacent_tpcbox_tpcbox(self.inner(), box2.inner())) }
-    }
+    fn adjacent(&self, box2: &TPCBox) -> bool = adjacent_tpcbox_tpcbox(self.inner(), box2.inner());
 
     /// Return @p true if box1 is strictly after box2 in time.
     #[doc(alias = "after_tpcbox_tpcbox")]
-    pub fn after(&self, box2: &TPCBox) -> bool {
-        unsafe { meos_call!(meos_sys::after_tpcbox_tpcbox(self.inner(), box2.inner())) }
-    }
+    fn after(&self, box2: &TPCBox) -> bool = after_tpcbox_tpcbox(self.inner(), box2.inner());
 
     /// Return the Well-Known Binary (WKB) representation of a TPCBox.
     #[doc(alias = "tpcbox_as_wkb")]
-    pub fn as_binary(&self, variant: impl Into<u8>) -> Vec<u8> {
-        let mut size_out: usize = 0;
-        let result = unsafe {
-            meos_call!(meos_sys::tpcbox_as_wkb(
-                self.inner(),
-                variant.into(),
-                &raw mut size_out
-            ))
-        };
-        unsafe { crate::utils::take_meos_bytes(result, size_out) }
-    }
+    fn as_binary(&self, variant: impl Into<u8>) -> Vec<u8> = tpcbox_as_wkb(self.inner(), Into::<u8>::into(variant), &raw mut size_out) [sized size_out];
 
     /// Return the Extended Well-Known Binary (EWKB) representation of a point cloud box.
     #[doc(alias = "tpcbox_as_ewkb")]
-    pub fn as_ewkb(&self, variant: impl Into<u8>) -> Vec<u8> {
-        let mut size_out: usize = 0;
-        let result = unsafe {
-            meos_call!(meos_sys::tpcbox_as_ewkb(
-                self.inner(),
-                variant.into(),
-                &raw mut size_out
-            ))
-        };
-        unsafe { crate::utils::take_meos_bytes(result, size_out) }
-    }
+    fn as_ewkb(&self, variant: impl Into<u8>) -> Vec<u8> = tpcbox_as_ewkb(self.inner(), Into::<u8>::into(variant), &raw mut size_out) [sized size_out];
 
     /// Return the Extended Well-Known Text (EWKT) representation of a TPCBox, its text prefixed with its SRID.
     #[doc(alias = "tpcbox_out")]
-    pub fn as_ewkt(&self, maxdd: impl Into<i32>) -> String {
-        let mut size_out: usize = 0;
-        let result = unsafe {
-            meos_call!(meos_sys::tpcbox_out(
-                self.inner(),
-                maxdd.into(),
-                &raw mut size_out
-            ))
-        };
-        unsafe { crate::utils::take_meos_string(result, size_out) }
-            .expect("MEOS writes its text as UTF-8")
-    }
+    fn as_ewkt(&self, maxdd: impl Into<i32>) -> String = tpcbox_out(self.inner(), Into::<i32>::into(maxdd), &raw mut size_out) [sized size_out];
 
     /// Return the ASCII hex-encoded Extended Well-Known Binary (HexEWKB) representation of a point cloud box.
     #[doc(alias = "tpcbox_as_hexewkb")]
-    pub fn as_hexewkb(&self, variant: impl Into<u8>) -> String {
-        let mut size_out: usize = 0;
-        let result = unsafe {
-            meos_call!(meos_sys::tpcbox_as_hexewkb(
-                self.inner(),
-                variant.into(),
-                &raw mut size_out
-            ))
-        };
-        unsafe { crate::utils::take_meos_string(result, size_out) }
-            .expect("MEOS writes its text as UTF-8")
-    }
+    fn as_hexewkb(&self, variant: impl Into<u8>) -> String = tpcbox_as_hexewkb(self.inner(), Into::<u8>::into(variant), &raw mut size_out) [sized size_out];
 
     /// Return the ASCII hex-encoded Well-Known Binary (HexWKB) representation of a TPCBox.
     #[doc(alias = "tpcbox_as_hexwkb")]
-    pub fn as_hexwkb(&self, variant: impl Into<u8>) -> String {
-        let mut size_out: usize = 0;
-        let result = unsafe {
-            meos_call!(meos_sys::tpcbox_as_hexwkb(
-                self.inner(),
-                variant.into(),
-                &raw mut size_out
-            ))
-        };
-        unsafe { crate::utils::take_meos_string(result, size_out) }
-            .expect("MEOS writes its text as UTF-8")
-    }
+    fn as_hexwkb(&self, variant: impl Into<u8>) -> String = tpcbox_as_hexwkb(self.inner(), Into::<u8>::into(variant), &raw mut size_out) [sized size_out];
 
     /// Return the Well-Known Text (WKT) representation of a TPCBox, its text without its SRID, as #stbox_as_text writes a spatiotemporal box.
     #[doc(alias = "tpcbox_as_text")]
-    pub fn as_text(&self, maxdd: impl Into<i32>) -> String {
-        let mut size_out: usize = 0;
-        let result = unsafe {
-            meos_call!(meos_sys::tpcbox_as_text(
-                self.inner(),
-                maxdd.into(),
-                &raw mut size_out
-            ))
-        };
-        unsafe { crate::utils::take_meos_string(result, size_out) }
-            .expect("MEOS writes its text as UTF-8")
-    }
+    fn as_text(&self, maxdd: impl Into<i32>) -> String = tpcbox_as_text(self.inner(), Into::<i32>::into(maxdd), &raw mut size_out) [sized size_out];
 
     /// Return @p true if box1 is strictly behind box2 (Z-axis).
     #[doc(alias = "back_tpcbox_tpcbox")]
-    pub fn back(&self, box2: &TPCBox) -> bool {
-        unsafe { meos_call!(meos_sys::back_tpcbox_tpcbox(self.inner(), box2.inner())) }
-    }
+    fn back(&self, box2: &TPCBox) -> bool = back_tpcbox_tpcbox(self.inner(), box2.inner());
 
     /// Return @p true if box1 is strictly before box2 in time.
     #[doc(alias = "before_tpcbox_tpcbox")]
-    pub fn before(&self, box2: &TPCBox) -> bool {
-        unsafe { meos_call!(meos_sys::before_tpcbox_tpcbox(self.inner(), box2.inner())) }
-    }
+    fn before(&self, box2: &TPCBox) -> bool = before_tpcbox_tpcbox(self.inner(), box2.inner());
 
     /// Return @p true if box1 is strictly below box2 (Y-axis).
     #[doc(alias = "below_tpcbox_tpcbox")]
-    pub fn below(&self, box2: &TPCBox) -> bool {
-        unsafe { meos_call!(meos_sys::below_tpcbox_tpcbox(self.inner(), box2.inner())) }
-    }
+    fn below(&self, box2: &TPCBox) -> bool = below_tpcbox_tpcbox(self.inner(), box2.inner());
 
     /// Return @p true if the first TPCBox is contained in the second.
     #[doc(alias = "contained_tpcbox_tpcbox")]
-    pub fn contained(&self, box2: &TPCBox) -> bool {
-        unsafe {
-            meos_call!(meos_sys::contained_tpcbox_tpcbox(
-                self.inner(),
-                box2.inner()
-            ))
-        }
-    }
+    fn contained(&self, box2: &TPCBox) -> bool = contained_tpcbox_tpcbox(self.inner(), box2.inner());
 
     /// Return @p true if the first TPCBox contains the second.
     #[doc(alias = "contains_tpcbox_tpcbox")]
-    pub fn contains(&self, box2: &TPCBox) -> bool {
-        unsafe { meos_call!(meos_sys::contains_tpcbox_tpcbox(self.inner(), box2.inner())) }
-    }
+    fn contains(&self, box2: &TPCBox) -> bool = contains_tpcbox_tpcbox(self.inner(), box2.inner());
 
     /// Return a TPCBox from its Well-Known Binary (WKB) representation.
     #[doc(alias = "tpcbox_from_wkb")]
-    pub fn from_binary(wkb: &[u8]) -> Result<TPCBox, ParseError> {
-        crate::read_with(|| unsafe { meos_sys::tpcbox_from_wkb(wkb.as_ptr(), wkb.len()) })
-            .map(TPCBox::from_inner)
-    }
+    fn from_binary(wkb: &[u8]) -> Result<TPCBox, ParseError> = tpcbox_from_wkb(wkb, wkb.len()) [read];
 
     /// Return a TPCBox from its ASCII hex-encoded Well-Known Binary (HexWKB) representation.
     #[doc(alias = "tpcbox_from_hexwkb")]
-    pub fn from_hexwkb(hexwkb: &str) -> Result<TPCBox, ParseError> {
-        crate::read_text(hexwkb, |text| unsafe { meos_sys::tpcbox_from_hexwkb(text) })
-            .map(TPCBox::from_inner)
-    }
+    fn from_hexwkb(hexwkb: &str) -> Result<TPCBox, ParseError> = tpcbox_from_hexwkb(hexwkb) [read hexwkb];
 
     /// Return a TPCBox from its Well-Known Text (WKT) representation.
     #[doc(alias = "tpcbox_in")]
-    pub fn from_text(str: &str) -> Result<TPCBox, ParseError> {
-        crate::read_text(str, |text| unsafe { meos_sys::tpcbox_in(text) }).map(TPCBox::from_inner)
-    }
+    fn from_text(str: &str) -> Result<TPCBox, ParseError> = tpcbox_in(str) [read str];
 
     /// Return @p true if box1 is strictly in front of box2 (Z-axis).
     #[doc(alias = "front_tpcbox_tpcbox")]
-    pub fn front(&self, box2: &TPCBox) -> bool {
-        unsafe { meos_call!(meos_sys::front_tpcbox_tpcbox(self.inner(), box2.inner())) }
-    }
+    fn front(&self, box2: &TPCBox) -> bool = front_tpcbox_tpcbox(self.inner(), box2.inner());
 
     /// Return @p true if a TPCBox is in a geographic SRID.
     #[doc(alias = "tpcbox_geodetic")]
-    pub fn geodetic(&self) -> bool {
-        unsafe { meos_call!(meos_sys::tpcbox_geodetic(self.inner())) }
-    }
+    fn geodetic(&self) -> bool = tpcbox_geodetic(self.inner());
 
     /// Return @p true if a TPCBox has its T (time) dimension set.
     #[doc(alias = "tpcbox_hast")]
-    pub fn has_t(&self) -> bool {
-        unsafe { meos_call!(meos_sys::tpcbox_hast(self.inner())) }
-    }
+    fn has_t(&self) -> bool = tpcbox_hast(self.inner());
 
     /// Return @p true if a TPCBox has its X dimension set.
     #[doc(alias = "tpcbox_hasx")]
-    pub fn has_x(&self) -> bool {
-        unsafe { meos_call!(meos_sys::tpcbox_hasx(self.inner())) }
-    }
+    fn has_x(&self) -> bool = tpcbox_hasx(self.inner());
 
     /// Return @p true if a TPCBox has its Z dimension set.
     #[doc(alias = "tpcbox_hasz")]
-    pub fn has_z(&self) -> bool {
-        unsafe { meos_call!(meos_sys::tpcbox_hasz(self.inner())) }
-    }
+    fn has_z(&self) -> bool = tpcbox_hasz(self.inner());
 
     /// Return the intersection of two TPCBoxes, or NULL if disjoint.
     #[doc(alias = "intersection_tpcbox_tpcbox")]
-    pub fn intersection(&self, box2: &TPCBox) -> Option<TPCBox> {
-        TPCBox::from_nullable(unsafe {
-            meos_call!(meos_sys::intersection_tpcbox_tpcbox(
-                self.inner(),
-                box2.inner()
-            ))
-        })
-    }
+    fn intersection(&self, box2: &TPCBox) -> Option<TPCBox> = intersection_tpcbox_tpcbox(self.inner(), box2.inner());
 
     /// Return @p true if box1 is strictly left of box2 (X-axis).
     #[doc(alias = "left_tpcbox_tpcbox")]
-    pub fn left(&self, box2: &TPCBox) -> bool {
-        unsafe { meos_call!(meos_sys::left_tpcbox_tpcbox(self.inner(), box2.inner())) }
-    }
+    fn left(&self, box2: &TPCBox) -> bool = left_tpcbox_tpcbox(self.inner(), box2.inner());
 
     /// Return the nearest-approach distance between two TPCBox values.
     #[doc(alias = "nad_tpcbox_tpcbox")]
-    pub fn nad(&self, box2: &TPCBox) -> Option<f64> {
-        Some(unsafe { meos_call!(meos_sys::nad_tpcbox_tpcbox(self.inner(), box2.inner())) })
-            .filter(|r| !meos_sys::no_answer::nad_tpcbox_tpcbox(*r))
-    }
+    fn nad(&self, box2: &TPCBox) -> Option<f64> = nad_tpcbox_tpcbox(self.inner(), box2.inner()) [no_answer];
 
     /// Return @p true if box1 does not extend below box2.
     #[doc(alias = "overabove_tpcbox_tpcbox")]
-    pub fn overabove(&self, box2: &TPCBox) -> bool {
-        unsafe {
-            meos_call!(meos_sys::overabove_tpcbox_tpcbox(
-                self.inner(),
-                box2.inner()
-            ))
-        }
-    }
+    fn overabove(&self, box2: &TPCBox) -> bool = overabove_tpcbox_tpcbox(self.inner(), box2.inner());
 
     /// Return @p true if box1 does not extend before box2 in time.
     #[doc(alias = "overafter_tpcbox_tpcbox")]
-    pub fn overafter(&self, box2: &TPCBox) -> bool {
-        unsafe {
-            meos_call!(meos_sys::overafter_tpcbox_tpcbox(
-                self.inner(),
-                box2.inner()
-            ))
-        }
-    }
+    fn overafter(&self, box2: &TPCBox) -> bool = overafter_tpcbox_tpcbox(self.inner(), box2.inner());
 
     /// Return @p true if box1 does not extend in front of box2.
     #[doc(alias = "overback_tpcbox_tpcbox")]
-    pub fn overback(&self, box2: &TPCBox) -> bool {
-        unsafe { meos_call!(meos_sys::overback_tpcbox_tpcbox(self.inner(), box2.inner())) }
-    }
+    fn overback(&self, box2: &TPCBox) -> bool = overback_tpcbox_tpcbox(self.inner(), box2.inner());
 
     /// Return @p true if box1 does not extend after box2 in time.
     #[doc(alias = "overbefore_tpcbox_tpcbox")]
-    pub fn overbefore(&self, box2: &TPCBox) -> bool {
-        unsafe {
-            meos_call!(meos_sys::overbefore_tpcbox_tpcbox(
-                self.inner(),
-                box2.inner()
-            ))
-        }
-    }
+    fn overbefore(&self, box2: &TPCBox) -> bool = overbefore_tpcbox_tpcbox(self.inner(), box2.inner());
 
     /// Return @p true if box1 does not extend above box2.
     #[doc(alias = "overbelow_tpcbox_tpcbox")]
-    pub fn overbelow(&self, box2: &TPCBox) -> bool {
-        unsafe {
-            meos_call!(meos_sys::overbelow_tpcbox_tpcbox(
-                self.inner(),
-                box2.inner()
-            ))
-        }
-    }
+    fn overbelow(&self, box2: &TPCBox) -> bool = overbelow_tpcbox_tpcbox(self.inner(), box2.inner());
 
     /// Return @p true if box1 does not extend behind box2.
     #[doc(alias = "overfront_tpcbox_tpcbox")]
-    pub fn overfront(&self, box2: &TPCBox) -> bool {
-        unsafe {
-            meos_call!(meos_sys::overfront_tpcbox_tpcbox(
-                self.inner(),
-                box2.inner()
-            ))
-        }
-    }
+    fn overfront(&self, box2: &TPCBox) -> bool = overfront_tpcbox_tpcbox(self.inner(), box2.inner());
 
     /// Return @p true if two TPCBox values overlap.
     #[doc(alias = "overlaps_tpcbox_tpcbox")]
-    pub fn overlaps(&self, box2: &TPCBox) -> bool {
-        unsafe { meos_call!(meos_sys::overlaps_tpcbox_tpcbox(self.inner(), box2.inner())) }
-    }
+    fn overlaps(&self, box2: &TPCBox) -> bool = overlaps_tpcbox_tpcbox(self.inner(), box2.inner());
 
     /// Return @p true if box1 does not extend to the right of box2.
     #[doc(alias = "overleft_tpcbox_tpcbox")]
-    pub fn overleft(&self, box2: &TPCBox) -> bool {
-        unsafe { meos_call!(meos_sys::overleft_tpcbox_tpcbox(self.inner(), box2.inner())) }
-    }
+    fn overleft(&self, box2: &TPCBox) -> bool = overleft_tpcbox_tpcbox(self.inner(), box2.inner());
 
     /// Return @p true if box1 does not extend to the left of box2.
     #[doc(alias = "overright_tpcbox_tpcbox")]
-    pub fn overright(&self, box2: &TPCBox) -> bool {
-        unsafe {
-            meos_call!(meos_sys::overright_tpcbox_tpcbox(
-                self.inner(),
-                box2.inner()
-            ))
-        }
-    }
+    fn overright(&self, box2: &TPCBox) -> bool = overright_tpcbox_tpcbox(self.inner(), box2.inner());
 
     /// Return the pgPointCloud schema id (pcid) of a TPCBox.
     #[doc(alias = "tpcbox_pcid")]
-    pub fn pcid(&self) -> u32 {
-        unsafe { meos_call!(meos_sys::tpcbox_pcid(self.inner())) }
-    }
+    fn pcid(&self) -> u32 = tpcbox_pcid(self.inner());
 
     /// Return @p true if box1 is strictly right of box2 (X-axis).
     #[doc(alias = "right_tpcbox_tpcbox")]
-    pub fn right(&self, box2: &TPCBox) -> bool {
-        unsafe { meos_call!(meos_sys::right_tpcbox_tpcbox(self.inner(), box2.inner())) }
-    }
+    fn right(&self, box2: &TPCBox) -> bool = right_tpcbox_tpcbox(self.inner(), box2.inner());
 
     /// Return a tpcbox with coordinate bounds rounded to a given number of decimal digits.
     #[doc(alias = "tpcbox_round")]
-    pub fn round(&self, maxdd: impl Into<i32>) -> Option<TPCBox> {
-        TPCBox::from_nullable(unsafe {
-            meos_call!(meos_sys::tpcbox_round(self.inner(), maxdd.into()))
-        })
-    }
+    fn round(&self, maxdd: impl Into<i32>) -> Option<TPCBox> = tpcbox_round(self.inner(), Into::<i32>::into(maxdd));
 
     /// Return @p true if two TPCBox values are equal in the common dimensions.
     #[doc(alias = "same_tpcbox_tpcbox")]
-    pub fn same(&self, box2: &TPCBox) -> bool {
-        unsafe { meos_call!(meos_sys::same_tpcbox_tpcbox(self.inner(), box2.inner())) }
-    }
+    fn same(&self, box2: &TPCBox) -> bool = same_tpcbox_tpcbox(self.inner(), box2.inner());
 
     /// Return the sort key of a point cloud box.
     #[doc(alias = "tpcbox_sortkey")]
-    pub fn sortkey(&self) -> Vec<u8> {
-        let mut size_out: usize = 0;
-        let result =
-            unsafe { meos_call!(meos_sys::tpcbox_sortkey(self.inner(), &raw mut size_out)) };
-        unsafe { crate::utils::take_meos_bytes(result, size_out) }
-    }
+    fn sortkey(&self) -> Vec<u8> = tpcbox_sortkey(self.inner(), &raw mut size_out) [sized size_out];
 
     /// Return the SRID of a TPCBox.
     #[doc(alias = "tpcbox_srid")]
-    pub fn srid(&self) -> i32 {
-        unsafe { meos_call!(meos_sys::tpcbox_srid(self.inner())) }
-    }
+    fn srid(&self) -> i32 = tpcbox_srid(self.inner());
 
     /// Return in the last argument the maximum T value of a TPCBox.
     #[doc(alias = "tpcbox_tmax")]
-    pub fn t_max(&self) -> Option<DateTime<Utc>> {
-        let mut result: meos_sys::TimestampTz = 0;
-        unsafe { meos_call!(meos_sys::tpcbox_tmax(self.inner(), &raw mut result)) }
-            .then(|| crate::utils::from_meos_timestamp(result))
-    }
+    fn t_max(&self) -> Option<DateTime<Utc>> = tpcbox_tmax(self.inner(), &raw mut result) [found result];
 
     /// Return in the last argument whether the maximum T value of a TPCBox is inclusive.
     #[doc(alias = "tpcbox_tmax_inc")]
-    pub fn t_max_inc(&self) -> Option<bool> {
-        let mut result: bool = Default::default();
-        unsafe { meos_call!(meos_sys::tpcbox_tmax_inc(self.inner(), &raw mut result)) }
-            .then_some(result)
-    }
+    fn t_max_inc(&self) -> Option<bool> = tpcbox_tmax_inc(self.inner(), &raw mut result) [found result];
 
     /// Return in the last argument the minimum T value of a TPCBox.
     #[doc(alias = "tpcbox_tmin")]
-    pub fn t_min(&self) -> Option<DateTime<Utc>> {
-        let mut result: meos_sys::TimestampTz = 0;
-        unsafe { meos_call!(meos_sys::tpcbox_tmin(self.inner(), &raw mut result)) }
-            .then(|| crate::utils::from_meos_timestamp(result))
-    }
+    fn t_min(&self) -> Option<DateTime<Utc>> = tpcbox_tmin(self.inner(), &raw mut result) [found result];
 
     /// Return in the last argument whether the minimum T value of a TPCBox is inclusive.
     #[doc(alias = "tpcbox_tmin_inc")]
-    pub fn t_min_inc(&self) -> Option<bool> {
-        let mut result: bool = Default::default();
-        unsafe { meos_call!(meos_sys::tpcbox_tmin_inc(self.inner(), &raw mut result)) }
-            .then_some(result)
-    }
+    fn t_min_inc(&self) -> Option<bool> = tpcbox_tmin_inc(self.inner(), &raw mut result) [found result];
 
     /// Project a TPCBox to a STBox by dropping the pcid.
     #[doc(alias = "tpcbox_to_stbox")]
-    pub fn to_stbox(&self) -> STBox {
-        STBox::from_inner(unsafe { meos_call!(meos_sys::tpcbox_to_stbox(self.inner())) })
-    }
+    fn to_stbox(&self) -> STBox = tpcbox_to_stbox(self.inner());
 
     /// Return a TPCBox transformed into the schema of another pcid, which states the target SRID.
     #[doc(alias = "tpcbox_transform")]
-    pub fn transform(&self, pcid: impl Into<u32>) -> Option<TPCBox> {
-        TPCBox::from_nullable(unsafe {
-            meos_call!(meos_sys::tpcbox_transform(self.inner(), pcid.into()))
-        })
-    }
+    fn transform(&self, pcid: impl Into<u32>) -> Option<TPCBox> = tpcbox_transform(self.inner(), Into::<u32>::into(pcid));
 
     /// Return the union of two TPCBoxes.
     #[doc(alias = "union_tpcbox_tpcbox")]
-    pub fn union(&self, box2: &TPCBox, strict: bool) -> Option<TPCBox> {
-        TPCBox::from_nullable(unsafe {
-            meos_call!(meos_sys::union_tpcbox_tpcbox(
-                self.inner(),
-                box2.inner(),
-                strict
-            ))
-        })
+    fn union(&self, box2: &TPCBox, strict: bool) -> Option<TPCBox> = union_tpcbox_tpcbox(self.inner(), box2.inner(), strict);
+    }
+}
+
+impl crate::call::FromPtr for TPCBox {
+    type C = meos_sys::TPCBox;
+    fn from_ptr(ptr: *mut meos_sys::TPCBox) -> Self {
+        Self::from_inner(ptr)
     }
 }
 

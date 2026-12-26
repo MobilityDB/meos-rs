@@ -30,7 +30,10 @@
 The catalog's ``objectModel`` assigns every public MEOS function to the class it
 is a member of. This generator projects the classes of the families listed in
 #FAMILIES onto Rust: one struct per concrete class, owning the MEOS value it
-points to, and one method per member, calling the meos-sys function behind it.
+points to, and one method per member, calling the meos-sys function behind it. Each
+method is one line of the crate's `methods!` (src/call.rs): its Rust signature, then
+the call, whose arguments and answer the crate's `Arg`, `Pass` and `Answer` convert by
+their types, so the generator writes no body and the compiler checks every line.
 MEOS.NET's tools/objectgen.py and PyMEOS's tools/oo_codegen/classgen.py project
 the same model; the rules below are theirs, read for Rust.
 
@@ -366,14 +369,14 @@ class Method:
         self.function = function
         self.receiver = False         # takes &self
         self.params: list[tuple[str, str]] = []  # (name, Rust type) beyond the receiver
-        self.prelude: list[str] = []  # statements before the call
-        self.args: list[str] = []     # the C call's arguments
+        self.args: list[str] = []     # the C call's arguments, each an expression `meos!` passes
         self.text: str | None = None  # the parameter of a text a constructor reads
         self.bytes = False            # a constructor reading a byte slice
         self.ret = "()"
-        self.wrap = "{}"              # the answer as an expression of the call's result
+        self.form: str | None = None  # the form of `meos!` reading the answer (`sized size_out`)
+        self.cast: str | None = None  # the C type the receiver's pointer is cast to
         self.operand: tuple[str, str] | None = None  # (name, Rust type) of an operator's other operand
-        self.out: tuple[str, str, str] | None = None  # (variable, Rust type, answer) of a value written to an out-parameter
+        self.out: tuple[str, str] | None = None  # (variable, Rust type) of a value written to an out-parameter
 
 
 class Generator:
@@ -394,6 +397,8 @@ class Generator:
         # The names each Rust type is given, so that a subtype class does not give its
         # struct a name the family gives it.
         self.given: dict[str, set[str]] = defaultdict(set)
+        # The classes some member answers a block of, which `crate::call::FromBlock` reads.
+        self.blocks: set[str] = set()
 
     def defer(self, cls: str, entry: dict, reason: str) -> None:
         self.ledger.append((f"{cls}.{snake(entry['ooName'])} {entry['function']}", reason))
@@ -447,9 +452,14 @@ class Generator:
         if value in ("true", "false"):
             return value
         if value == "NULL" and c.endswith(" *"):
-            return "std::ptr::null()" if const else "std::ptr::null_mut()"
+            # A null pointer of the C type, which `Pass` hands on as itself.
+            pointee = f"meos_sys::{c[:-2].strip()}"
+            return f"std::ptr::null::<{pointee}>()" if const else f"std::ptr::null_mut::<{pointee}>()"
         if re.fullmatch(r"-?\d+(\.\d+)?", value):
-            return value + ".0" if c in ("double", "float") and "." not in value else value
+            # A number typed as the C scalar, so `Arg` reads it as that scalar.
+            if c in ("double", "float") and "." not in value:
+                value += ".0"
+            return f"{value}_{SCALARS[c]}" if c in SCALARS else value
         if value in self.m.macros:
             v = self.m.macros[value]
             return "true" if v is True else "false" if v is False else str(v)
@@ -484,16 +494,12 @@ class Generator:
         arrays = {a["param"]: a for a in shape.get("inputArrays") or []}
         lengths = {a["lengthFrom"]["name"] for a in arrays.values()
                    if (a.get("lengthFrom") or {}).get("kind") == "param"}
-        # The length of an array argument, typed as the C parameter naming it.
+        # The length of an array argument, which `Pass` gives as the C parameter's type.
         length_of: dict[str, str] = {}
         for a in arrays.values():
             ref = a.get("lengthFrom") or {}
-            if ref.get("kind") != "param":
-                continue
-            lp = next(p for p in params if p["name"] == ref["name"])
-            n = f"{self.param_name(a['param'])}.len()"
-            length_of[ref["name"]] = (n if clean(lp["canonical"]) == "size_t"
-                                      else f'i32::try_from({n}).expect("MEOS reads at most i32::MAX values")')
+            if ref.get("kind") == "param":
+                length_of[ref["name"]] = f"{self.param_name(a['param'])}.len()"
         ctype = self.m.ctype(leaf)
         meth = Method(self.name(entry, f), entry, f)
 
@@ -537,7 +543,9 @@ class Generator:
             const = "const" in p["canonical"]
             if i == at:
                 # A subtype's struct answers its Temporal pointer, which is its TInstant.
-                meth.args.append("self.inner().cast()" if self.m.subtype(leaf) else "self.inner()")
+                meth.args.append("@self")
+                if self.m.subtype(leaf):
+                    meth.cast = ctype
                 continue
             if pname in bound:
                 # An argument the SQL signature of the class binds (`maxdd` of an intspan).
@@ -552,12 +560,12 @@ class Generator:
                 continue
             if pname in outs:
                 if c == "size_t *" and ret in ("char *", "uint8_t *"):
-                    meth.prelude.append("let mut size_out: usize = 0;")
                     meth.args.append("&raw mut size_out")
+                    meth.form = "sized size_out"
                     continue
                 if c == "int *" and shape.get("arrayReturn"):
-                    meth.prelude.append("let mut count: i32 = 0;")
                     meth.args.append("&raw mut count")
+                    meth.form = "array count"
                     continue
                 # The value a function answering whether it found it writes to its one
                 # out-parameter (`intset_value_n`) is an Option of that value.
@@ -565,16 +573,11 @@ class Generator:
                 if shape.get("nullableResult") and ret == "bool" and outs == {pname} and meth.out is None:
                     var = self.param_name(pname)
                     if elem in SCALARS:
-                        rt = SCALARS[elem]
-                        meth.prelude.append(f"let mut {var}: {rt} = Default::default();")
-                        meth.out = (var, rt, var)
+                        meth.out = (var, SCALARS[elem])
                     elif elem in CHRONO:
-                        rt = CHRONO[elem][0]
-                        meth.prelude.append(f"let mut {var}: meos_sys::{elem} = 0;")
-                        meth.out = (var, rt, CHRONO[elem][2].format(var))
+                        meth.out = (var, CHRONO[elem][0])
                     elif elem == "text *":
-                        meth.prelude.append(f"let mut {var}: *mut meos_sys::text = std::ptr::null_mut();")
-                        meth.out = (var, "String", f"crate::utils::take_text({var})")
+                        meth.out = (var, "String")
                     if meth.out is not None:
                         meth.args.append(f"&raw mut {var}")
                         continue
@@ -586,23 +589,19 @@ class Generator:
                 if elem == "uint8_t" and entry.get("role") == "constructor":
                     # The bytes a reader reads (`span_from_wkb`).
                     meth.params.append((rust, "&[u8]"))
-                    meth.args.append(f"{rust}.as_ptr()")
+                    meth.args.append(rust)
                     meth.bytes = True
                 elif elem in SCALARS and const:
                     meth.params.append((rust, f"&[{SCALARS[elem]}]"))
-                    meth.args.append(f"{rust}.as_ptr()")
+                    meth.args.append(rust)
                 elif elem in CHRONO and const:
                     meth.params.append((rust, f"&[{CHRONO[elem][0]}]"))
-                    meth.prelude.append(f"let {rust}: Vec<_> = {rust}.iter().map(|&v| {CHRONO[elem][1].format('v')}).collect();")
-                    meth.args.append(f"{rust}.as_ptr()")
+                    meth.args.append(rust)
                 elif elem == "text *":
                     # Each text is made for the call and released after it, as the set it
                     # makes holds copies (`textset_make`).
                     meth.params.append((rust, "&[&str]"))
-                    meth.prelude += [
-                        f"let {rust}: Vec<_> = {rust}.iter().map(|v| crate::utils::to_ctext(v)).collect();",
-                        f"let mut {rust}_ptrs: Vec<_> = {rust}.iter().map(crate::utils::Owned::as_ptr).collect();"]
-                    meth.args.append(f"{rust}_ptrs.as_mut_ptr()")
+                    meth.args.append(rust)
                 else:
                     self.defer(leaf, entry, f"array argument {pname} of {elem}")
                     return None
@@ -616,17 +615,15 @@ class Generator:
                     meth.args.append(rust)
                 else:
                     meth.params.append((rust, f"impl Into<{SCALARS[c]}>"))
-                    meth.args.append(f"{rust}.into()")
+                    meth.args.append(f"Into::<{SCALARS[c]}>::into({rust})")
                 continue
             if c in CHRONO:
-                rt, to_c, _ = CHRONO[c]
-                meth.params.append((rust, rt))
-                meth.args.append(to_c.format(rust))
+                meth.params.append((rust, CHRONO[c][0]))
+                meth.args.append(rust)
                 continue
             if c in self.m.enum_text:
                 meth.params.append((rust, "&str"))
-                meth.prelude.append(f'let {rust} = std::ffi::CString::new({rust}).expect("a C string holds no NUL");')
-                meth.args.append(f"meos_sys::{self.m.enum_text[c]['fromString']}({rust}.as_ptr())")
+                meth.args.append(f"meos!(@call {self.m.enum_text[c]['fromString']}({rust}))")
                 continue
             if c == "GSERIALIZED *" and sig and len(sql_args) == len(inputs):
                 # A geometry or geography, read by GEOS and made for the call.
@@ -635,30 +632,22 @@ class Generator:
                     self.defer(leaf, entry, f"argument {pname} is a {kind}, not a geometry")
                     return None
                 meth.params.append((rust, "&geos::Geometry"))
-                meth.prelude.append(f"let {rust} = crate::temporal::to_gserialized({rust}, {str(kind == 'geography').lower()});")
-                meth.args.append(f"{rust}.as_ptr()")
+                meth.args.append(f"crate::call::{kind.capitalize()}({rust})")
                 continue
             if c == "Interval *" and const:
                 meth.params.append((rust, "TimeDelta"))
-                meth.prelude.append(f"let {rust} = crate::utils::create_interval({rust});")
-                meth.args.append(f"&raw const {rust}")
+                meth.args.append(rust)
                 continue
             if c == "char *" and const and entry.get("role") == "constructor" and meth.text is None:
                 meth.params.append((rust, "&str"))
-                meth.args.append("text")
+                meth.args.append(rust)
                 meth.text = rust
                 continue
-            if c == "char *" and const:
-                # A C string any other function reads (`jsonbset_to_intset`'s key).
+            if (c == "char *" and const) or c == "text *":
+                # A C string or a text any other function reads (`jsonbset_to_intset`'s key),
+                # made for the call and released after it.
                 meth.params.append((rust, "&str"))
-                meth.prelude.append(f'let {rust} = std::ffi::CString::new({rust}).expect("a C string holds no NUL");')
-                meth.args.append(f"{rust}.as_ptr()")
-                continue
-            if c == "text *":
-                # A text is made for the call and released after it.
-                meth.params.append((rust, "&str"))
-                meth.prelude.append(f"let {rust} = crate::utils::to_ctext({rust});")
-                meth.args.append(f"{rust}.as_ptr()")
+                meth.args.append(rust)
                 continue
             if c.endswith(" *") and const:
                 # A value of a class: the other operand of an operator takes the class
@@ -701,14 +690,16 @@ class Generator:
         # its encoding answers a pointer, whose absence is NULL, as #325 encodes it.
         nullable = bool(shape.get("nullableResult")) and (
             shape.get("noAnswer") == "null" or ("noAnswer" not in shape and c.endswith(" *")))
-        sized = "&raw mut size_out" in meth.args
+        # The Rust answer is the type alone: `meos!` reads the C answer as that type through
+        # the crate's `Answer` (src/call.rs), and a form in brackets reads an answer of more
+        # than one C value (`sized`, `array`, `found`) or one that may state an absence.
+        sized = meth.form == "sized size_out"
         if f.get("ownership") == "borrowed":
             self.defer(leaf, entry, "answers a value MEOS keeps")
             return False
         if meth.out is not None:
-            var, rt, value = meth.out
-            meth.ret = f"Option<{rt}>"
-            meth.wrap = f"{{}}.then_some({var})" if value == var else f"{{}}.then(|| {value})"
+            var, rt = meth.out
+            meth.ret, meth.form = f"Option<{rt}>", f"found {var}"
             return True
         if c == "void":
             return True
@@ -717,87 +708,74 @@ class Generator:
         # tests (#SENTINEL_GUARD).
         guard = SENTINEL_GUARD.get(shape.get("nullableResult") or "")
         if "noAnswerTest" in shape:
-            answers = f"!meos_sys::no_answer::{f['name']}(*r)"
+            test = "no_answer"
         elif guard == "max" and SCALARS.get(c) in ("f64", "i32", "i64"):
-            answers = f"*r < {SCALARS[c]}::MAX"
+            test = "unless_max"
         elif guard == "neg":
-            answers = "*r >= 0"
+            test = "unless_negative"
         else:
-            answers = None
+            test = None
         if c == "int" and sig and sig.get("ret") == "boolean":
             # A predicate MEOS answers as an int: positive is true, zero false, and a value
             # the test refuses, the answer SQL gives as NULL (`eintersects_tgeo_geo` of two
             # values sharing no time).
-            if answers:
-                meth.ret, meth.wrap = "Option<bool>", f"Some({{}}).filter(|r| {answers}).map(|r| r > 0)"
-            else:
-                meth.ret, meth.wrap = "bool", "{} > 0"
+            meth.ret, meth.form = ("Option<bool>", test) if test else ("bool", None)
             return True
-        if c in SCALARS and answers:
+        if c in SCALARS and test:
             # A value the PG wrapper answers NULL for (`nad_tfloat_tfloat` of two values
             # sharing no time) is None.
-            meth.ret, meth.wrap = f"Option<{SCALARS[c]}>", f"Some({{}}).filter(|r| {answers})"
+            meth.ret, meth.form = f"Option<{SCALARS[c]}>", test
             return True
         if c in SCALARS:
             meth.ret = SCALARS[c]
             return True
         if c in CHRONO:
-            meth.ret, meth.wrap = CHRONO[c][0], CHRONO[c][2]
+            meth.ret = CHRONO[c][0]
             return True
         if c == "Interval *":
-            meth.ret, meth.wrap = "TimeDelta", "crate::utils::from_owned_interval({})"
+            meth.ret = "TimeDelta"
             return True
         if c == "char *" and sized:
             meth.ret = "String"
-            meth.wrap = "unsafe { crate::utils::take_meos_string({}, size_out) }.expect(\"MEOS writes its text as UTF-8\")"
             return True
         if c == "uint8_t *" and sized:
-            meth.ret, meth.wrap = "Vec<u8>", "unsafe { crate::utils::take_meos_bytes({}, size_out) }"
+            meth.ret = "Vec<u8>"
             return True
         if c == "text *":
             if nullable:
                 self.defer(leaf, entry, "answers a text MEOS may not give")
                 return False
-            meth.ret, meth.wrap = "String", "crate::utils::take_text({})"
+            meth.ret = "String"
             return True
         array = shape.get("arrayReturn")
         if array:
             # An array of values (`intset_values`), each read as its Rust value.
             elem = clean(array["element"]["canonical"])
-            taken = "unsafe { crate::utils::take_meos_array({}, count) }"
             if c == f"{elem} *" and elem in SCALARS:
-                meth.ret, meth.wrap = f"Vec<{SCALARS[elem]}>", taken
+                meth.ret = f"Vec<{SCALARS[elem]}>"
                 return True
             if c == f"{elem} *" and elem in CHRONO:
-                path = CHRONO[elem][2].removesuffix("({})")
-                meth.ret, meth.wrap = f"Vec<{CHRONO[elem][0]}>", f"{taken}.into_iter().map({path}).collect()"
+                meth.ret = f"Vec<{CHRONO[elem][0]}>"
                 return True
             if c == "text **" and elem == "text *":
-                meth.ret, meth.wrap = "Vec<String>", f"{taken}.into_iter().map(crate::utils::take_text).collect()"
+                meth.ret = "Vec<String>"
                 return True
         if c == "GSERIALIZED *" and sig and re.sub(r"\(.*", "", sig.get("ret") or "") in ("geometry", "geography"):
             if nullable:
                 self.defer(leaf, entry, "answers a geometry MEOS may not give")
                 return False
-            meth.ret, meth.wrap = "Result<geos::Geometry, geos::Error>", "crate::temporal::take_geometry({})"
+            meth.ret = "Result<geos::Geometry, geos::Error>"
             return True
         family = self.m.family_of(leaf)
         if family and c.removesuffix(" *") in SUBTYPE_TRAITS and not array:
             # An instant, sequence or sequence set of the receiver's family.
-            sub = c.removesuffix(" *")
-            rt, read = family + sub[1:], f"<{family + sub[1:]} as {SUBTYPE_TRAITS[sub]}>::from_inner"
-            if nullable:
-                meth.ret, meth.wrap = f"Option<{rt}>", f"Some({{}}).filter(|p| !p.is_null()).map({read})"
-            else:
-                meth.ret, meth.wrap = rt, f"{read}({{}})"
+            rt = family + c.removesuffix(" *")[1:]
+            meth.ret = f"Option<{rt}>" if nullable else rt
             return True
         if family and array and clean(array["element"]["canonical"]).removesuffix(" *") in SUBTYPE_TRAITS \
                 and c == clean(array["element"]["canonical"]) + "*":
             # The instants (sequences) of a value, each owned by its struct.
-            sub = clean(array["element"]["canonical"]).removesuffix(" *")
-            rt, read = family + sub[1:], f"<{family + sub[1:]} as {SUBTYPE_TRAITS[sub]}>::from_inner"
-            meth.ret = f"Vec<{rt}>"
-            meth.wrap = f"unsafe {{ crate::utils::take_meos_array({{}}, count) }}.into_iter().map({read}).collect()"
+            meth.ret = f"Vec<{family + clean(array['element']['canonical']).removesuffix(' *')[1:]}>"
             return True
         cls = self.answer_class(leaf, entry, sig)
         if f["name"] == self.copy_function(leaf):
@@ -812,8 +790,8 @@ class Generator:
             if not self.generated(cls) or elem != self.m.ctype(cls) or c != f"{elem} *":
                 self.defer(leaf, entry, f"answers an array of {elem}")
                 return False
-            meth.ret = f"Vec<{cls}>"
-            meth.wrap = f"{cls}::from_block({{}}, count)"
+            meth.ret, meth.form = f"Vec<{cls}>", "block count"
+            self.blocks.add(cls)
             return True
         if c.endswith(" *") and cls is not None:
             if not self.generated(cls):
@@ -822,17 +800,8 @@ class Generator:
             if c != f"{self.m.ctype(cls)} *":
                 self.defer(leaf, entry, f"answers a {c}, not the {cls} it names")
                 return False
-            if cls in self.m.temporal():
-                # A temporal value is its family's enum, of the subtype MEOS answers.
-                if nullable:
-                    meth.ret, meth.wrap = f"Option<{cls}>", f"crate::factory_or_none::<{cls}>({{}})"
-                else:
-                    meth.ret, meth.wrap = cls, f"crate::factory::<{cls}>({{}})"
-                return True
-            if nullable:
-                meth.ret, meth.wrap = f"Option<{cls}>", f"{cls}::from_nullable({{}})"
-            else:
-                meth.ret, meth.wrap = cls, f"{cls}::from_inner({{}})"
+            # A temporal value is its family's enum, of the subtype MEOS answers.
+            meth.ret = f"Option<{cls}>" if nullable else cls
             return True
         self.defer(leaf, entry, f"answer ({c}) names no class")
         return False
@@ -863,30 +832,21 @@ class Generator:
 
     # -- emission --------------------------------------------------------------
 
-    def body(self, meth: Method, receiver: str = "self") -> str:
-        """The body of a method: the prelude, the call through meos_call!, the answer. A
-        constructor reading a text or bytes answers a ParseError where MEOS refuses them."""
-        args = ", ".join(a.replace("self.", f"{receiver}.") for a in meth.args)
-        call = f"meos_sys::{meth.function['name']}({args})"
+    def body(self, meth: Method, receiver: str | None = None) -> str:
+        """The call `#meos` makes (src/call.rs): the MEOS function, its arguments and the
+        form in brackets reading its answer. The receiver is the method's `self`, or the
+        pointer `receiver` an operation's trait passes. A constructor reading a text or bytes
+        answers a ParseError where MEOS refuses them (`[read text]`, `[read]`)."""
+        if receiver is None:
+            receiver = ("self.inner().cast()" if meth.cast
+                        else "self.inner()")
+        args = ", ".join(receiver if a == "@self" else a for a in meth.args)
+        form = meth.form
         if meth.text or meth.bytes:
-            read = (f"crate::read_text({meth.text}, |text| unsafe {{ {call} }})" if meth.text
-                    else f"crate::read_with(|| unsafe {{ {call} }})")
-            # A wrap that is one call is handed to map as its path.
-            if meth.wrap == "{}":
-                return read
-            if re.fullmatch(r"[\w:]+\(\{\}\)", meth.wrap):
-                return f"{read}.map({meth.wrap[:-4]})"
-            return f"{read}.map(|result| {meth.wrap.replace('{}', 'result')})"
-        # The call is the answer's argument, unless the answer is itself unsafe.
-        if "unsafe" in meth.wrap:
-            return "\n".join(meth.prelude + [f"let result = unsafe {{ meos_call!({call}) }};",
-                                             meth.wrap.replace("{}", "result")])
-        # A block opening an expression statement ends it, so a call an operator follows
-        # (`{} > 0`, a predicate MEOS answers as an int) is parenthesized.
-        answer = f"unsafe {{ meos_call!({call}) }}"
-        if re.match(r"\{\} [<>=!]", meth.wrap):
-            answer = f"({answer})"
-        return "\n".join(meth.prelude + [meth.wrap.replace("{}", answer)])
+            if form is not None:
+                raise SystemExit(f"{meth.function['name']} reads its input and answers [{form}]")
+            form = f"read {meth.text}" if meth.text else "read"
+        return f"{meth.function['name']}({args})" + (f" [{form}]" if form else "")
 
     @staticmethod
     def ret_of(meth: Method) -> str:
@@ -922,7 +882,8 @@ class Generator:
                 continue
             methods[meth.name].append(meth)
 
-        inherent: list[str] = []
+        # The members, each a line of `methods!` (True) or a method of several operand types.
+        inherent: list[tuple[bool, str]] = []
         overloads: dict[str, list[tuple[str, Method]]] = {}
         spatial = self.m.spatial(leaf)
         sub = self.m.subtype(leaf)
@@ -951,7 +912,7 @@ class Generator:
                 seen[key] = meth
             group = list(seen.values())
             if len(group) == 1:
-                inherent.append(self.emit_method(group[0]))
+                inherent.append((True, self.emit_method(group[0])))
                 self.ledger.append((f"{leaf}.{name} {group[0].function['name']}", "generated"))
                 continue
             # A static form of an operation (`minus` of a float and a span, which the model
@@ -962,7 +923,7 @@ class Generator:
             if not group:
                 continue
             if len(group) == 1:
-                inherent.append(self.emit_method(group[0]))
+                inherent.append((True, self.emit_method(group[0])))
                 self.ledger.append((f"{leaf}.{name} {group[0].function['name']}", "generated"))
                 continue
             if not all(m.operand for m in group):
@@ -973,26 +934,32 @@ class Generator:
             for meth in group:
                 self.ledger.append((f"{leaf}.{name} {meth.function['name']}", "generated"))
             docs = sorted({(m.function.get("doc") or "").strip().rstrip(".") for m in group})
-            inherent.append("\n".join(
+            inherent.append((False, "\n".join(
                 [f"/// {d}." for d in docs if d][:1]
                 + ["///", f"/// Over each operand type `ops::{pascal(name)}` is implemented for."]
                 + [f'#[doc(alias = "{m.function["name"]}")]' for m in group]
                 + [f"pub fn {name}<O: ops::{pascal(name)}<{self.m.rust(leaf)}>>(&self, other: O) -> O::Output {{",
                    "// SAFETY: the pointer is the receiver's own value, alive for the call.",
                    f"unsafe {{ O::{name.rstrip('_')}_of({receiver}, other) }}",
-                   "}"]))
+                   "}"])))
 
         if not spatial:
-            inherent = [(GEOS + "\n" + t) if self.gated(t) else t for t in inherent]
+            inherent = [(line, (GEOS + "\n" + t) if self.gated(t) else t) for line, t in inherent]
+        # The lines of `methods!` in one invocation, then the methods of several operand types.
+        body = ["methods! {"] + [x for line, t in inherent if line for x in ("", t)] + ["}"]
+        body += [x for line, t in inherent if not line for x in ("", t)]
         if temporal:
             # The crate defines the family's types (TFloat and its subtype structs) and their
             # standard traits; the layer gives each the members, written once in a macro.
             macro = f"{leaf.lower()}_members"
             lines = [f"/// The members the catalog gives {leaf}, as methods of each Rust type `$t` of the class.",
                      f"macro_rules! {macro} {{", "($t:ty) => {", "impl $t {"]
-            lines += [x for text in inherent for x in ("", text)]
+            lines += body
             lines += ["}", "};", "}", ""]
             lines += [f"{macro}!({t});" for t in self.m.receivers(leaf)]
+            if leaf in self.m.temporal():
+                # The family's enum and subtype structs as the answers `meos!` reads.
+                lines += ["", f"temporal_from_ptr!({leaf}; {', '.join(self.m.receivers(leaf)[1:])});"]
             return "\n".join(lines), overloads
         lines = [
             f"/// A {leaf} of MEOS: the `{ctype}` it owns, released when dropped.",
@@ -1027,10 +994,13 @@ class Generator:
             f"pub fn from_nullable(inner: *mut meos_sys::{ctype}) -> Option<Self> {{",
             "ptr::NonNull::new(inner).map(|inner| Self { inner })",
             "}",
+            "",
         ]
-        for text in inherent:
-            lines += ["", text]
+        lines += body
         lines.append("}")
+        lines += ["", f"impl crate::call::FromPtr for {leaf} {{",
+                  f"type C = meos_sys::{ctype};",
+                  f"fn from_ptr(ptr: *mut meos_sys::{ctype}) -> Self {{", "Self::from_inner(ptr)", "}", "}"]
         lines += self.std_impls(leaf, std)
         lines += self.text_impls(leaf)
         return "\n".join(lines), overloads
@@ -1085,6 +1055,13 @@ class Generator:
             "values",
             "}",
             "}",
+            "",
+            f"impl crate::call::FromBlock for {leaf} {{",
+            f"type C = meos_sys::{ctype};",
+            f"fn read_block(block: *mut meos_sys::{ctype}, count: i32) -> Vec<Self> {{",
+            "Self::from_block(block, count)",
+            "}",
+            "}",
         ])
 
     def copy_function(self, leaf: str) -> str | None:
@@ -1100,10 +1077,9 @@ class Generator:
         params = (["&self"] if meth.receiver else []) + [f"{n}: {t}" for n, t in meth.params]
         # A method takes the parameters of its C function, however many they are.
         many = ["#[allow(clippy::too_many_arguments)]"] if len(params) > 7 else []
+        # One line of `methods!` (src/call.rs): the signature, then the call `meos!` makes.
         return "\n".join(self.doc(meth) + many + [
-            f"pub fn {meth.name}({', '.join(params)}) -> {self.ret_of(meth)} {{",
-            self.body(meth),
-            "}",
+            f"fn {meth.name}({', '.join(params)}) -> {self.ret_of(meth)} = {self.body(meth)};",
         ])
 
     def std_impls(self, leaf: str, std: dict[str, Method]) -> list[str]:
@@ -1116,7 +1092,7 @@ class Generator:
 
         def call(name: str, answer: str) -> str:
             m = std[name]
-            args = ", ".join(a if a == "self.inner()" else "other.inner()" for a in m.args)
+            args = ", ".join("self.inner()" if a == "@self" else "other.inner()" for a in m.args)
             return answer.replace("{}", f"unsafe {{ meos_call!(meos_sys::{m.function['name']}({args})) }}")
 
         out = []
@@ -1173,7 +1149,7 @@ class Generator:
                 "}",
             ]
             for leaf, operand, meth in names[name]:
-                body = self.body(meth, receiver="receiver")
+                body = f"meos!({self.body(meth, receiver='receiver')})"
                 pname = meth.operand[0]
                 family = re.fullmatch(rf"&impl {re.escape(TEMPORAL_TRAIT)}<Enum = (\w+)>", operand)
                 if family:
@@ -1184,7 +1160,6 @@ class Generator:
                 else:
                     kinds = [(operand, f"let {pname} = other;"),
                              (f"&'_ {operand}", f"let {pname} = *other;")]
-                body = body.replace("receiver.inner()", "receiver")
                 for rust, bind in kinds:
                     gate = [GEOS] if self.gated(f"{self.m.rust(leaf)} {rust} {body} {self.ret_of(meth)}") else []
                     lines += [
@@ -1259,7 +1234,7 @@ class Generator:
         everything = "\n".join(list(texts.values()) + [ops_text])
         modules = []
         for leaf, text in texts.items():
-            if f"{leaf}::from_block(" in everything:
+            if leaf in self.blocks:
                 text += self.block_reader(leaf)
             module = leaf.lower()
             modules.append((module, leaf))

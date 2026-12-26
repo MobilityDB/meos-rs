@@ -32,21 +32,16 @@ use crate::TTextSequenceSet;
 
 /// The members the catalog gives TTextSeqSet, as methods of each Rust type `$t` of the class.
 macro_rules! ttextseqset_members {
-    ($t:ty) => {
-        impl $t {
-            /// Return a temporal text sequence set from a text and a timestamptz span set.
-            #[doc(alias = "ttextseqset_from_base_tstzspanset")]
-            pub fn from_base_tstzspanset(txt: &str, ss: &TsTzSpanSet) -> TTextSequenceSet {
-                let txt = crate::utils::to_ctext(txt);
-                <TTextSequenceSet as crate::TSequenceSet>::from_inner(unsafe {
-                    meos_call!(meos_sys::ttextseqset_from_base_tstzspanset(
-                        txt.as_ptr(),
-                        ss.inner()
-                    ))
-                })
-            }
-        }
-    };
+($t:ty) => {
+impl $t {
+methods! {
+
+/// Return a temporal text sequence set from a text and a timestamptz span set.
+#[doc(alias = "ttextseqset_from_base_tstzspanset")]
+fn from_base_tstzspanset(txt: &str, ss: &TsTzSpanSet) -> TTextSequenceSet = ttextseqset_from_base_tstzspanset(txt, ss.inner());
+}
+}
+};
 }
 
 ttextseqset_members!(TTextSequenceSet);

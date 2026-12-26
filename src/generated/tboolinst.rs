@@ -32,28 +32,20 @@ use chrono::{DateTime, Utc};
 
 /// The members the catalog gives TBoolInst, as methods of each Rust type `$t` of the class.
 macro_rules! tboolinst_members {
-    ($t:ty) => {
-        impl $t {
-            /// Return a temporal boolean instant from a boolean and a timestamptz.
-            #[doc(alias = "tboolinst_make")]
-            pub fn make(b: impl Into<bool>, t: DateTime<Utc>) -> TBoolInstant {
-                <TBoolInstant as crate::TInstant>::from_inner(unsafe {
-                    meos_call!(meos_sys::tboolinst_make(
-                        b.into(),
-                        crate::utils::to_meos_timestamp(&t)
-                    ))
-                })
-            }
+($t:ty) => {
+impl $t {
+methods! {
 
-            /// Return the timestamptz of a temporal instant.
-            #[doc(alias = "tinstant_timestamptz")]
-            pub fn timestamptz(&self) -> DateTime<Utc> {
-                crate::utils::from_meos_timestamp(unsafe {
-                    meos_call!(meos_sys::tinstant_timestamptz(self.inner().cast()))
-                })
-            }
-        }
-    };
+/// Return a temporal boolean instant from a boolean and a timestamptz.
+#[doc(alias = "tboolinst_make")]
+fn make(b: impl Into<bool>, t: DateTime<Utc>) -> TBoolInstant = tboolinst_make(Into::<bool>::into(b), t);
+
+/// Return the timestamptz of a temporal instant.
+#[doc(alias = "tinstant_timestamptz")]
+fn timestamptz(&self) -> DateTime<Utc> = tinstant_timestamptz(self.inner().cast());
+}
+}
+};
 }
 
 tboolinst_members!(TBoolInstant);

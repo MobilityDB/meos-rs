@@ -32,7 +32,9 @@ use crate::TGeomPointSequence;
 /// The members the catalog gives TGeomPointSeq, as methods of each Rust type `$t` of the class.
 macro_rules! tgeompointseq_members {
     ($t:ty) => {
-        impl $t {}
+        impl $t {
+            methods! {}
+        }
     };
 }
 

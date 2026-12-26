@@ -32,28 +32,20 @@ use chrono::{DateTime, Utc};
 
 /// The members the catalog gives TIntInst, as methods of each Rust type `$t` of the class.
 macro_rules! tintinst_members {
-    ($t:ty) => {
-        impl $t {
-            /// Return a temporal integer instant from an integer and a timestamptz.
-            #[doc(alias = "tintinst_make")]
-            pub fn make(i: impl Into<i32>, t: DateTime<Utc>) -> TIntInstant {
-                <TIntInstant as crate::TInstant>::from_inner(unsafe {
-                    meos_call!(meos_sys::tintinst_make(
-                        i.into(),
-                        crate::utils::to_meos_timestamp(&t)
-                    ))
-                })
-            }
+($t:ty) => {
+impl $t {
+methods! {
 
-            /// Return the timestamptz of a temporal instant.
-            #[doc(alias = "tinstant_timestamptz")]
-            pub fn timestamptz(&self) -> DateTime<Utc> {
-                crate::utils::from_meos_timestamp(unsafe {
-                    meos_call!(meos_sys::tinstant_timestamptz(self.inner().cast()))
-                })
-            }
-        }
-    };
+/// Return a temporal integer instant from an integer and a timestamptz.
+#[doc(alias = "tintinst_make")]
+fn make(i: impl Into<i32>, t: DateTime<Utc>) -> TIntInstant = tintinst_make(Into::<i32>::into(i), t);
+
+/// Return the timestamptz of a temporal instant.
+#[doc(alias = "tinstant_timestamptz")]
+fn timestamptz(&self) -> DateTime<Utc> = tinstant_timestamptz(self.inner().cast());
+}
+}
+};
 }
 
 tintinst_members!(TIntInstant);

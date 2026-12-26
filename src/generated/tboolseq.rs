@@ -32,25 +32,20 @@ use crate::TBoolSequence;
 
 /// The members the catalog gives TBoolSeq, as methods of each Rust type `$t` of the class.
 macro_rules! tboolseq_members {
-    ($t:ty) => {
-        impl $t {
-            /// Return a temporal boolean discrete sequence from a boolean and a timestamptz set.
-            #[doc(alias = "tboolseq_from_base_tstzset")]
-            pub fn from_base_tstzset(b: impl Into<bool>, s: &TsTzSet) -> TBoolSequence {
-                <TBoolSequence as crate::TSequence>::from_inner(unsafe {
-                    meos_call!(meos_sys::tboolseq_from_base_tstzset(b.into(), s.inner()))
-                })
-            }
+($t:ty) => {
+impl $t {
+methods! {
 
-            /// Return a temporal boolean sequence from a boolean and a timestamptz span.
-            #[doc(alias = "tboolseq_from_base_tstzspan")]
-            pub fn from_base_tstzspan(b: impl Into<bool>, s: &TsTzSpan) -> TBoolSequence {
-                <TBoolSequence as crate::TSequence>::from_inner(unsafe {
-                    meos_call!(meos_sys::tboolseq_from_base_tstzspan(b.into(), s.inner()))
-                })
-            }
-        }
-    };
+/// Return a temporal boolean discrete sequence from a boolean and a timestamptz set.
+#[doc(alias = "tboolseq_from_base_tstzset")]
+fn from_base_tstzset(b: impl Into<bool>, s: &TsTzSet) -> TBoolSequence = tboolseq_from_base_tstzset(Into::<bool>::into(b), s.inner());
+
+/// Return a temporal boolean sequence from a boolean and a timestamptz span.
+#[doc(alias = "tboolseq_from_base_tstzspan")]
+fn from_base_tstzspan(b: impl Into<bool>, s: &TsTzSpan) -> TBoolSequence = tboolseq_from_base_tstzspan(Into::<bool>::into(b), s.inner());
+}
+}
+};
 }
 
 tboolseq_members!(TBoolSequence);

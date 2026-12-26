@@ -109,6 +109,9 @@ macro_rules! meos_call {
     }};
 }
 
+#[macro_use]
+mod call;
+
 mod boxes;
 pub use boxes::{Box, STBox, TBox};
 

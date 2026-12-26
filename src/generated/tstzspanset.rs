@@ -67,6 +67,165 @@ impl TsTzSpanSet {
         ptr::NonNull::new(inner).map(|inner| Self { inner })
     }
 
+    methods! {
+
+    /// Return the Well-Known Binary (WKB) representation of a span set.
+    #[doc(alias = "spanset_as_wkb")]
+    fn as_binary(&self, variant: impl Into<u8>) -> Vec<u8> = spanset_as_wkb(self.inner(), Into::<u8>::into(variant), &raw mut size_out) [sized size_out];
+
+    /// Return the ASCII hex-encoded Well-Known Binary (HexWKB) representation of a span set.
+    #[doc(alias = "spanset_as_hexwkb")]
+    fn as_hexwkb(&self, variant: impl Into<u8>) -> String = spanset_as_hexwkb(self.inner(), Into::<u8>::into(variant), &raw mut size_out) [sized size_out];
+
+    /// Return the Well-Known Text (WKT) representation of a span set, the output of every span set type, as #spanset_as_wkb writes its Well-Known Binary.
+    #[doc(alias = "spanset_out")]
+    fn as_text(&self) -> String = spanset_out(self.inner(), 15, &raw mut size_out) [sized size_out];
+
+    /// Return the bins of a timestamptz span set.
+    #[doc(alias = "tstzspanset_bins")]
+    fn bins(&self, duration: TimeDelta, torigin: DateTime<Utc>, border_inc: impl Into<bool>) -> Vec<TsTzSpan> = tstzspanset_bins(self.inner(), duration, torigin, Into::<bool>::into(border_inc), &raw mut count) [block count];
+
+    /// Return the duration of a timestamptz span set.
+    #[doc(alias = "tstzspanset_duration")]
+    fn duration(&self, boundspan: impl Into<bool>) -> TimeDelta = tstzspanset_duration(self.inner(), Into::<bool>::into(boundspan));
+
+    /// Return a copy of the end span of a span set.
+    #[doc(alias = "spanset_end_span")]
+    fn end_span(&self) -> TsTzSpan = spanset_end_span(self.inner());
+
+    /// Return the end timestamptz of a span set.
+    #[doc(alias = "tstzspanset_end_timestamptz")]
+    fn end_timestamptz(&self) -> DateTime<Utc> = tstzspanset_end_timestamptz(self.inner());
+
+    /// Return a span set from its Well-Known Binary (WKB) representation.
+    #[doc(alias = "spanset_from_wkb")]
+    fn from_binary(wkb: &[u8]) -> Result<TsTzSpanSet, ParseError> = spanset_from_wkb(wkb, wkb.len()) [read];
+
+    /// Return a span set from its ASCII hex-encoded Well-Known Binary (WKB) representation.
+    #[doc(alias = "spanset_from_hexwkb")]
+    fn from_hexwkb(hexwkb: &str) -> Result<TsTzSpanSet, ParseError> = spanset_from_hexwkb(hexwkb) [read hexwkb];
+
+    /// Return a timestamptz set from its Well-Known Text (WKT) representation.
+    #[doc(alias = "tstzspanset_in")]
+    fn from_text(str: &str) -> Result<TsTzSpanSet, ParseError> = tstzspanset_in(str) [read str];
+
+    /// Convert a timestamptz into a span set.
+    #[doc(alias = "timestamptz_to_spanset")]
+    fn from_timestamptz(t: DateTime<Utc>) -> TsTzSpanSet = timestamptz_to_spanset(t);
+
+    /// Return the 64-bit hash value of a span set using a seed.
+    #[doc(alias = "spanset_hash_extended")]
+    fn hash_extended(&self, seed: impl Into<u64>) -> u64 = spanset_hash_extended(self.inner(), Into::<u64>::into(seed));
+
+    /// Return the lower bound of a timestamptz span set.
+    #[doc(alias = "tstzspanset_lower")]
+    fn lower(&self) -> DateTime<Utc> = tstzspanset_lower(self.inner());
+
+    /// Return true if the lower bound of a span set is inclusive.
+    #[doc(alias = "spanset_lower_inc")]
+    fn lower_inc(&self) -> bool = spanset_lower_inc(self.inner());
+
+    /// Return the size in bytes of a span set.
+    #[doc(alias = "spanset_mem_size")]
+    fn mem_size(&self) -> i32 = spanset_mem_size(self.inner());
+
+    /// Return an array of spans obtained by merging the boxes of the consecutive elements of a span set, each time the consecutive pair whose union adds the least size to theirs, until a box holds on average a number of them.
+    #[doc(alias = "spanset_merge_each_n_spans")]
+    fn merge_each_n_spans(&self, elems_per_span: impl Into<i32>) -> Vec<TsTzSpan> = spanset_merge_each_n_spans(self.inner(), Into::<i32>::into(elems_per_span), &raw mut count) [block count];
+
+    /// Return an array of N spans obtained by merging the boxes of the consecutive elements of a span set, each time the consecutive pair whose union adds the least size to theirs.
+    #[doc(alias = "spanset_merge_n_spans")]
+    fn merge_n_spans(&self, span_count: impl Into<i32>) -> Vec<TsTzSpan> = spanset_merge_n_spans(self.inner(), Into::<i32>::into(span_count), &raw mut count) [block count];
+
+    /// Return an array of spans obtained by merging the boxes of the consecutive elements of a span set into those a query of the width of a query span is expected to read least.
+    #[doc(alias = "spanset_merge_query_spans")]
+    fn merge_query_spans(&self, query: &TsTzSpan) -> Vec<TsTzSpan> = spanset_merge_query_spans(self.inner(), query.inner(), &raw mut count) [block count];
+
+    /// Return the number of spans of a span set.
+    #[doc(alias = "spanset_num_spans")]
+    fn num_spans(&self) -> i32 = spanset_num_spans(self.inner());
+
+    /// Return the number of timestamps of a span set.
+    #[doc(alias = "tstzspanset_num_timestamps")]
+    fn num_timestamps(&self) -> i32 = tstzspanset_num_timestamps(self.inner());
+
+    /// Return a timestamptz span set scaled by an interval.
+    #[doc(alias = "tstzspanset_scale")]
+    fn scale(&self, duration: TimeDelta) -> TsTzSpanSet = tstzspanset_scale(self.inner(), duration);
+
+    /// Return a timestamptz span set shifted by an interval.
+    #[doc(alias = "tstzspanset_shift")]
+    fn shift(&self, shift: TimeDelta) -> TsTzSpanSet = tstzspanset_shift(self.inner(), shift);
+
+    /// Return a timestamptz span set shifted and scaled by two intervals.
+    #[doc(alias = "tstzspanset_shift_scale")]
+    fn shift_scale(&self, shift: TimeDelta, duration: TimeDelta) -> TsTzSpanSet = tstzspanset_shift_scale(self.inner(), shift, duration);
+
+    /// Return the sort key of a span set, the bytes whose unsigned byte order is the order of #spanset_cmp and whose byte equality is #spanset_eq.
+    #[doc(alias = "spanset_sortkey")]
+    fn sortkey(&self) -> Vec<u8> = spanset_sortkey(self.inner(), &raw mut size_out) [sized size_out];
+
+    /// Return the bounding span of a span set.
+    #[doc(alias = "spanset_span")]
+    fn span(&self) -> TsTzSpan = spanset_span(self.inner());
+
+    /// Return a copy of the n-th span of a span set.
+    #[doc(alias = "spanset_span_n")]
+    fn span_n(&self, i: impl Into<i32>) -> Option<TsTzSpan> = spanset_span_n(self.inner(), Into::<i32>::into(i));
+
+    /// Return the array of spans of a spanset.
+    #[doc(alias = "spanset_spans")]
+    fn spans(&self) -> Vec<TsTzSpan> = spanset_spans(self.inner(), &raw mut count) [block count];
+
+    /// Return an array of N spans from a spanset obtained by merging consecutive composing spans.
+    #[doc(alias = "spanset_split_each_n_spans")]
+    fn split_each_n_spans(&self, elems_per_span: impl Into<i32>) -> Vec<TsTzSpan> = spanset_split_each_n_spans(self.inner(), Into::<i32>::into(elems_per_span), &raw mut count) [block count];
+
+    /// Return an array of N spans from the composing spans of a spanset.
+    #[doc(alias = "spanset_split_n_spans")]
+    fn split_n_spans(&self, span_count: impl Into<i32>) -> Vec<TsTzSpan> = spanset_split_n_spans(self.inner(), Into::<i32>::into(span_count), &raw mut count) [block count];
+
+    /// Return a copy to the the start span of a span set.
+    #[doc(alias = "spanset_start_span")]
+    fn start_span(&self) -> TsTzSpan = spanset_start_span(self.inner());
+
+    /// Return the start timestamptz of a span set.
+    #[doc(alias = "tstzspanset_start_timestamptz")]
+    fn start_timestamptz(&self) -> DateTime<Utc> = tstzspanset_start_timestamptz(self.inner());
+
+    /// Return the set of timestamps of a span set.
+    #[doc(alias = "tstzspanset_timestamps")]
+    fn timestamps(&self) -> TsTzSet = tstzspanset_timestamps(self.inner());
+
+    /// Return in the last argument the n-th timestamptz of a span set.
+    #[doc(alias = "tstzspanset_timestamptz_n")]
+    fn timestamptz_n(&self, n: impl Into<i32>) -> Option<DateTime<Utc>> = tstzspanset_timestamptz_n(self.inner(), Into::<i32>::into(n), &raw mut result) [found result];
+
+    /// Convert a timestamptz span set into a date span set.
+    #[doc(alias = "tstzspanset_to_datespanset")]
+    fn to_datespanset(&self) -> DateSpanSet = tstzspanset_to_datespanset(self.inner());
+
+    /// Convert a timestamptz span set into a spatiotemporal box.
+    #[doc(alias = "tstzspanset_to_stbox")]
+    fn to_stbox(&self) -> STBox = tstzspanset_to_stbox(self.inner());
+
+    /// Convert a number span set into a temporal box.
+    #[doc(alias = "spanset_to_tbox")]
+    fn to_tbox(&self) -> TBox = spanset_to_tbox(self.inner());
+
+    /// Return a timestamptz span set with the precision set to a time bin.
+    #[doc(alias = "tstzspanset_tprecision")]
+    fn tprecision(&self, duration: TimeDelta, torigin: DateTime<Utc>) -> TsTzSpanSet = tstzspanset_tprecision(self.inner(), duration, torigin);
+
+    /// Return the upper bound of a timestamptz span set.
+    #[doc(alias = "tstzspanset_upper")]
+    fn upper(&self) -> DateTime<Utc> = tstzspanset_upper(self.inner());
+
+    /// Return true if the upper bound of a span set is inclusive.
+    #[doc(alias = "spanset_upper_inc")]
+    fn upper_inc(&self) -> bool = spanset_upper_inc(self.inner());
+    }
+
     /// Return true if a span set and a span are adjacent.
     ///
     /// Over each operand type `ops::Adjacent` is implemented for.
@@ -93,45 +252,6 @@ impl TsTzSpanSet {
         unsafe { O::after_of(self.inner(), other) }
     }
 
-    /// Return the Well-Known Binary (WKB) representation of a span set.
-    #[doc(alias = "spanset_as_wkb")]
-    pub fn as_binary(&self, variant: impl Into<u8>) -> Vec<u8> {
-        let mut size_out: usize = 0;
-        let result = unsafe {
-            meos_call!(meos_sys::spanset_as_wkb(
-                self.inner(),
-                variant.into(),
-                &raw mut size_out
-            ))
-        };
-        unsafe { crate::utils::take_meos_bytes(result, size_out) }
-    }
-
-    /// Return the ASCII hex-encoded Well-Known Binary (HexWKB) representation of a span set.
-    #[doc(alias = "spanset_as_hexwkb")]
-    pub fn as_hexwkb(&self, variant: impl Into<u8>) -> String {
-        let mut size_out: usize = 0;
-        let result = unsafe {
-            meos_call!(meos_sys::spanset_as_hexwkb(
-                self.inner(),
-                variant.into(),
-                &raw mut size_out
-            ))
-        };
-        unsafe { crate::utils::take_meos_string(result, size_out) }
-            .expect("MEOS writes its text as UTF-8")
-    }
-
-    /// Return the Well-Known Text (WKT) representation of a span set, the output of every span set type, as #spanset_as_wkb writes its Well-Known Binary.
-    #[doc(alias = "spanset_out")]
-    pub fn as_text(&self) -> String {
-        let mut size_out: usize = 0;
-        let result =
-            unsafe { meos_call!(meos_sys::spanset_out(self.inner(), 15, &raw mut size_out)) };
-        unsafe { crate::utils::take_meos_string(result, size_out) }
-            .expect("MEOS writes its text as UTF-8")
-    }
-
     /// Return true if a span set is before a timestamptz.
     ///
     /// Over each operand type `ops::Before` is implemented for.
@@ -143,30 +263,6 @@ impl TsTzSpanSet {
     pub fn before<O: ops::Before<TsTzSpanSet>>(&self, other: O) -> O::Output {
         // SAFETY: the pointer is the receiver's own value, alive for the call.
         unsafe { O::before_of(self.inner(), other) }
-    }
-
-    /// Return the bins of a timestamptz span set.
-    #[doc(alias = "tstzspanset_bins")]
-    pub fn bins(
-        &self,
-        duration: TimeDelta,
-        torigin: DateTime<Utc>,
-        border_inc: impl Into<bool>,
-    ) -> Vec<TsTzSpan> {
-        let duration = crate::utils::create_interval(duration);
-        let mut count: i32 = 0;
-        TsTzSpan::from_block(
-            unsafe {
-                meos_call!(meos_sys::tstzspanset_bins(
-                    self.inner(),
-                    &raw const duration,
-                    crate::utils::to_meos_timestamp(&torigin),
-                    border_inc.into(),
-                    &raw mut count
-                ))
-            },
-            count,
-        )
     }
 
     /// Return true if a span set is contained in a span set.
@@ -207,70 +303,6 @@ impl TsTzSpanSet {
         unsafe { O::distance_of(self.inner(), other) }
     }
 
-    /// Return the duration of a timestamptz span set.
-    #[doc(alias = "tstzspanset_duration")]
-    pub fn duration(&self, boundspan: impl Into<bool>) -> TimeDelta {
-        crate::utils::from_owned_interval(unsafe {
-            meos_call!(meos_sys::tstzspanset_duration(
-                self.inner(),
-                boundspan.into()
-            ))
-        })
-    }
-
-    /// Return a copy of the end span of a span set.
-    #[doc(alias = "spanset_end_span")]
-    pub fn end_span(&self) -> TsTzSpan {
-        TsTzSpan::from_inner(unsafe { meos_call!(meos_sys::spanset_end_span(self.inner())) })
-    }
-
-    /// Return the end timestamptz of a span set.
-    #[doc(alias = "tstzspanset_end_timestamptz")]
-    pub fn end_timestamptz(&self) -> DateTime<Utc> {
-        crate::utils::from_meos_timestamp(unsafe {
-            meos_call!(meos_sys::tstzspanset_end_timestamptz(self.inner()))
-        })
-    }
-
-    /// Return a span set from its Well-Known Binary (WKB) representation.
-    #[doc(alias = "spanset_from_wkb")]
-    pub fn from_binary(wkb: &[u8]) -> Result<TsTzSpanSet, ParseError> {
-        crate::read_with(|| unsafe { meos_sys::spanset_from_wkb(wkb.as_ptr(), wkb.len()) })
-            .map(TsTzSpanSet::from_inner)
-    }
-
-    /// Return a span set from its ASCII hex-encoded Well-Known Binary (WKB) representation.
-    #[doc(alias = "spanset_from_hexwkb")]
-    pub fn from_hexwkb(hexwkb: &str) -> Result<TsTzSpanSet, ParseError> {
-        crate::read_text(hexwkb, |text| unsafe {
-            meos_sys::spanset_from_hexwkb(text)
-        })
-        .map(TsTzSpanSet::from_inner)
-    }
-
-    /// Return a timestamptz set from its Well-Known Text (WKT) representation.
-    #[doc(alias = "tstzspanset_in")]
-    pub fn from_text(str: &str) -> Result<TsTzSpanSet, ParseError> {
-        crate::read_text(str, |text| unsafe { meos_sys::tstzspanset_in(text) })
-            .map(TsTzSpanSet::from_inner)
-    }
-
-    /// Convert a timestamptz into a span set.
-    #[doc(alias = "timestamptz_to_spanset")]
-    pub fn from_timestamptz(t: DateTime<Utc>) -> TsTzSpanSet {
-        TsTzSpanSet::from_inner(unsafe {
-            meos_call!(meos_sys::timestamptz_to_spanset(
-                crate::utils::to_meos_timestamp(&t)
-            ))
-        })
-    }
-
-    /// Return the 64-bit hash value of a span set using a seed.
-    #[doc(alias = "spanset_hash_extended")]
-    pub fn hash_extended(&self, seed: impl Into<u64>) -> u64 {
-        unsafe { meos_call!(meos_sys::spanset_hash_extended(self.inner(), seed.into())) }
-    }
-
     /// Return the intersection of a span set and a set.
     ///
     /// Over each operand type `ops::Intersection` is implemented for.
@@ -293,74 +325,6 @@ impl TsTzSpanSet {
         unsafe { O::left_of(self.inner(), other) }
     }
 
-    /// Return the lower bound of a timestamptz span set.
-    #[doc(alias = "tstzspanset_lower")]
-    pub fn lower(&self) -> DateTime<Utc> {
-        crate::utils::from_meos_timestamp(unsafe {
-            meos_call!(meos_sys::tstzspanset_lower(self.inner()))
-        })
-    }
-
-    /// Return true if the lower bound of a span set is inclusive.
-    #[doc(alias = "spanset_lower_inc")]
-    pub fn lower_inc(&self) -> bool {
-        unsafe { meos_call!(meos_sys::spanset_lower_inc(self.inner())) }
-    }
-
-    /// Return the size in bytes of a span set.
-    #[doc(alias = "spanset_mem_size")]
-    pub fn mem_size(&self) -> i32 {
-        unsafe { meos_call!(meos_sys::spanset_mem_size(self.inner())) }
-    }
-
-    /// Return an array of spans obtained by merging the boxes of the consecutive elements of a span set, each time the consecutive pair whose union adds the least size to theirs, until a box holds on average a number of them.
-    #[doc(alias = "spanset_merge_each_n_spans")]
-    pub fn merge_each_n_spans(&self, elems_per_span: impl Into<i32>) -> Vec<TsTzSpan> {
-        let mut count: i32 = 0;
-        TsTzSpan::from_block(
-            unsafe {
-                meos_call!(meos_sys::spanset_merge_each_n_spans(
-                    self.inner(),
-                    elems_per_span.into(),
-                    &raw mut count
-                ))
-            },
-            count,
-        )
-    }
-
-    /// Return an array of N spans obtained by merging the boxes of the consecutive elements of a span set, each time the consecutive pair whose union adds the least size to theirs.
-    #[doc(alias = "spanset_merge_n_spans")]
-    pub fn merge_n_spans(&self, span_count: impl Into<i32>) -> Vec<TsTzSpan> {
-        let mut count: i32 = 0;
-        TsTzSpan::from_block(
-            unsafe {
-                meos_call!(meos_sys::spanset_merge_n_spans(
-                    self.inner(),
-                    span_count.into(),
-                    &raw mut count
-                ))
-            },
-            count,
-        )
-    }
-
-    /// Return an array of spans obtained by merging the boxes of the consecutive elements of a span set into those a query of the width of a query span is expected to read least.
-    #[doc(alias = "spanset_merge_query_spans")]
-    pub fn merge_query_spans(&self, query: &TsTzSpan) -> Vec<TsTzSpan> {
-        let mut count: i32 = 0;
-        TsTzSpan::from_block(
-            unsafe {
-                meos_call!(meos_sys::spanset_merge_query_spans(
-                    self.inner(),
-                    query.inner(),
-                    &raw mut count
-                ))
-            },
-            count,
-        )
-    }
-
     /// Return the difference of a span set and a set.
     ///
     /// Over each operand type `ops::Minus` is implemented for.
@@ -371,18 +335,6 @@ impl TsTzSpanSet {
     pub fn minus<O: ops::Minus<TsTzSpanSet>>(&self, other: O) -> O::Output {
         // SAFETY: the pointer is the receiver's own value, alive for the call.
         unsafe { O::minus_of(self.inner(), other) }
-    }
-
-    /// Return the number of spans of a span set.
-    #[doc(alias = "spanset_num_spans")]
-    pub fn num_spans(&self) -> i32 {
-        unsafe { meos_call!(meos_sys::spanset_num_spans(self.inner())) }
-    }
-
-    /// Return the number of timestamps of a span set.
-    #[doc(alias = "tstzspanset_num_timestamps")]
-    pub fn num_timestamps(&self) -> i32 {
-        unsafe { meos_call!(meos_sys::tstzspanset_num_timestamps(self.inner())) }
     }
 
     /// Return true if a span set does not extend to the left of a span.
@@ -463,173 +415,6 @@ impl TsTzSpanSet {
         unsafe { O::same_of(self.inner(), other) }
     }
 
-    /// Return a timestamptz span set scaled by an interval.
-    #[doc(alias = "tstzspanset_scale")]
-    pub fn scale(&self, duration: TimeDelta) -> TsTzSpanSet {
-        let duration = crate::utils::create_interval(duration);
-        TsTzSpanSet::from_inner(unsafe {
-            meos_call!(meos_sys::tstzspanset_scale(
-                self.inner(),
-                &raw const duration
-            ))
-        })
-    }
-
-    /// Return a timestamptz span set shifted by an interval.
-    #[doc(alias = "tstzspanset_shift")]
-    pub fn shift(&self, shift: TimeDelta) -> TsTzSpanSet {
-        let shift = crate::utils::create_interval(shift);
-        TsTzSpanSet::from_inner(unsafe {
-            meos_call!(meos_sys::tstzspanset_shift(self.inner(), &raw const shift))
-        })
-    }
-
-    /// Return a timestamptz span set shifted and scaled by two intervals.
-    #[doc(alias = "tstzspanset_shift_scale")]
-    pub fn shift_scale(&self, shift: TimeDelta, duration: TimeDelta) -> TsTzSpanSet {
-        let shift = crate::utils::create_interval(shift);
-        let duration = crate::utils::create_interval(duration);
-        TsTzSpanSet::from_inner(unsafe {
-            meos_call!(meos_sys::tstzspanset_shift_scale(
-                self.inner(),
-                &raw const shift,
-                &raw const duration
-            ))
-        })
-    }
-
-    /// Return the sort key of a span set, the bytes whose unsigned byte order is the order of #spanset_cmp and whose byte equality is #spanset_eq.
-    #[doc(alias = "spanset_sortkey")]
-    pub fn sortkey(&self) -> Vec<u8> {
-        let mut size_out: usize = 0;
-        let result =
-            unsafe { meos_call!(meos_sys::spanset_sortkey(self.inner(), &raw mut size_out)) };
-        unsafe { crate::utils::take_meos_bytes(result, size_out) }
-    }
-
-    /// Return the bounding span of a span set.
-    #[doc(alias = "spanset_span")]
-    pub fn span(&self) -> TsTzSpan {
-        TsTzSpan::from_inner(unsafe { meos_call!(meos_sys::spanset_span(self.inner())) })
-    }
-
-    /// Return a copy of the n-th span of a span set.
-    #[doc(alias = "spanset_span_n")]
-    pub fn span_n(&self, i: impl Into<i32>) -> Option<TsTzSpan> {
-        TsTzSpan::from_nullable(unsafe {
-            meos_call!(meos_sys::spanset_span_n(self.inner(), i.into()))
-        })
-    }
-
-    /// Return the array of spans of a spanset.
-    #[doc(alias = "spanset_spans")]
-    pub fn spans(&self) -> Vec<TsTzSpan> {
-        let mut count: i32 = 0;
-        TsTzSpan::from_block(
-            unsafe { meos_call!(meos_sys::spanset_spans(self.inner(), &raw mut count)) },
-            count,
-        )
-    }
-
-    /// Return an array of N spans from a spanset obtained by merging consecutive composing spans.
-    #[doc(alias = "spanset_split_each_n_spans")]
-    pub fn split_each_n_spans(&self, elems_per_span: impl Into<i32>) -> Vec<TsTzSpan> {
-        let mut count: i32 = 0;
-        TsTzSpan::from_block(
-            unsafe {
-                meos_call!(meos_sys::spanset_split_each_n_spans(
-                    self.inner(),
-                    elems_per_span.into(),
-                    &raw mut count
-                ))
-            },
-            count,
-        )
-    }
-
-    /// Return an array of N spans from the composing spans of a spanset.
-    #[doc(alias = "spanset_split_n_spans")]
-    pub fn split_n_spans(&self, span_count: impl Into<i32>) -> Vec<TsTzSpan> {
-        let mut count: i32 = 0;
-        TsTzSpan::from_block(
-            unsafe {
-                meos_call!(meos_sys::spanset_split_n_spans(
-                    self.inner(),
-                    span_count.into(),
-                    &raw mut count
-                ))
-            },
-            count,
-        )
-    }
-
-    /// Return a copy to the the start span of a span set.
-    #[doc(alias = "spanset_start_span")]
-    pub fn start_span(&self) -> TsTzSpan {
-        TsTzSpan::from_inner(unsafe { meos_call!(meos_sys::spanset_start_span(self.inner())) })
-    }
-
-    /// Return the start timestamptz of a span set.
-    #[doc(alias = "tstzspanset_start_timestamptz")]
-    pub fn start_timestamptz(&self) -> DateTime<Utc> {
-        crate::utils::from_meos_timestamp(unsafe {
-            meos_call!(meos_sys::tstzspanset_start_timestamptz(self.inner()))
-        })
-    }
-
-    /// Return the set of timestamps of a span set.
-    #[doc(alias = "tstzspanset_timestamps")]
-    pub fn timestamps(&self) -> TsTzSet {
-        TsTzSet::from_inner(unsafe { meos_call!(meos_sys::tstzspanset_timestamps(self.inner())) })
-    }
-
-    /// Return in the last argument the n-th timestamptz of a span set.
-    #[doc(alias = "tstzspanset_timestamptz_n")]
-    pub fn timestamptz_n(&self, n: impl Into<i32>) -> Option<DateTime<Utc>> {
-        let mut result: meos_sys::TimestampTz = 0;
-        unsafe {
-            meos_call!(meos_sys::tstzspanset_timestamptz_n(
-                self.inner(),
-                n.into(),
-                &raw mut result
-            ))
-        }
-        .then(|| crate::utils::from_meos_timestamp(result))
-    }
-
-    /// Convert a timestamptz span set into a date span set.
-    #[doc(alias = "tstzspanset_to_datespanset")]
-    pub fn to_datespanset(&self) -> DateSpanSet {
-        DateSpanSet::from_inner(unsafe {
-            meos_call!(meos_sys::tstzspanset_to_datespanset(self.inner()))
-        })
-    }
-
-    /// Convert a timestamptz span set into a spatiotemporal box.
-    #[doc(alias = "tstzspanset_to_stbox")]
-    pub fn to_stbox(&self) -> STBox {
-        STBox::from_inner(unsafe { meos_call!(meos_sys::tstzspanset_to_stbox(self.inner())) })
-    }
-
-    /// Convert a number span set into a temporal box.
-    #[doc(alias = "spanset_to_tbox")]
-    pub fn to_tbox(&self) -> TBox {
-        TBox::from_inner(unsafe { meos_call!(meos_sys::spanset_to_tbox(self.inner())) })
-    }
-
-    /// Return a timestamptz span set with the precision set to a time bin.
-    #[doc(alias = "tstzspanset_tprecision")]
-    pub fn tprecision(&self, duration: TimeDelta, torigin: DateTime<Utc>) -> TsTzSpanSet {
-        let duration = crate::utils::create_interval(duration);
-        TsTzSpanSet::from_inner(unsafe {
-            meos_call!(meos_sys::tstzspanset_tprecision(
-                self.inner(),
-                &raw const duration,
-                crate::utils::to_meos_timestamp(&torigin)
-            ))
-        })
-    }
-
     /// Return the union of a span set and a set.
     ///
     /// Over each operand type `ops::Union` is implemented for.
@@ -641,19 +426,12 @@ impl TsTzSpanSet {
         // SAFETY: the pointer is the receiver's own value, alive for the call.
         unsafe { O::union_of(self.inner(), other) }
     }
+}
 
-    /// Return the upper bound of a timestamptz span set.
-    #[doc(alias = "tstzspanset_upper")]
-    pub fn upper(&self) -> DateTime<Utc> {
-        crate::utils::from_meos_timestamp(unsafe {
-            meos_call!(meos_sys::tstzspanset_upper(self.inner()))
-        })
-    }
-
-    /// Return true if the upper bound of a span set is inclusive.
-    #[doc(alias = "spanset_upper_inc")]
-    pub fn upper_inc(&self) -> bool {
-        unsafe { meos_call!(meos_sys::spanset_upper_inc(self.inner())) }
+impl crate::call::FromPtr for TsTzSpanSet {
+    type C = meos_sys::SpanSet;
+    fn from_ptr(ptr: *mut meos_sys::SpanSet) -> Self {
+        Self::from_inner(ptr)
     }
 }
 

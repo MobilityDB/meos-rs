@@ -67,6 +67,153 @@ impl DateSpanSet {
         ptr::NonNull::new(inner).map(|inner| Self { inner })
     }
 
+    methods! {
+
+    /// Return the Well-Known Binary (WKB) representation of a span set.
+    #[doc(alias = "spanset_as_wkb")]
+    fn as_binary(&self, variant: impl Into<u8>) -> Vec<u8> = spanset_as_wkb(self.inner(), Into::<u8>::into(variant), &raw mut size_out) [sized size_out];
+
+    /// Return the ASCII hex-encoded Well-Known Binary (HexWKB) representation of a span set.
+    #[doc(alias = "spanset_as_hexwkb")]
+    fn as_hexwkb(&self, variant: impl Into<u8>) -> String = spanset_as_hexwkb(self.inner(), Into::<u8>::into(variant), &raw mut size_out) [sized size_out];
+
+    /// Return the Well-Known Text (WKT) representation of a span set, the output of every span set type, as #spanset_as_wkb writes its Well-Known Binary.
+    #[doc(alias = "spanset_out")]
+    fn as_text(&self) -> String = spanset_out(self.inner(), 15, &raw mut size_out) [sized size_out];
+
+    /// Return the bins of a date span set.
+    #[doc(alias = "datespanset_bins")]
+    fn bins(&self, duration: TimeDelta, torigin: NaiveDate, border_inc: impl Into<bool>) -> Vec<DateSpan> = datespanset_bins(self.inner(), duration, torigin, Into::<bool>::into(border_inc), &raw mut count) [block count];
+
+    /// Return in the last argument the n-th date of a date span set.
+    #[doc(alias = "datespanset_date_n")]
+    fn date_n(&self, n: impl Into<i32>) -> Option<NaiveDate> = datespanset_date_n(self.inner(), Into::<i32>::into(n), &raw mut result) [found result];
+
+    /// Return the set of dates of a span set.
+    #[doc(alias = "datespanset_dates")]
+    fn dates(&self) -> DateSet = datespanset_dates(self.inner());
+
+    /// Return the duration of a date span set.
+    #[doc(alias = "datespanset_duration")]
+    fn duration(&self, boundspan: impl Into<bool>) -> TimeDelta = datespanset_duration(self.inner(), Into::<bool>::into(boundspan));
+
+    /// Return the end date of a span set.
+    #[doc(alias = "datespanset_end_date")]
+    fn end_date(&self) -> NaiveDate = datespanset_end_date(self.inner());
+
+    /// Return a copy of the end span of a span set.
+    #[doc(alias = "spanset_end_span")]
+    fn end_span(&self) -> DateSpan = spanset_end_span(self.inner());
+
+    /// Return a span set from its Well-Known Binary (WKB) representation.
+    #[doc(alias = "spanset_from_wkb")]
+    fn from_binary(wkb: &[u8]) -> Result<DateSpanSet, ParseError> = spanset_from_wkb(wkb, wkb.len()) [read];
+
+    /// Convert a date into a span set.
+    #[doc(alias = "date_to_spanset")]
+    fn from_date(d: NaiveDate) -> DateSpanSet = date_to_spanset(d);
+
+    /// Return a span set from its ASCII hex-encoded Well-Known Binary (WKB) representation.
+    #[doc(alias = "spanset_from_hexwkb")]
+    fn from_hexwkb(hexwkb: &str) -> Result<DateSpanSet, ParseError> = spanset_from_hexwkb(hexwkb) [read hexwkb];
+
+    /// Return a date set from its Well-Known Text (WKT) representation.
+    #[doc(alias = "datespanset_in")]
+    fn from_text(str: &str) -> Result<DateSpanSet, ParseError> = datespanset_in(str) [read str];
+
+    /// Return the 64-bit hash value of a span set using a seed.
+    #[doc(alias = "spanset_hash_extended")]
+    fn hash_extended(&self, seed: impl Into<u64>) -> u64 = spanset_hash_extended(self.inner(), Into::<u64>::into(seed));
+
+    /// Return the lower bound of a date span set.
+    #[doc(alias = "datespanset_lower")]
+    fn lower(&self) -> NaiveDate = datespanset_lower(self.inner());
+
+    /// Return true if the lower bound of a span set is inclusive.
+    #[doc(alias = "spanset_lower_inc")]
+    fn lower_inc(&self) -> bool = spanset_lower_inc(self.inner());
+
+    /// Return the size in bytes of a span set.
+    #[doc(alias = "spanset_mem_size")]
+    fn mem_size(&self) -> i32 = spanset_mem_size(self.inner());
+
+    /// Return an array of spans obtained by merging the boxes of the consecutive elements of a span set, each time the consecutive pair whose union adds the least size to theirs, until a box holds on average a number of them.
+    #[doc(alias = "spanset_merge_each_n_spans")]
+    fn merge_each_n_spans(&self, elems_per_span: impl Into<i32>) -> Vec<DateSpan> = spanset_merge_each_n_spans(self.inner(), Into::<i32>::into(elems_per_span), &raw mut count) [block count];
+
+    /// Return an array of N spans obtained by merging the boxes of the consecutive elements of a span set, each time the consecutive pair whose union adds the least size to theirs.
+    #[doc(alias = "spanset_merge_n_spans")]
+    fn merge_n_spans(&self, span_count: impl Into<i32>) -> Vec<DateSpan> = spanset_merge_n_spans(self.inner(), Into::<i32>::into(span_count), &raw mut count) [block count];
+
+    /// Return an array of spans obtained by merging the boxes of the consecutive elements of a span set into those a query of the width of a query span is expected to read least.
+    #[doc(alias = "spanset_merge_query_spans")]
+    fn merge_query_spans(&self, query: &DateSpan) -> Vec<DateSpan> = spanset_merge_query_spans(self.inner(), query.inner(), &raw mut count) [block count];
+
+    /// Return the number of dates of a span set.
+    #[doc(alias = "datespanset_num_dates")]
+    fn num_dates(&self) -> i32 = datespanset_num_dates(self.inner());
+
+    /// Return the number of spans of a span set.
+    #[doc(alias = "spanset_num_spans")]
+    fn num_spans(&self) -> i32 = spanset_num_spans(self.inner());
+
+    /// Return a date span set scaled to a width in days.
+    #[doc(alias = "datespanset_scale")]
+    fn scale(&self, width: impl Into<i32>) -> DateSpanSet = datespanset_scale(self.inner(), Into::<i32>::into(width));
+
+    /// Return a date span set shifted by a number of days.
+    #[doc(alias = "datespanset_shift")]
+    fn shift(&self, shift: impl Into<i32>) -> DateSpanSet = datespanset_shift(self.inner(), Into::<i32>::into(shift));
+
+    /// Return a date span set shifted by a number of days and scaled to a width in days.
+    #[doc(alias = "datespanset_shift_scale")]
+    fn shift_scale(&self, shift: impl Into<i32>, width: impl Into<i32>) -> DateSpanSet = datespanset_shift_scale(self.inner(), Into::<i32>::into(shift), Into::<i32>::into(width));
+
+    /// Return the sort key of a span set, the bytes whose unsigned byte order is the order of #spanset_cmp and whose byte equality is #spanset_eq.
+    #[doc(alias = "spanset_sortkey")]
+    fn sortkey(&self) -> Vec<u8> = spanset_sortkey(self.inner(), &raw mut size_out) [sized size_out];
+
+    /// Return the bounding span of a span set.
+    #[doc(alias = "spanset_span")]
+    fn span(&self) -> DateSpan = spanset_span(self.inner());
+
+    /// Return a copy of the n-th span of a span set.
+    #[doc(alias = "spanset_span_n")]
+    fn span_n(&self, i: impl Into<i32>) -> Option<DateSpan> = spanset_span_n(self.inner(), Into::<i32>::into(i));
+
+    /// Return the array of spans of a spanset.
+    #[doc(alias = "spanset_spans")]
+    fn spans(&self) -> Vec<DateSpan> = spanset_spans(self.inner(), &raw mut count) [block count];
+
+    /// Return an array of N spans from a spanset obtained by merging consecutive composing spans.
+    #[doc(alias = "spanset_split_each_n_spans")]
+    fn split_each_n_spans(&self, elems_per_span: impl Into<i32>) -> Vec<DateSpan> = spanset_split_each_n_spans(self.inner(), Into::<i32>::into(elems_per_span), &raw mut count) [block count];
+
+    /// Return an array of N spans from the composing spans of a spanset.
+    #[doc(alias = "spanset_split_n_spans")]
+    fn split_n_spans(&self, span_count: impl Into<i32>) -> Vec<DateSpan> = spanset_split_n_spans(self.inner(), Into::<i32>::into(span_count), &raw mut count) [block count];
+
+    /// Return the start date of a span set.
+    #[doc(alias = "datespanset_start_date")]
+    fn start_date(&self) -> NaiveDate = datespanset_start_date(self.inner());
+
+    /// Return a copy to the the start span of a span set.
+    #[doc(alias = "spanset_start_span")]
+    fn start_span(&self) -> DateSpan = spanset_start_span(self.inner());
+
+    /// Convert a date span set into a timestamptz span set.
+    #[doc(alias = "datespanset_to_tstzspanset")]
+    fn to_tstzspanset(&self) -> TsTzSpanSet = datespanset_to_tstzspanset(self.inner());
+
+    /// Return the upper bound of a date span set.
+    #[doc(alias = "datespanset_upper")]
+    fn upper(&self) -> NaiveDate = datespanset_upper(self.inner());
+
+    /// Return true if the upper bound of a span set is inclusive.
+    #[doc(alias = "spanset_upper_inc")]
+    fn upper_inc(&self) -> bool = spanset_upper_inc(self.inner());
+    }
+
     /// Return true if a span set and a date are adjacent.
     ///
     /// Over each operand type `ops::Adjacent` is implemented for.
@@ -89,45 +236,6 @@ impl DateSpanSet {
         unsafe { O::after_of(self.inner(), other) }
     }
 
-    /// Return the Well-Known Binary (WKB) representation of a span set.
-    #[doc(alias = "spanset_as_wkb")]
-    pub fn as_binary(&self, variant: impl Into<u8>) -> Vec<u8> {
-        let mut size_out: usize = 0;
-        let result = unsafe {
-            meos_call!(meos_sys::spanset_as_wkb(
-                self.inner(),
-                variant.into(),
-                &raw mut size_out
-            ))
-        };
-        unsafe { crate::utils::take_meos_bytes(result, size_out) }
-    }
-
-    /// Return the ASCII hex-encoded Well-Known Binary (HexWKB) representation of a span set.
-    #[doc(alias = "spanset_as_hexwkb")]
-    pub fn as_hexwkb(&self, variant: impl Into<u8>) -> String {
-        let mut size_out: usize = 0;
-        let result = unsafe {
-            meos_call!(meos_sys::spanset_as_hexwkb(
-                self.inner(),
-                variant.into(),
-                &raw mut size_out
-            ))
-        };
-        unsafe { crate::utils::take_meos_string(result, size_out) }
-            .expect("MEOS writes its text as UTF-8")
-    }
-
-    /// Return the Well-Known Text (WKT) representation of a span set, the output of every span set type, as #spanset_as_wkb writes its Well-Known Binary.
-    #[doc(alias = "spanset_out")]
-    pub fn as_text(&self) -> String {
-        let mut size_out: usize = 0;
-        let result =
-            unsafe { meos_call!(meos_sys::spanset_out(self.inner(), 15, &raw mut size_out)) };
-        unsafe { crate::utils::take_meos_string(result, size_out) }
-            .expect("MEOS writes its text as UTF-8")
-    }
-
     /// Return true if a span set is before a date.
     ///
     /// Over each operand type `ops::Before` is implemented for.
@@ -137,30 +245,6 @@ impl DateSpanSet {
     pub fn before<O: ops::Before<DateSpanSet>>(&self, other: O) -> O::Output {
         // SAFETY: the pointer is the receiver's own value, alive for the call.
         unsafe { O::before_of(self.inner(), other) }
-    }
-
-    /// Return the bins of a date span set.
-    #[doc(alias = "datespanset_bins")]
-    pub fn bins(
-        &self,
-        duration: TimeDelta,
-        torigin: NaiveDate,
-        border_inc: impl Into<bool>,
-    ) -> Vec<DateSpan> {
-        let duration = crate::utils::create_interval(duration);
-        let mut count: i32 = 0;
-        DateSpan::from_block(
-            unsafe {
-                meos_call!(meos_sys::datespanset_bins(
-                    self.inner(),
-                    &raw const duration,
-                    crate::utils::to_meos_date(torigin),
-                    border_inc.into(),
-                    &raw mut count
-                ))
-            },
-            count,
-        )
     }
 
     /// Return true if a span set is contained in a span set.
@@ -184,26 +268,6 @@ impl DateSpanSet {
         unsafe { O::contains_of(self.inner(), other) }
     }
 
-    /// Return in the last argument the n-th date of a date span set.
-    #[doc(alias = "datespanset_date_n")]
-    pub fn date_n(&self, n: impl Into<i32>) -> Option<NaiveDate> {
-        let mut result: meos_sys::DateADT = 0;
-        unsafe {
-            meos_call!(meos_sys::datespanset_date_n(
-                self.inner(),
-                n.into(),
-                &raw mut result
-            ))
-        }
-        .then(|| crate::utils::from_meos_date(result))
-    }
-
-    /// Return the set of dates of a span set.
-    #[doc(alias = "datespanset_dates")]
-    pub fn dates(&self) -> DateSet {
-        DateSet::from_inner(unsafe { meos_call!(meos_sys::datespanset_dates(self.inner())) })
-    }
-
     /// Return the distance in days between a date span set and a span.
     ///
     /// Over each operand type `ops::Distance` is implemented for.
@@ -213,68 +277,6 @@ impl DateSpanSet {
     pub fn distance<O: ops::Distance<DateSpanSet>>(&self, other: O) -> O::Output {
         // SAFETY: the pointer is the receiver's own value, alive for the call.
         unsafe { O::distance_of(self.inner(), other) }
-    }
-
-    /// Return the duration of a date span set.
-    #[doc(alias = "datespanset_duration")]
-    pub fn duration(&self, boundspan: impl Into<bool>) -> TimeDelta {
-        crate::utils::from_owned_interval(unsafe {
-            meos_call!(meos_sys::datespanset_duration(
-                self.inner(),
-                boundspan.into()
-            ))
-        })
-    }
-
-    /// Return the end date of a span set.
-    #[doc(alias = "datespanset_end_date")]
-    pub fn end_date(&self) -> NaiveDate {
-        crate::utils::from_meos_date(unsafe {
-            meos_call!(meos_sys::datespanset_end_date(self.inner()))
-        })
-    }
-
-    /// Return a copy of the end span of a span set.
-    #[doc(alias = "spanset_end_span")]
-    pub fn end_span(&self) -> DateSpan {
-        DateSpan::from_inner(unsafe { meos_call!(meos_sys::spanset_end_span(self.inner())) })
-    }
-
-    /// Return a span set from its Well-Known Binary (WKB) representation.
-    #[doc(alias = "spanset_from_wkb")]
-    pub fn from_binary(wkb: &[u8]) -> Result<DateSpanSet, ParseError> {
-        crate::read_with(|| unsafe { meos_sys::spanset_from_wkb(wkb.as_ptr(), wkb.len()) })
-            .map(DateSpanSet::from_inner)
-    }
-
-    /// Convert a date into a span set.
-    #[doc(alias = "date_to_spanset")]
-    pub fn from_date(d: NaiveDate) -> DateSpanSet {
-        DateSpanSet::from_inner(unsafe {
-            meos_call!(meos_sys::date_to_spanset(crate::utils::to_meos_date(d)))
-        })
-    }
-
-    /// Return a span set from its ASCII hex-encoded Well-Known Binary (WKB) representation.
-    #[doc(alias = "spanset_from_hexwkb")]
-    pub fn from_hexwkb(hexwkb: &str) -> Result<DateSpanSet, ParseError> {
-        crate::read_text(hexwkb, |text| unsafe {
-            meos_sys::spanset_from_hexwkb(text)
-        })
-        .map(DateSpanSet::from_inner)
-    }
-
-    /// Return a date set from its Well-Known Text (WKT) representation.
-    #[doc(alias = "datespanset_in")]
-    pub fn from_text(str: &str) -> Result<DateSpanSet, ParseError> {
-        crate::read_text(str, |text| unsafe { meos_sys::datespanset_in(text) })
-            .map(DateSpanSet::from_inner)
-    }
-
-    /// Return the 64-bit hash value of a span set using a seed.
-    #[doc(alias = "spanset_hash_extended")]
-    pub fn hash_extended(&self, seed: impl Into<u64>) -> u64 {
-        unsafe { meos_call!(meos_sys::spanset_hash_extended(self.inner(), seed.into())) }
     }
 
     /// Return the intersection of a span set and a date.
@@ -299,74 +301,6 @@ impl DateSpanSet {
         unsafe { O::left_of(self.inner(), other) }
     }
 
-    /// Return the lower bound of a date span set.
-    #[doc(alias = "datespanset_lower")]
-    pub fn lower(&self) -> NaiveDate {
-        crate::utils::from_meos_date(unsafe {
-            meos_call!(meos_sys::datespanset_lower(self.inner()))
-        })
-    }
-
-    /// Return true if the lower bound of a span set is inclusive.
-    #[doc(alias = "spanset_lower_inc")]
-    pub fn lower_inc(&self) -> bool {
-        unsafe { meos_call!(meos_sys::spanset_lower_inc(self.inner())) }
-    }
-
-    /// Return the size in bytes of a span set.
-    #[doc(alias = "spanset_mem_size")]
-    pub fn mem_size(&self) -> i32 {
-        unsafe { meos_call!(meos_sys::spanset_mem_size(self.inner())) }
-    }
-
-    /// Return an array of spans obtained by merging the boxes of the consecutive elements of a span set, each time the consecutive pair whose union adds the least size to theirs, until a box holds on average a number of them.
-    #[doc(alias = "spanset_merge_each_n_spans")]
-    pub fn merge_each_n_spans(&self, elems_per_span: impl Into<i32>) -> Vec<DateSpan> {
-        let mut count: i32 = 0;
-        DateSpan::from_block(
-            unsafe {
-                meos_call!(meos_sys::spanset_merge_each_n_spans(
-                    self.inner(),
-                    elems_per_span.into(),
-                    &raw mut count
-                ))
-            },
-            count,
-        )
-    }
-
-    /// Return an array of N spans obtained by merging the boxes of the consecutive elements of a span set, each time the consecutive pair whose union adds the least size to theirs.
-    #[doc(alias = "spanset_merge_n_spans")]
-    pub fn merge_n_spans(&self, span_count: impl Into<i32>) -> Vec<DateSpan> {
-        let mut count: i32 = 0;
-        DateSpan::from_block(
-            unsafe {
-                meos_call!(meos_sys::spanset_merge_n_spans(
-                    self.inner(),
-                    span_count.into(),
-                    &raw mut count
-                ))
-            },
-            count,
-        )
-    }
-
-    /// Return an array of spans obtained by merging the boxes of the consecutive elements of a span set into those a query of the width of a query span is expected to read least.
-    #[doc(alias = "spanset_merge_query_spans")]
-    pub fn merge_query_spans(&self, query: &DateSpan) -> Vec<DateSpan> {
-        let mut count: i32 = 0;
-        DateSpan::from_block(
-            unsafe {
-                meos_call!(meos_sys::spanset_merge_query_spans(
-                    self.inner(),
-                    query.inner(),
-                    &raw mut count
-                ))
-            },
-            count,
-        )
-    }
-
     /// Return the difference of a span set and a date.
     ///
     /// Over each operand type `ops::Minus` is implemented for.
@@ -377,18 +311,6 @@ impl DateSpanSet {
     pub fn minus<O: ops::Minus<DateSpanSet>>(&self, other: O) -> O::Output {
         // SAFETY: the pointer is the receiver's own value, alive for the call.
         unsafe { O::minus_of(self.inner(), other) }
-    }
-
-    /// Return the number of dates of a span set.
-    #[doc(alias = "datespanset_num_dates")]
-    pub fn num_dates(&self) -> i32 {
-        unsafe { meos_call!(meos_sys::datespanset_num_dates(self.inner())) }
-    }
-
-    /// Return the number of spans of a span set.
-    #[doc(alias = "spanset_num_spans")]
-    pub fn num_spans(&self) -> i32 {
-        unsafe { meos_call!(meos_sys::spanset_num_spans(self.inner())) }
     }
 
     /// Return true if a span set does not extend to the left of a span.
@@ -453,121 +375,6 @@ impl DateSpanSet {
         unsafe { O::right_of(self.inner(), other) }
     }
 
-    /// Return a date span set scaled to a width in days.
-    #[doc(alias = "datespanset_scale")]
-    pub fn scale(&self, width: impl Into<i32>) -> DateSpanSet {
-        DateSpanSet::from_inner(unsafe {
-            meos_call!(meos_sys::datespanset_scale(self.inner(), width.into()))
-        })
-    }
-
-    /// Return a date span set shifted by a number of days.
-    #[doc(alias = "datespanset_shift")]
-    pub fn shift(&self, shift: impl Into<i32>) -> DateSpanSet {
-        DateSpanSet::from_inner(unsafe {
-            meos_call!(meos_sys::datespanset_shift(self.inner(), shift.into()))
-        })
-    }
-
-    /// Return a date span set shifted by a number of days and scaled to a width in days.
-    #[doc(alias = "datespanset_shift_scale")]
-    pub fn shift_scale(&self, shift: impl Into<i32>, width: impl Into<i32>) -> DateSpanSet {
-        DateSpanSet::from_inner(unsafe {
-            meos_call!(meos_sys::datespanset_shift_scale(
-                self.inner(),
-                shift.into(),
-                width.into()
-            ))
-        })
-    }
-
-    /// Return the sort key of a span set, the bytes whose unsigned byte order is the order of #spanset_cmp and whose byte equality is #spanset_eq.
-    #[doc(alias = "spanset_sortkey")]
-    pub fn sortkey(&self) -> Vec<u8> {
-        let mut size_out: usize = 0;
-        let result =
-            unsafe { meos_call!(meos_sys::spanset_sortkey(self.inner(), &raw mut size_out)) };
-        unsafe { crate::utils::take_meos_bytes(result, size_out) }
-    }
-
-    /// Return the bounding span of a span set.
-    #[doc(alias = "spanset_span")]
-    pub fn span(&self) -> DateSpan {
-        DateSpan::from_inner(unsafe { meos_call!(meos_sys::spanset_span(self.inner())) })
-    }
-
-    /// Return a copy of the n-th span of a span set.
-    #[doc(alias = "spanset_span_n")]
-    pub fn span_n(&self, i: impl Into<i32>) -> Option<DateSpan> {
-        DateSpan::from_nullable(unsafe {
-            meos_call!(meos_sys::spanset_span_n(self.inner(), i.into()))
-        })
-    }
-
-    /// Return the array of spans of a spanset.
-    #[doc(alias = "spanset_spans")]
-    pub fn spans(&self) -> Vec<DateSpan> {
-        let mut count: i32 = 0;
-        DateSpan::from_block(
-            unsafe { meos_call!(meos_sys::spanset_spans(self.inner(), &raw mut count)) },
-            count,
-        )
-    }
-
-    /// Return an array of N spans from a spanset obtained by merging consecutive composing spans.
-    #[doc(alias = "spanset_split_each_n_spans")]
-    pub fn split_each_n_spans(&self, elems_per_span: impl Into<i32>) -> Vec<DateSpan> {
-        let mut count: i32 = 0;
-        DateSpan::from_block(
-            unsafe {
-                meos_call!(meos_sys::spanset_split_each_n_spans(
-                    self.inner(),
-                    elems_per_span.into(),
-                    &raw mut count
-                ))
-            },
-            count,
-        )
-    }
-
-    /// Return an array of N spans from the composing spans of a spanset.
-    #[doc(alias = "spanset_split_n_spans")]
-    pub fn split_n_spans(&self, span_count: impl Into<i32>) -> Vec<DateSpan> {
-        let mut count: i32 = 0;
-        DateSpan::from_block(
-            unsafe {
-                meos_call!(meos_sys::spanset_split_n_spans(
-                    self.inner(),
-                    span_count.into(),
-                    &raw mut count
-                ))
-            },
-            count,
-        )
-    }
-
-    /// Return the start date of a span set.
-    #[doc(alias = "datespanset_start_date")]
-    pub fn start_date(&self) -> NaiveDate {
-        crate::utils::from_meos_date(unsafe {
-            meos_call!(meos_sys::datespanset_start_date(self.inner()))
-        })
-    }
-
-    /// Return a copy to the the start span of a span set.
-    #[doc(alias = "spanset_start_span")]
-    pub fn start_span(&self) -> DateSpan {
-        DateSpan::from_inner(unsafe { meos_call!(meos_sys::spanset_start_span(self.inner())) })
-    }
-
-    /// Convert a date span set into a timestamptz span set.
-    #[doc(alias = "datespanset_to_tstzspanset")]
-    pub fn to_tstzspanset(&self) -> TsTzSpanSet {
-        TsTzSpanSet::from_inner(unsafe {
-            meos_call!(meos_sys::datespanset_to_tstzspanset(self.inner()))
-        })
-    }
-
     /// Return the union of a span set and a date.
     ///
     /// Over each operand type `ops::Union` is implemented for.
@@ -579,19 +386,12 @@ impl DateSpanSet {
         // SAFETY: the pointer is the receiver's own value, alive for the call.
         unsafe { O::union_of(self.inner(), other) }
     }
+}
 
-    /// Return the upper bound of a date span set.
-    #[doc(alias = "datespanset_upper")]
-    pub fn upper(&self) -> NaiveDate {
-        crate::utils::from_meos_date(unsafe {
-            meos_call!(meos_sys::datespanset_upper(self.inner()))
-        })
-    }
-
-    /// Return true if the upper bound of a span set is inclusive.
-    #[doc(alias = "spanset_upper_inc")]
-    pub fn upper_inc(&self) -> bool {
-        unsafe { meos_call!(meos_sys::spanset_upper_inc(self.inner())) }
+impl crate::call::FromPtr for DateSpanSet {
+    type C = meos_sys::SpanSet;
+    fn from_ptr(ptr: *mut meos_sys::SpanSet) -> Self {
+        Self::from_inner(ptr)
     }
 }
 
