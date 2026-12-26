@@ -64,9 +64,11 @@ pub trait TSequence: Temporal {
         self.inner_mut_as_tsequence().cast()
     }
 
+    #[deprecated(note = "use `lower_inc`")]
     fn is_lower_inclusive(&self) -> bool {
         unsafe { meos_call!(meos_sys::temporal_lower_inc(self.inner())) }
     }
+    #[deprecated(note = "use `upper_inc`")]
     fn is_upper_inclusive(&self) -> bool {
         unsafe { meos_call!(meos_sys::temporal_upper_inc(self.inner())) }
     }

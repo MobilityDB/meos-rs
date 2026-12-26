@@ -44,12 +44,15 @@ pub trait TInstant: Temporal {
     ///
     /// ## Returns
     /// A new temporal object.
+    #[deprecated(note = "use `make`")]
     fn from_value_and_timestamp<Tz: TimeZone>(value: Self::Type, timestamp: DateTime<Tz>) -> Self;
 
     /// Returns the timestamp of the temporal instant.
     ///
     /// ## Returns
     /// A `chrono::DateTime` object.
+    #[allow(deprecated)]
+    #[deprecated(note = "use `start_timestamptz`")]
     fn timestamp(&self) -> DateTime<Utc> {
         self.start_timestamp()
     }

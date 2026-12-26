@@ -40,7 +40,7 @@ pub(crate) fn create_interval(t: chrono::TimeDelta) -> meos_sys::Interval {
     let days = i32::try_from(days).expect("a MEOS interval holds its days as a 32-bit count");
     let interval = unsafe { meos_call!(meos_sys::interval_from_parts(0, days, rest)) };
     let value = unsafe { interval.read() };
-    unsafe { libc::free(interval.cast()) };
+    unsafe { meos_sys::meos_free(interval.cast()) };
     value
 }
 
@@ -66,7 +66,7 @@ pub(crate) fn from_interval(interval: meos_sys::Interval) -> chrono::TimeDelta {
 /// Reads an interval MEOS allocated as a `TimeDelta`, then frees it.
 pub(crate) fn from_owned_interval(interval: *mut meos_sys::Interval) -> chrono::TimeDelta {
     let delta = from_interval(unsafe { interval.read() });
-    unsafe { libc::free(interval.cast()) };
+    unsafe { meos_sys::meos_free(interval.cast()) };
     delta
 }
 
@@ -78,8 +78,26 @@ pub(crate) fn from_owned_interval(interval: *mut meos_sys::Interval) -> chrono::
 pub(crate) unsafe fn take_meos_string(string: *mut std::ffi::c_char, size: usize) -> Option<String> {
     let bytes = unsafe { std::slice::from_raw_parts(string.cast::<u8>(), size.saturating_sub(1)) };
     let owned = std::str::from_utf8(bytes).ok().map(str::to_owned);
-    unsafe { libc::free(string.cast()) };
+    unsafe { meos_sys::meos_free(string.cast()) };
     owned
+}
+
+/// The decimal digits `Display` writes the floats of a value with, unless the format states a
+/// precision, as `{:.3}` does: the default of `PyMEOS`'s `as_text`.
+const DISPLAY_DECIMAL_DIGITS: usize = 15;
+
+/// Writes a value as the text MEOS writes it, for its `Display`: `out` is the MEOS output
+/// function of its type, called with the number of decimal digits and the size it states.
+pub(crate) fn write_meos_text(
+    f: &mut std::fmt::Formatter<'_>,
+    out: impl FnOnce(i32, *mut usize) -> *mut std::ffi::c_char,
+) -> std::fmt::Result {
+    let digits = i32::try_from(f.precision().unwrap_or(DISPLAY_DECIMAL_DIGITS))
+        .map_err(|_| std::fmt::Error)?;
+    let mut size = 0;
+    let text = meos_call!(out(digits, &raw mut size));
+    let text = unsafe { take_meos_string(text, size) }.ok_or(std::fmt::Error)?;
+    f.write_str(&text)
 }
 
 /// A value MEOS allocated, freed when dropped: the argument the crate builds for a MEOS
@@ -98,18 +116,11 @@ impl<T> Owned<T> {
     pub(crate) fn as_ptr(&self) -> *mut T {
         self.0.as_ptr()
     }
-
-    /// Gives up ownership without freeing, for a caller that frees the value itself.
-    pub(crate) fn into_raw(self) -> *mut T {
-        let ptr = self.0.as_ptr();
-        std::mem::forget(self);
-        ptr
-    }
 }
 
 impl<T> Drop for Owned<T> {
     fn drop(&mut self) {
-        unsafe { libc::free(self.0.as_ptr().cast()) };
+        unsafe { meos_sys::meos_free(self.0.as_ptr().cast()) };
     }
 }
 
@@ -149,7 +160,7 @@ pub(crate) unsafe fn take_meos_array<T: Copy>(values: *mut T, count: i32) -> Vec
         return Vec::new();
     }
     let owned = unsafe { std::slice::from_raw_parts(values, count as usize) }.to_vec();
-    unsafe { libc::free(values.cast()) };
+    unsafe { meos_sys::meos_free(values.cast()) };
     owned
 }
 
@@ -159,8 +170,28 @@ pub(crate) unsafe fn take_meos_array<T: Copy>(values: *mut T, count: i32) -> Vec
 /// `bytes` holds `size` bytes MEOS allocated, not yet freed.
 pub(crate) unsafe fn take_meos_bytes(bytes: *mut u8, size: usize) -> Vec<u8> {
     let owned = unsafe { std::slice::from_raw_parts(bytes, size) }.to_vec();
-    unsafe { libc::free(bytes.cast()) };
+    unsafe { meos_sys::meos_free(bytes.cast()) };
     owned
+}
+
+/// Reads a text MEOS allocated as a `String`, then frees it, as `take_meos_string` reads a string.
+pub(crate) fn take_text(ctext: *mut meos_sys::text) -> String {
+    let ctext = Owned::new(ctext);
+    unsafe {
+        let cstr = meos_call!(meos_sys::text_to_cstring(ctext.as_ptr()));
+        let string = std::ffi::CStr::from_ptr(cstr).to_str().unwrap();
+        let result = string.to_owned();
+
+        meos_sys::meos_free(cstr.cast());
+
+        result
+    }
+}
+
+/// Converts `string` to a text MEOS allocated, which the returned owner frees.
+pub(crate) fn to_ctext(string: &str) -> Owned<meos_sys::text> {
+    let cstr = std::ffi::CString::new(string).unwrap();
+    Owned::new(unsafe { meos_call!(meos_sys::cstring_to_text(cstr.as_ptr())) })
 }
 
 /// Casts an instant through `unix_us_to_timestamptz`, as `GoMEOS`'s `DatetimeToTimestamptz` does.
@@ -218,7 +249,6 @@ mod tests {
     /// #to_meos_timestamp as the cast of its value, as #a_day_is_one_day reads an interval.
     #[test]
     fn a_span_contains_its_values() {
-        use crate::collections::base::Collection;
         crate::meos_initialize();
         let date = |d| NaiveDate::from_ymd_opt(2023, 1, d).unwrap();
         let dates: crate::DateSpan = (date(1)..date(15)).into();

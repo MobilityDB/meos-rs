@@ -23,34 +23,18 @@
  *
  *****************************************************************************/
 
-use crate::utils::take_meos_string;
-use std::ffi::{c_void, CString};
-use std::ptr;
 
 use chrono::NaiveDate;
 use chrono::TimeDelta;
-use std::fmt::Debug;
-use std::hash::Hash;
 use std::ops::{BitAnd, BitOr};
 
 use crate::collections::base::SpanSet;
-use crate::collections::base::{Collection, Span, impl_collection, impl_iterator};
+use crate::collections::base::{Collection, impl_collection, impl_iterator};
 use crate::errors::ParseError;
-use crate::utils::{from_owned_interval, to_meos_date};
+use crate::utils::to_meos_date;
 
-use super::date_span::DateSpan;
-
-pub struct DateSpanSet {
-    _inner: ptr::NonNull<meos_sys::SpanSet>,
-}
-
-impl Drop for DateSpanSet {
-    fn drop(&mut self) {
-        unsafe {
-            libc::free(self._inner.as_ptr().cast::<c_void>());
-        }
-    }
-}
+use crate::generated::DateSpan;
+use crate::generated::DateSpanSet;
 
 impl Collection for DateSpanSet {
     impl_collection!(spanset, NaiveDate);
@@ -63,17 +47,17 @@ impl SpanSet for DateSpanSet {
     type SpanType = DateSpan;
     type SubsetType = TimeDelta;
     fn inner(&self) -> *const meos_sys::SpanSet {
-        self._inner.as_ptr()
+        DateSpanSet::inner(self)
     }
 
     fn from_inner(inner: *mut meos_sys::SpanSet) -> Self {
-        Self {
-            _inner: ptr::NonNull::new(inner).expect("No null pointers allowed"),
-        }
+        DateSpanSet::from_inner(inner)
     }
 
-    fn width(&self, _ignore_gaps: bool) -> Self::Type {
-        unimplemented!("Not implemented for date")
+    fn width(&self, ignore_gaps: bool) -> Self::SubsetType {
+        crate::utils::from_owned_interval(unsafe {
+            meos_call!(meos_sys::datespanset_duration(self.inner(), ignore_gaps))
+        })
     }
 
     /// Return a new `DateSpanSet` with the lower and upper bounds shifted by `delta`.
@@ -93,14 +77,14 @@ impl SpanSet for DateSpanSet {
     /// use chrono::TimeDelta;
     /// # meos_initialize();
     /// let span_set = DateSpanSet::from_str("{[2019-09-08, 2019-09-10], [2019-09-16, 2019-09-20]}").unwrap();
-    /// let shifted_span_set = span_set.shift(TimeDelta::days(5));
+    /// let shifted_span_set = SpanSet::shift(&span_set, TimeDelta::days(5));
     ///
     /// let expected_shifted_span_set =
     ///     DateSpanSet::from_str("{[2019-09-13, 2019-09-16), [2019-09-21, 2019-09-26)}").unwrap();
     /// assert_eq!(shifted_span_set, expected_shifted_span_set);
     /// ```
     fn shift(&self, delta: TimeDelta) -> DateSpanSet {
-        self.shift_scale(Some(delta), None)
+        SpanSet::shift_scale(self, Some(delta), None)
     }
 
     /// Return a new `DateSpanSet` with the lower and upper bounds scaled so that the width is `width`.
@@ -120,14 +104,14 @@ impl SpanSet for DateSpanSet {
     /// use chrono::TimeDelta;
     /// # meos_initialize();
     /// let span_set = DateSpanSet::from_str("{[2019-09-08, 2019-09-10], [2019-09-13, 2019-09-15]}").unwrap();
-    /// let scaled_span_set = span_set.scale(TimeDelta::days(5));
+    /// let scaled_span_set = SpanSet::scale(&span_set, TimeDelta::days(5));
     ///
     /// let expected_scaled_span_set =
     ///     DateSpanSet::from_str("{[2019-09-08, 2019-09-10), [2019-09-11, 2019-09-14)}").unwrap();
     /// assert_eq!(scaled_span_set, expected_scaled_span_set);
     /// ```
     fn scale(&self, width: TimeDelta) -> DateSpanSet {
-        self.shift_scale(None, Some(width))
+        SpanSet::shift_scale(self, None, Some(width))
     }
 
     /// Return a new `DateSpanSet` with the lower and upper bounds shifted by `delta` and scaled so that the width is `width`.
@@ -148,7 +132,7 @@ impl SpanSet for DateSpanSet {
     /// use chrono::TimeDelta;
     /// # meos_initialize();
     /// let span_set = DateSpanSet::from_str("{[2019-09-08, 2019-09-10], [2019-09-11, 2019-09-12]}").unwrap();
-    /// let shifted_scaled_span_set = span_set.shift_scale(Some(TimeDelta::days(5)), Some(TimeDelta::days(10)));
+    /// let shifted_scaled_span_set = SpanSet::shift_scale(&span_set, Some(TimeDelta::days(5)), Some(TimeDelta::days(10)));
     ///
     /// let expected_shifted_scaled_span_set =
     ///     DateSpanSet::from_str("{[2019-09-13, 2019-09-24)}").unwrap();
@@ -269,53 +253,13 @@ impl SpanSet for DateSpanSet {
     }
 }
 
-impl DateSpanSet {
-    pub fn duration(&self, ignore_gaps: bool) -> TimeDelta {
-        from_owned_interval(unsafe {
-            meos_call!(meos_sys::datespanset_duration(self._inner.as_ptr(), ignore_gaps))
-        })
-    }
-}
-
-impl Clone for DateSpanSet {
-    fn clone(&self) -> DateSpanSet {
-        self.copy()
-    }
-}
-
 impl_iterator!(DateSpanSet);
-
-impl Hash for DateSpanSet {
-    fn hash<H: std::hash::Hasher>(&self, state: &mut H) {
-        let hash = unsafe { meos_call!(meos_sys::spanset_hash(self.inner())) };
-        state.write_u32(hash);
-
-        let _ = state.finish();
-    }
-}
 
 impl std::str::FromStr for DateSpanSet {
     type Err = ParseError;
     fn from_str(string: &str) -> Result<Self, Self::Err> {
-        CString::new(string).map_err(|_| ParseError).map(|string| {
-            let inner = unsafe { meos_call!(meos_sys::datespanset_in(string.as_ptr())) };
-            Self::from_inner(inner)
-        })
-    }
-}
-
-impl std::cmp::PartialEq for DateSpanSet {
-    fn eq(&self, other: &Self) -> bool {
-        unsafe { meos_call!(meos_sys::spanset_eq(self.inner(), other.inner())) }
-    }
-}
-
-impl Debug for DateSpanSet {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        let mut size = 0;
-        let out_str = unsafe { meos_call!(meos_sys::spanset_out(self.inner(), 0, &raw mut size)) };
-        let string = unsafe { take_meos_string(out_str, size) }.ok_or(std::fmt::Error)?;
-        f.write_str(&string)
+        crate::read_text(string, |text| unsafe { meos_sys::datespanset_in(text) })
+            .map(Self::from_inner)
     }
 }
 

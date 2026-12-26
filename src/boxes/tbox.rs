@@ -24,7 +24,7 @@
  *****************************************************************************/
 
 use crate::utils::take_meos_string;
-use std::{cmp, ffi::CString, fmt::Debug, ptr};
+use std::ptr;
 
 use crate::temporal::Temporal;
 use chrono::{DateTime, TimeDelta, TimeZone, Utc};
@@ -32,7 +32,7 @@ use chrono::{DateTime, TimeDelta, TimeZone, Utc};
 use crate::{
     collections::{
         base::{
-            Span, {impl_collection, Collection},
+            {impl_collection, Collection},
         },
         datetime::TsTzSpan,
         number::{FloatSpan, IntSpan, NumberSpan},
@@ -44,22 +44,17 @@ use crate::{
 };
 
 use super::r#box::Box as MeosBox;
-
-pub struct TBox {
-    _inner: ptr::NonNull<meos_sys::TBox>,
-}
+use crate::generated::TBox;
 
 impl MeosBox for TBox {
-    fn from_wkb(wkb: &[u8]) -> Self {
-        unsafe { Self::from_inner(meos_call!(meos_sys::tbox_from_wkb(wkb.as_ptr(), wkb.len()))) }
+    fn from_wkb(wkb: &[u8]) -> Result<Self, ParseError> {
+        crate::read_with(|| unsafe { meos_sys::tbox_from_wkb(wkb.as_ptr(), wkb.len()) })
+            .map(Self::from_inner)
     }
 
-    fn from_hexwkb(hexwkb: &[u8]) -> Self {
-        let c_hexwkb = CString::new(hexwkb).unwrap();
-        unsafe {
-            let inner = meos_call!(meos_sys::tbox_from_hexwkb(c_hexwkb.as_ptr()));
-            Self::from_inner(inner)
-        }
+    fn from_hexwkb(hexwkb: &str) -> Result<Self, ParseError> {
+        crate::read_text(hexwkb, |text| unsafe { meos_sys::tbox_from_hexwkb(text) })
+            .map(Self::from_inner)
     }
 
     fn from_temporal_span(value: TsTzSpan) -> Self {
@@ -345,7 +340,7 @@ impl MeosBox for TBox {
     /// use chrono::{Utc, TimeZone, TimeDelta};
     /// let datetime = Utc.with_ymd_and_hms(2020, 1, 1, 0, 0, 0).unwrap();
     /// let tbox = TBox::from_time(datetime);
-    /// let expanded_tbox = tbox.expand_time(TimeDelta::days(1));
+    /// let expanded_tbox = Box::expand_time(&tbox, TimeDelta::days(1));
     ///
     /// assert!(expanded_tbox.tmin().unwrap() < datetime);
     /// assert!(expanded_tbox.tmax().unwrap() > datetime);
@@ -428,7 +423,7 @@ impl MeosBox for TBox {
     /// let datetime2 = Utc.with_ymd_and_hms(2020, 2, 1, 0, 0, 0).unwrap();
     /// let tspan: TsTzSpan = (datetime1..datetime2).into();
     /// let tbox = TBox::from_temporal_span(tspan);
-    /// let shifted_scaled_tbox = tbox.shift_scale_time(Some(TimeDelta::days(1)), Some(TimeDelta::days(2)));
+    /// let shifted_scaled_tbox = Box::shift_scale_time(&tbox, Some(TimeDelta::days(1)), Some(TimeDelta::days(2)));
     ///
     /// assert_eq!(shifted_scaled_tbox.tmin().unwrap(), datetime1 + TimeDelta::days(1));
     /// assert_eq!(shifted_scaled_tbox.tmax().unwrap(), Utc.with_ymd_and_hms(2020, 1, 4, 0, 0, 0).unwrap());
@@ -480,61 +475,6 @@ impl MeosBox for TBox {
 }
 
 impl TBox {
-    fn inner(&self) -> *const meos_sys::TBox {
-        self._inner.as_ptr()
-    }
-
-    /// # Panics
-    /// Panics if the inner pointer is null.
-    pub fn from_inner(inner: *mut meos_sys::TBox) -> Self {
-        Self {
-            _inner: ptr::NonNull::new(inner).expect("Null pointers not allowed"),
-        }
-    }
-
-    /// Creates a new `TBox` instance from an integer value.
-    /// Using the value as both lower and upper bounds of the value span
-    ///
-    /// ## Arguments
-    /// * `value` - An integer to convert to `TBox`.
-    ///
-    /// ## Returns
-    /// A new `TBox` instance representing the integer.
-    ///
-    /// ## Example
-    /// ```
-    /// # use meos::meos_initialize;
-    /// # meos_initialize();
-    /// # use meos::TBox;
-    /// use meos::Box;
-    /// let tbox = TBox::from_int(42);
-    /// assert_eq!(tbox.xmin().unwrap(), 42.0);
-    /// ```
-    pub fn from_int(value: i32) -> Self {
-        unsafe { Self::from_inner(meos_call!(meos_sys::int_to_tbox(value))) }
-    }
-
-    /// Creates a new `TBox` instance from an float value.
-    /// Using the value as both lower and upper bounds of the value span
-    ///
-    /// ## Arguments
-    /// * `value` - An float to convert to `TBox`.
-    ///
-    /// ## Returns
-    /// A new `TBox` instance representing the float.
-    ///
-    /// ## Example
-    /// ```
-    /// # use meos::meos_initialize;
-    /// # meos_initialize();
-    /// # use meos::TBox;
-    /// use meos::Box;
-    /// let tbox = TBox::from_float(42.0);
-    /// assert_eq!(tbox.xmin().unwrap(), 42.0);
-    /// ```
-    pub fn from_float(value: f64) -> Self {
-        unsafe { Self::from_inner(meos_call!(meos_sys::float_to_tbox(value))) }
-    }
 
     /// Creates a new `TBox` instance from an float value.
     /// Using the value as both lower and upper bounds of the value span
@@ -733,54 +673,6 @@ impl Collection for TBox {
     }
 }
 
-impl cmp::PartialEq for TBox {
-    /// Checks if two `TBox` instances are equal.
-    ///
-    /// # Arguments
-    /// * `other` - Another `TBox` instance.
-    ///
-    /// ## Returns
-    /// * `true` if the spans are equal, `false` otherwise.
-    ///
-    /// ## Example
-    /// ```
-    /// # use meos::TBox;
-    /// use meos::Box;
-    /// # use meos::meos_initialize;
-    /// use std::str::FromStr;
-    /// # meos_initialize();
-    /// let span1: TBox = TBox::from_str("TBOXFLOAT XT([0, 10),[2020-06-01, 2020-06-05])").unwrap();
-    /// let span2: TBox = TBox::from_str("TBOXFLOAT XT([0, 10),[2020-06-01, 2020-06-05])").unwrap();
-    /// assert_eq!(span1, span2);
-    /// ```
-    fn eq(&self, other: &Self) -> bool {
-        unsafe { meos_call!(meos_sys::tbox_eq(self.inner(), other.inner())) }
-    }
-}
-
-impl cmp::Eq for TBox {}
-
-impl Debug for TBox {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        let mut size = 0;
-        let out_str = unsafe { meos_call!(meos_sys::tbox_out(self.inner(), 3, &raw mut size)) };
-        let string = unsafe { take_meos_string(out_str, size) }.ok_or(std::fmt::Error)?;
-        f.write_str(&string)
-    }
-}
-
-impl Clone for TBox {
-    fn clone(&self) -> Self {
-        unsafe { Self::from_inner(meos_call!(meos_sys::tbox_copy(self.inner()))) }
-    }
-}
-
-impl Drop for TBox {
-    fn drop(&mut self) {
-        unsafe { libc::free(self._inner.as_ptr().cast()) };
-    }
-}
-
 impl std::str::FromStr for TBox {
     type Err = ParseError;
     /// Parses a `TBox` from a string representation.
@@ -812,9 +704,6 @@ impl std::str::FromStr for TBox {
     /// assert_eq!(temporal_span, TsTzSpan::from_str("[2020-06-01, 2020-06-05]").unwrap());
     /// ```
     fn from_str(string: &str) -> Result<Self, Self::Err> {
-        CString::new(string).map_err(|_| ParseError).map(|string| {
-            let inner = unsafe { meos_call!(meos_sys::tbox_in(string.as_ptr())) };
-            Self::from_inner(inner)
-        })
+        crate::read_text(string, |text| unsafe { meos_sys::tbox_in(text) }).map(Self::from_inner)
     }
 }

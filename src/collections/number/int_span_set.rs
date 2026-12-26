@@ -23,32 +23,16 @@
  *
  *****************************************************************************/
 
-use crate::utils::take_meos_string;
-use std::ffi::{c_void, CString};
 
-use std::fmt::Debug;
-use std::hash::Hash;
 use std::ops::{BitAnd, BitOr};
-use std::ptr;
 
 use crate::collections::base::SpanSet;
-use crate::collections::base::{Collection, Span, impl_collection, impl_iterator};
+use crate::collections::base::{Collection, impl_collection, impl_iterator};
 use crate::errors::ParseError;
 
-use super::int_span::IntSpan;
+use crate::generated::IntSpan;
 use super::number_span_set::NumberSpanSet;
-
-pub struct IntSpanSet {
-    _inner: ptr::NonNull<meos_sys::SpanSet>,
-}
-
-impl Drop for IntSpanSet {
-    fn drop(&mut self) {
-        unsafe {
-            libc::free(self._inner.as_ptr().cast::<c_void>());
-        }
-    }
-}
+use crate::generated::IntSpanSet;
 
 impl Collection for IntSpanSet {
     impl_collection!(spanset, i32);
@@ -61,16 +45,14 @@ impl SpanSet for IntSpanSet {
     type SpanType = IntSpan;
     type SubsetType = <Self as Collection>::Type;
     fn inner(&self) -> *const meos_sys::SpanSet {
-        self._inner.as_ptr()
+        IntSpanSet::inner(self)
     }
 
     fn from_inner(inner: *mut meos_sys::SpanSet) -> Self {
-        Self {
-            _inner: ptr::NonNull::new(inner).expect("Null pointers not allowed"),
-        }
+        IntSpanSet::from_inner(inner)
     }
 
-    fn width(&self, ignore_gaps: bool) -> Self::Type {
+    fn width(&self, ignore_gaps: bool) -> Self::SubsetType {
         unsafe { meos_call!(meos_sys::intspanset_width(self.inner(), ignore_gaps)) }
     }
 
@@ -98,7 +80,7 @@ impl SpanSet for IntSpanSet {
     /// assert_eq!(shifted_span, expected_shifted_span);
     /// ```
     fn shift(&self, delta: i32) -> IntSpanSet {
-        self.shift_scale(Some(delta), None)
+        SpanSet::shift_scale(self, Some(delta), None)
     }
 
     /// Return a new `IntSpanSet` with the lower and upper bounds scaled so that the width is `width`.
@@ -125,7 +107,7 @@ impl SpanSet for IntSpanSet {
     /// assert_eq!(scaled_span, expected_scaled_span);
     /// ```
     fn scale(&self, width: i32) -> IntSpanSet {
-        self.shift_scale(None, Some(width))
+        SpanSet::shift_scale(self, None, Some(width))
     }
 
     /// Return a new `IntSpanSet` with the lower and upper bounds shifted by `delta` and scaled so that the width is `width`.
@@ -146,7 +128,7 @@ impl SpanSet for IntSpanSet {
     /// # use meos::SpanSet;
     ///
     /// let span = IntSpanSet::from_str("{[17, 18), [19, 20)}").unwrap();
-    /// let shifted_scaled_span = span.shift_scale(Some(5), Some(2));
+    /// let shifted_scaled_span = SpanSet::shift_scale(&span, Some(5), Some(2));
     ///
     /// let expected_shifted_scaled_span =
     ///     IntSpanSet::from_str("{[22, 23), [24, 25)}").unwrap();
@@ -242,45 +224,13 @@ impl SpanSet for IntSpanSet {
 
 impl NumberSpanSet for IntSpanSet {}
 
-impl Clone for IntSpanSet {
-    fn clone(&self) -> IntSpanSet {
-        self.copy()
-    }
-}
-
 impl_iterator!(IntSpanSet);
-
-impl Hash for IntSpanSet {
-    fn hash<H: std::hash::Hasher>(&self, state: &mut H) {
-        let hash = unsafe { meos_call!(meos_sys::spanset_hash(self.inner())) };
-        state.write_u32(hash);
-
-        let _ = state.finish();
-    }
-}
 
 impl std::str::FromStr for IntSpanSet {
     type Err = ParseError;
     fn from_str(string: &str) -> Result<Self, Self::Err> {
-        CString::new(string).map_err(|_| ParseError).map(|string| {
-            let inner = unsafe { meos_call!(meos_sys::intspanset_in(string.as_ptr())) };
-            Self::from_inner(inner)
-        })
-    }
-}
-
-impl std::cmp::PartialEq for IntSpanSet {
-    fn eq(&self, other: &Self) -> bool {
-        unsafe { meos_call!(meos_sys::spanset_eq(self.inner(), other.inner())) }
-    }
-}
-
-impl Debug for IntSpanSet {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        let mut size = 0;
-        let out_str = unsafe { meos_call!(meos_sys::spanset_out(self.inner(), 0, &raw mut size)) };
-        let string = unsafe { take_meos_string(out_str, size) }.ok_or(std::fmt::Error)?;
-        f.write_str(&string)
+        crate::read_text(string, |text| unsafe { meos_sys::intspanset_in(text) })
+            .map(Self::from_inner)
     }
 }
 

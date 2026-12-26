@@ -23,35 +23,16 @@
  *
  *****************************************************************************/
 
-use crate::utils::take_meos_string;
-use std::{
-    cmp,
-    ffi::{c_void, CString},
-    fmt::Debug,
-    hash::Hash,
-    ops::{BitAnd, Range, RangeInclusive},
-    ptr,
-};
+use std::ops::{BitAnd, Range, RangeInclusive};
 
 use chrono::{NaiveDate, TimeDelta};
 
 use crate::{
     collections::base::{Collection, Span, impl_collection},
     errors::ParseError,
-    utils::{from_meos_date, from_owned_interval, to_meos_date},
+    utils::{from_meos_date, to_meos_date},
 };
-
-pub struct DateSpan {
-    _inner: ptr::NonNull<meos_sys::Span>,
-}
-
-impl Drop for DateSpan {
-    fn drop(&mut self) {
-        unsafe {
-            libc::free(self._inner.as_ptr().cast::<c_void>());
-        }
-    }
-}
+use crate::generated::DateSpan;
 
 impl Collection for DateSpan {
     impl_collection!(span, NaiveDate);
@@ -64,7 +45,7 @@ impl Collection for DateSpan {
 impl Span for DateSpan {
     type SubsetType = TimeDelta;
     fn inner(&self) -> *const meos_sys::Span {
-        self._inner.as_ptr()
+        DateSpan::inner(self)
     }
 
     /// Creates a new `DateSpan` from an inner podateer to a `meos_sys::Span`.
@@ -75,9 +56,7 @@ impl Span for DateSpan {
     /// ## Returns
     /// * A new `DateSpan` instance.
     fn from_inner(inner: *mut meos_sys::Span) -> Self {
-        Self {
-            _inner: ptr::NonNull::new(inner).expect("No null pointers allowed"),
-        }
+        DateSpan::from_inner(inner)
     }
 
     /// Returns the lower bound of the span.
@@ -148,12 +127,12 @@ impl Span for DateSpan {
     /// let from_ymd_opt = |y, m, d| NaiveDate::from_ymd_opt(y, m, d).unwrap();
     ///
     /// let span: DateSpan = (from_ymd_opt(2023, 1, 1)..from_ymd_opt(2023, 1, 15)).into();
-    /// let shifted_span = span.shift(TimeDelta::days(5));
+    /// let shifted_span = Span::shift(&span, TimeDelta::days(5));
     /// let expected_span: DateSpan = (from_ymd_opt(2023, 1, 6)..from_ymd_opt(2023, 1, 20)).into();
     /// assert_eq!(shifted_span, expected_span);
     /// ```
     fn shift(&self, delta: TimeDelta) -> DateSpan {
-        self.shift_scale(Some(delta), None)
+        Span::shift_scale(self, Some(delta), None)
     }
 
     /// Return a new `DateSpan` with the lower and upper bounds scaled so that the width is `width`.
@@ -176,12 +155,12 @@ impl Span for DateSpan {
     /// let from_ymd_opt = |y, m, d| NaiveDate::from_ymd_opt(y, m, d).unwrap();
     ///
     /// let span: DateSpan = (from_ymd_opt(2023, 1, 1)..from_ymd_opt(2023, 1, 15)).into();
-    /// let scaled_span = span.scale(TimeDelta::days(5));
+    /// let scaled_span = Span::scale(&span, TimeDelta::days(5));
     /// let expected_span: DateSpan = (from_ymd_opt(2023, 1, 1)..from_ymd_opt(2023, 1, 07)).into();
     /// assert_eq!(scaled_span, expected_span);
     /// ```
     fn scale(&self, width: TimeDelta) -> DateSpan {
-        self.shift_scale(None, Some(width))
+        Span::shift_scale(self, None, Some(width))
     }
 
     /// Return a new `DateSpan` with the lower and upper bounds shifted by `delta` and scaled so that the width is `width`.
@@ -205,7 +184,7 @@ impl Span for DateSpan {
     /// let from_ymd_opt = |y, m, d| NaiveDate::from_ymd_opt(y, m, d).unwrap();
     ///
     /// let span: DateSpan = (from_ymd_opt(2023, 1, 1)..from_ymd_opt(2023, 1, 15)).into();
-    /// let shifted_scaled_span = span.shift_scale(Some(TimeDelta::days(5)), Some(TimeDelta::days(10)));
+    /// let shifted_scaled_span = Span::shift_scale(&span, Some(TimeDelta::days(5)), Some(TimeDelta::days(10)));
     /// let expected_span: DateSpan = (from_ymd_opt(2023, 1, 6)..from_ymd_opt(2023, 1, 17)).into();
     /// assert_eq!(shifted_scaled_span, expected_span);
     /// ```
@@ -222,9 +201,9 @@ impl Span for DateSpan {
             .expect("Number too big");
         let modified = unsafe {
             match (delta, width) {
-                (Some(_), None) => meos_call!(meos_sys::datespan_shift(self._inner.as_ptr(), d)),
-                (None, Some(_)) => meos_call!(meos_sys::datespan_scale(self._inner.as_ptr(), w)),
-                _ => meos_call!(meos_sys::datespan_shift_scale(self._inner.as_ptr(), d, w)),
+                (Some(_), None) => meos_call!(meos_sys::datespan_shift(self.inner(), d)),
+                (None, Some(_)) => meos_call!(meos_sys::datespan_scale(self.inner(), w)),
+                _ => meos_call!(meos_sys::datespan_shift_scale(self.inner(), d, w)),
             }
         };
         DateSpan::from_inner(modified)
@@ -293,27 +272,6 @@ impl Span for DateSpan {
     }
 }
 
-impl DateSpan {
-    pub fn duration(&self) -> TimeDelta {
-        from_owned_interval(unsafe { meos_call!(meos_sys::datespan_duration(self._inner.as_ptr())) })
-    }
-}
-
-impl Clone for DateSpan {
-    fn clone(&self) -> Self {
-        unsafe { Self::from_inner(meos_call!(meos_sys::span_copy(self._inner.as_ptr()))) }
-    }
-}
-
-impl Hash for DateSpan {
-    fn hash<H: std::hash::Hasher>(&self, state: &mut H) {
-        let hash = unsafe { meos_call!(meos_sys::span_hash(self._inner.as_ptr())) };
-        state.write_u32(hash);
-
-        let _ = state.finish();
-    }
-}
-
 impl std::str::FromStr for DateSpan {
     type Err = ParseError;
     /// Parses a `DateSpan` from a string representation.
@@ -342,42 +300,10 @@ impl std::str::FromStr for DateSpan {
     /// assert_eq!(span.upper(), from_ymd_opt(2019, 9, 10));
     /// ```
     fn from_str(string: &str) -> Result<Self, Self::Err> {
-        CString::new(string).map_err(|_| ParseError).map(|string| {
-            let inner = unsafe { meos_call!(meos_sys::datespan_in(string.as_ptr())) };
-            Self::from_inner(inner)
-        })
+        crate::read_text(string, |text| unsafe { meos_sys::datespan_in(text) })
+            .map(Self::from_inner)
     }
 }
-
-impl cmp::PartialEq for DateSpan {
-    /// Checks if two `DateSpan` instances are equal.
-    ///
-    /// # Arguments
-    /// * `other` - Another `DateSpan` instance.
-    ///
-    /// ## Returns
-    /// * `true` if the spans are equal, `false` otherwise.
-    ///
-    /// ## Example
-    /// ```
-    /// # use meos::meos_initialize;
-    /// # meos_initialize();
-    /// # use meos::DateSpan;
-    /// # use meos::Span;
-    /// use chrono::naive::NaiveDate;
-    ///
-    /// let from_ymd_opt = |y, m, d| NaiveDate::from_ymd_opt(y, m, d).unwrap();
-    ///
-    /// let span1: DateSpan = (from_ymd_opt(1, 1, 1)..from_ymd_opt(2, 2, 2)).into();
-    /// let span2: DateSpan = (from_ymd_opt(1, 1, 1)..from_ymd_opt(2, 2, 2)).into();
-    /// assert_eq!(span1, span2);
-    /// ```
-    fn eq(&self, other: &Self) -> bool {
-        unsafe { meos_call!(meos_sys::span_eq(self._inner.as_ptr(), other._inner.as_ptr())) }
-    }
-}
-
-impl cmp::Eq for DateSpan {}
 
 impl From<Range<NaiveDate>> for DateSpan {
     fn from(Range { start, end }: Range<NaiveDate>) -> Self {
@@ -404,15 +330,6 @@ impl From<RangeInclusive<NaiveDate>> for DateSpan {
             ))
         };
         Self::from_inner(inner)
-    }
-}
-
-impl Debug for DateSpan {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        let mut size = 0;
-        let out_str = unsafe { meos_call!(meos_sys::span_out(self._inner.as_ptr(), 0, &raw mut size)) };
-        let string = unsafe { take_meos_string(out_str, size) }.ok_or(std::fmt::Error)?;
-        f.write_str(&string)
     }
 }
 
@@ -447,32 +364,12 @@ impl BitAnd for DateSpan {
     fn bitand(self, other: Self) -> Self::Output {
         // Replace with actual function call or logic
         let result = unsafe {
-            meos_call!(meos_sys::intersection_span_span(self._inner.as_ptr(), other._inner.as_ptr()))
+            meos_call!(meos_sys::intersection_span_span(self.inner(), other.inner()))
         };
         if result.is_null() {
             None
         } else {
             Some(DateSpan::from_inner(result))
         }
-    }
-}
-
-impl PartialOrd for DateSpan {
-    fn partial_cmp(&self, other: &Self) -> Option<cmp::Ordering> {
-        let cmp = unsafe { meos_call!(meos_sys::span_cmp(self._inner.as_ptr(), other._inner.as_ptr())) };
-        match cmp {
-            -1 => Some(cmp::Ordering::Less),
-            0 => Some(cmp::Ordering::Equal),
-            1 => Some(cmp::Ordering::Greater),
-            _ => None,
-        }
-    }
-}
-
-impl Ord for DateSpan {
-    fn cmp(&self, other: &Self) -> cmp::Ordering {
-        self.partial_cmp(other).expect(
-            "Unreachable since for non-null and same types spans, we only return -1, 0, or 1",
-        )
     }
 }

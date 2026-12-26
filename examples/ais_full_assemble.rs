@@ -33,7 +33,7 @@ use std::{
 use chrono::{DateTime, Utc};
 use meos::{
     meos_initialize, TFloatInstant, TFloatSequence, TGeomPoint, TGeomPointInstant,
-    TGeomPointSequence, TInstant, TNumber, TGeoTrait, TSequence, Temporal,
+    TGeomPointSequence, TGeoTrait, TSequence, Temporal,
 };
 
 // Constants
@@ -150,7 +150,7 @@ fn main() {
         }
 
         if let Some(sog) = rec.sog {
-            let instant = TInstant::from_value_and_timestamp(sog, rec.t);
+            let instant = TFloatInstant::make(sog, rec.t);
             trip.sog_instants.push(instant);
         }
 
@@ -185,7 +185,7 @@ fn main() {
         println!(
             "  SOG -> Number of instants: {}, Time-weighted average: {:.2}",
             trip.sog.as_ref().unwrap().num_instants(),
-            trip.sog.as_ref().unwrap().time_weighted_average()
+            trip.sog.as_ref().unwrap().tw_avg()
         );
     }
 

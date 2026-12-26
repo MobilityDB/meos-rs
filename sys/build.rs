@@ -97,7 +97,10 @@ fn main() {
 /// `function`, `type` or `var` per catalog entry and one `define` per family the
 /// headers guard. Each name is a C identifier anchored at both ends, so bindgen
 /// emits that symbol exactly and the C library declarations the headers include
-/// stay out.
+/// stay out. Each enum member keeps the catalog's name, `INTERP_NONE`, which C
+/// already makes unique across every enum, as a macro keeps it through the `var`
+/// lines (`#WKB_XDR`) and as the enum members of JMEOS, PyMEOS-CFFI, MEOS.NET and
+/// GoMEOS are named.
 #[cfg(feature = "bindgen")]
 fn generate_bindings(include_path: std::path::PathBuf) -> Result<(), Box<dyn std::error::Error>> {
     println!("cargo:rerun-if-changed=wrapper.h");
@@ -106,7 +109,8 @@ fn generate_bindings(include_path: std::path::PathBuf) -> Result<(), Box<dyn std
 
     let mut builder = bindgen::Builder::default()
         .clang_arg(format!("-I{}", include_path.to_string_lossy()))
-        .header("wrapper.h");
+        .header("wrapper.h")
+        .prepend_enum_name(false);
     for line in allowlist.lines() {
         let Some((kind, name)) = line.split_once(' ') else {
             continue;

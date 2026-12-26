@@ -23,15 +23,7 @@
  *
  *****************************************************************************/
 
-use crate::utils::take_meos_string;
-use std::{
-    cmp,
-    ffi::{c_void, CString},
-    fmt::Debug,
-    hash::Hash,
-    ops::{BitAnd, Range, RangeInclusive},
-    ptr,
-};
+use std::ops::{BitAnd, Range, RangeInclusive};
 
 use chrono::{DateTime, TimeDelta, TimeZone, Utc};
 
@@ -41,18 +33,7 @@ use crate::{
     utils::{create_interval, from_meos_timestamp, from_owned_interval, to_meos_timestamp},
     BoundingBox,
 };
-
-pub struct TsTzSpan {
-    _inner: ptr::NonNull<meos_sys::Span>,
-}
-
-impl Drop for TsTzSpan {
-    fn drop(&mut self) {
-        unsafe {
-            libc::free(self._inner.as_ptr().cast::<c_void>());
-        }
-    }
-}
+use crate::generated::TsTzSpan;
 
 impl Collection for TsTzSpan {
     impl_collection!(span, DateTime<Utc>);
@@ -65,7 +46,7 @@ impl Collection for TsTzSpan {
 impl Span for TsTzSpan {
     type SubsetType = TimeDelta;
     fn inner(&self) -> *const meos_sys::Span {
-        self._inner.as_ptr()
+        TsTzSpan::inner(self)
     }
 
     /// Creates a new `TsTzSpan` from an inner podateer to a `meos_sys::Span`.
@@ -76,9 +57,7 @@ impl Span for TsTzSpan {
     /// ## Returns
     /// * A new `TsTzSpan` instance.
     fn from_inner(inner: *mut meos_sys::Span) -> Self {
-        Self {
-            _inner: ptr::NonNull::new(inner).expect("Null pointers not allowed"),
-        }
+        TsTzSpan::from_inner(inner)
     }
 
     /// Returns the lower bound of the span.
@@ -160,7 +139,7 @@ impl Span for TsTzSpan {
     /// assert_eq!(shifted_span, expected_span);
     /// ```
     fn shift(&self, delta: TimeDelta) -> TsTzSpan {
-        self.shift_scale(Some(delta), None)
+        Span::shift_scale(self, Some(delta), None)
     }
 
     /// Return a new `TsTzSpan` with the lower and upper bounds scaled so that the width is `width`.
@@ -190,7 +169,7 @@ impl Span for TsTzSpan {
     /// assert_eq!(scaled_span, expected_span);
     /// ```
     fn scale(&self, width: TimeDelta) -> TsTzSpan {
-        self.shift_scale(None, Some(width))
+        Span::shift_scale(self, None, Some(width))
     }
 
     /// Return a new `TsTzSpan` with the lower and upper bounds shifted by `delta` and scaled so that the width is `width`.
@@ -215,7 +194,7 @@ impl Span for TsTzSpan {
     ///                                 .unwrap().and_utc();
     ///
     /// let span: TsTzSpan = (from_ymd_opt(2023, 1, 1)..from_ymd_opt(2023, 1, 15)).into();
-    /// let shifted_scaled_span = span.shift_scale(Some(TimeDelta::weeks(4)), Some(TimeDelta::weeks(4)));
+    /// let shifted_scaled_span = Span::shift_scale(&span, Some(TimeDelta::weeks(4)), Some(TimeDelta::weeks(4)));
     /// let expected_span: TsTzSpan = (from_ymd_opt(2023, 1, 29)..from_ymd_opt(2023, 2, 26)).into();
     /// assert_eq!(shifted_scaled_span, expected_span);
     /// ```
@@ -306,28 +285,7 @@ impl Span for TsTzSpan {
     }
 }
 
-impl TsTzSpan {
-    pub fn duration(&self) -> TimeDelta {
-        from_owned_interval(unsafe { meos_call!(meos_sys::tstzspan_duration(self.inner())) })
-    }
-}
-
 impl BoundingBox for TsTzSpan {}
-
-impl Clone for TsTzSpan {
-    fn clone(&self) -> Self {
-        unsafe { Self::from_inner(meos_call!(meos_sys::span_copy(self.inner()))) }
-    }
-}
-
-impl Hash for TsTzSpan {
-    fn hash<H: std::hash::Hasher>(&self, state: &mut H) {
-        let hash = unsafe { meos_call!(meos_sys::span_hash(self.inner())) };
-        state.write_u32(hash);
-
-        let _ = state.finish();
-    }
-}
 
 impl std::str::FromStr for TsTzSpan {
     type Err = ParseError;
@@ -360,44 +318,10 @@ impl std::str::FromStr for TsTzSpan {
     /// assert_eq!(span.upper(), from_ymd_opt(2019, 9, 10));
     /// ```
     fn from_str(string: &str) -> Result<Self, Self::Err> {
-        CString::new(string).map_err(|_| ParseError).map(|string| {
-            let inner = unsafe { meos_call!(meos_sys::tstzspan_in(string.as_ptr())) };
-            Self::from_inner(inner)
-        })
+        crate::read_text(string, |text| unsafe { meos_sys::tstzspan_in(text) })
+            .map(Self::from_inner)
     }
 }
-
-impl cmp::PartialEq for TsTzSpan {
-    /// Checks if two `TsTzSpan` instances are equal.
-    ///
-    /// # Arguments
-    /// * `other` - Another `TsTzSpan` instance.
-    ///
-    /// ## Returns
-    /// * `true` if the spans are equal, `false` otherwise.
-    ///
-    /// ## Example
-    /// ```
-    /// # use meos::meos_initialize;
-    /// # meos_initialize();
-    /// # use meos::TsTzSpan;
-    /// # use meos::Span;
-    /// use chrono::naive::NaiveDate;
-    ///
-    /// let from_ymd_opt = |y, m, d| NaiveDate::from_ymd_opt(y, m, d)
-    ///                                 .unwrap().and_hms_opt(0, 0, 0)
-    ///                                 .unwrap().and_utc();
-    ///
-    /// let span1: TsTzSpan = (from_ymd_opt(1, 1, 1)..from_ymd_opt(2, 2, 2)).into();
-    /// let span2: TsTzSpan = (from_ymd_opt(1, 1, 1)..from_ymd_opt(2, 2, 2)).into();
-    /// assert_eq!(span1, span2);
-    /// ```
-    fn eq(&self, other: &Self) -> bool {
-        unsafe { meos_call!(meos_sys::span_eq(self.inner(), other.inner())) }
-    }
-}
-
-impl cmp::Eq for TsTzSpan {}
 
 impl<Tz: TimeZone> From<Range<DateTime<Tz>>> for TsTzSpan {
     fn from(Range { start, end }: Range<DateTime<Tz>>) -> Self {
@@ -424,15 +348,6 @@ impl<Tz: TimeZone> From<RangeInclusive<DateTime<Tz>>> for TsTzSpan {
             ))
         };
         Self::from_inner(inner)
-    }
-}
-
-impl Debug for TsTzSpan {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        let mut size = 0;
-        let out_str = unsafe { meos_call!(meos_sys::span_out(self.inner(), 0, &raw mut size)) };
-        let string = unsafe { take_meos_string(out_str, size) }.ok_or(std::fmt::Error)?;
-        f.write_str(&string)
     }
 }
 
@@ -474,25 +389,5 @@ impl BitAnd for TsTzSpan {
         } else {
             Some(TsTzSpan::from_inner(result))
         }
-    }
-}
-
-impl PartialOrd for TsTzSpan {
-    fn partial_cmp(&self, other: &Self) -> Option<cmp::Ordering> {
-        let cmp = unsafe { meos_call!(meos_sys::span_cmp(self.inner(), other.inner())) };
-        match cmp {
-            -1 => Some(cmp::Ordering::Less),
-            0 => Some(cmp::Ordering::Equal),
-            1 => Some(cmp::Ordering::Greater),
-            _ => None,
-        }
-    }
-}
-
-impl Ord for TsTzSpan {
-    fn cmp(&self, other: &Self) -> cmp::Ordering {
-        self.partial_cmp(other).expect(
-            "Unreachable since for non-null and same types spans, we only return -1, 0, or 1",
-        )
     }
 }

@@ -25,7 +25,6 @@
 
 use crate::utils::take_meos_string;
 use std::{
-    ffi::CString,
     fmt::Debug,
     hash::Hash,
     ptr,
@@ -38,7 +37,7 @@ use super::tnumber::{impl_meos_enum, impl_temporal_for_tnumber, TNumber};
 use crate::{
     boxes::TBox,
     collections::{
-        base::{impl_collection, Collection, Span, SpanSet},
+        base::{impl_collection, Collection},
         datetime::{TsTzSpan, TsTzSpanSet},
         number::FloatSpanSet,
     },
@@ -46,7 +45,7 @@ use crate::{
     factory, factory_or_none, impl_from_str,
     temporal::{
         interpolation::TInterpolation,
-        tbool::{TBool, TBoolInstant, TBoolSequence, TBoolSequenceSet},
+        tbool::TBool,
         temporal::{
             impl_always_and_ever_value_equality_functions, impl_ordered_temporal_functions,
             impl_simple_traits_for_temporal, OrderedTemporal, SimplifiableTemporal, Temporal,
@@ -100,9 +99,9 @@ impl MeosEnum for TFloat {
         })
     }
 
-    fn from_mfjson(mfjson: &str) -> Self {
-        let cstr = CString::new(mfjson).unwrap();
-        factory::<Self>(unsafe { meos_call!(meos_sys::tfloat_from_mfjson(cstr.as_ptr())) })
+    fn from_mfjson(mfjson: &str) -> Result<Self, crate::ParseError> {
+        crate::read_text(mfjson, |text| unsafe { meos_sys::tfloat_from_mfjson(text) })
+            .map(factory::<Self>)
     }
 }
 
@@ -155,6 +154,7 @@ impl_debug!(TFloatInstant);
 impl SimplifiableTemporal for TFloatInstant {}
 
 impl<Tz: TimeZone> From<(f64, DateTime<Tz>)> for TFloatInstant {
+    #[allow(deprecated)]
     fn from((v, t): (f64, DateTime<Tz>)) -> Self {
         Self::from_value_and_timestamp(v, t)
     }
@@ -281,7 +281,7 @@ impl TryFrom<TFloat> for TFloatInstant {
         if let TFloat::Instant(new_value) = value {
             Ok(new_value)
         } else {
-            Err(ParseError)
+            Err(ParseError::new("The temporal value is not an instant"))
         }
     }
 }
@@ -292,7 +292,7 @@ impl TryFrom<TFloat> for TFloatSequence {
         if let TFloat::Sequence(new_value) = value {
             Ok(new_value)
         } else {
-            Err(ParseError)
+            Err(ParseError::new("The temporal value is not a sequence"))
         }
     }
 }
@@ -303,7 +303,7 @@ impl TryFrom<TFloat> for TFloatSequenceSet {
         if let TFloat::SequenceSet(new_value) = value {
             Ok(new_value)
         } else {
-            Err(ParseError)
+            Err(ParseError::new("The temporal value is not a sequence set"))
         }
     }
 }

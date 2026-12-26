@@ -30,6 +30,8 @@ meos = "0.4"
 
 This requires MEOS 1.4 to be installed on your system. Follow the [installation instructions](https://github.com/MobilityDB/MobilityDB/?tab=readme-ov-file#requirements) on the MEOS website.
 
+The cell types `H3Index`, `Quadbin` and `S2Cell` need a MEOS built with `-DH3=ON -DQUADBIN=ON -DS2CELL=ON`, which MEOS leaves off by default. A program that doesn't use them builds against a MEOS without them.
+
 Alternatively, enable the `bundled` feature to build MEOS and its dependencies from source:
 
 ```toml
@@ -142,7 +144,7 @@ let geom = Geometry::new_from_wkt("Point (1 1 1)").expect("Invalid geometry");
 
 println!(
     "Does go through `geom`: {}",
-    trajectory.ever_equal_than_value(geom).unwrap()
+    trajectory.ever_eq_value(&geom).unwrap()
 ); // `true`
 ```
 
@@ -153,9 +155,67 @@ Right now it should only be used in single-threaded applications. In the foresee
 
 This crate links dynamically to your system-installed `meos`, or can build it from source via the `bundled` feature. See [sys/README.md](./sys/README.md) for more information.
 
+## Generated classes
+
+The set, span, span-set and box classes (`IntSet`, `BigIntSet`, `FloatSet`, `DateSet`, `TsTzSet`,
+`TextSet`, `JsonbSet`, `IntSpan`, `BigIntSpan`, `FloatSpan`, `DateSpan`, `TsTzSpan` and their span
+sets, `TBox`, `STBox` and `TPCBox`) are generated from the MEOS-API catalog by `tools/objectgen.py`, as the other
+MEOS bindings generate theirs: one method per function the catalog's object model assigns to
+the class, named after its SQL function in chapter 18 of the MobilityDB manual in snake case
+(`lower_inc`, `as_hexwkb`, `to_spanset`). An operation over several operand types is one method
+bound by its trait in `meos::ops`, so `span.contains(2.0)` and `span.contains(&other)` both
+resolve; an answer MEOS may not give is an `Option`; and `Display` writes the value as the
+output function of its SQL type writes it. `tools/objectgen-ledger.txt` lists every
+member of these classes with its fate: generated, or the reason the generator leaves it out.
+Regenerate with
+
+```bash
+python3 tools/objectgen.py path/to/meos-idl.json
+```
+
+or with `tools/refresh-from-master.sh`, which derives the catalog; CI compares the committed
+classes with the generator's output over the catalog of the pinned MobilityDB commit. The traits
+of meos 0.3.0 (`Collection`, `Span`, `SpanSet`, `Box`) stay implemented for these classes; where a
+generated method takes the name of a trait method with other parameters (`shift_scale` takes
+both values, `DateSpan::shift` takes days), the trait method is reached through its trait,
+`Span::shift_scale(&span, Some(delta), None)`.
+
+The temporal types (`TBool`, `TText`, `TInt`, `TFloat`, `TGeomPoint`, `TGeogPoint`, `TGeometry`,
+`TGeography`, each an enum over its `Instant`, `Sequence` and `SequenceSet` structs) are the
+crate's, and the generator gives each of them the members the catalog assigns its family and the
+family's ancestors (`TFloat` those of `TFloat`, `TNumber` and `Temporal`), and each struct the
+members of its subtype class (`TFloatInstant` those of `TFloatInst` and `TInstant`). A member
+answering a temporal value answers the family's enum, or its struct where MEOS answers an
+instant, a sequence or a sequence set (`start_sequence`, `sequences`); a geometry is a
+`geos::Geometry`, and the members taking or answering one come with the `geos` feature.
+
+A name a trait of the crate gives a temporal type stays the trait's, so a call of meos 0.3.0
+resolves as before; `tools/crate-methods.txt` lists those names. A method of meos 0.3.0 that
+calls one MEOS function, which the catalog names otherwise, is the old name of that member: it
+is deprecated with a note naming the member (`start_timestamp` is `start_timestamptz`,
+`temporal_eq` is `teq`, `time_weighted_average` is `tw_avg`, `is_lower_inclusive` is
+`lower_inc`) and stays for one release, as the names of PyMEOS 1.3.0 stay in PyMEOS. The
+member is deprecated on its trait where every type of the trait names the same member; where
+the types disagree (`is_left` is `left` for numbers and `before` for time spans), the trait
+keeps the name. A type whose member of that name calls another MEOS function disagrees too,
+unless both are position operations, which compare one dimension of the bounding box whatever
+its family (`is_before` is `before` for numbers too, while `adjacent` of a number compares
+values and times where `is_temporally_adjacent` compares times). `tools/renames.txt` lists every method of the traits with its fate: the
+catalog's name, deprecated for a member, or the crate's own and why. `tools/renames.py`
+writes both files and the deprecations from the crate's macro expansion:
+
+```bash
+RUSTC_BOOTSTRAP=1 cargo rustc --lib --profile=check -- -Zunpretty=expanded > expanded.rs
+python3 tools/renames.py expanded.rs path/to/meos-idl.json --apply
+python3 tools/objectgen.py path/to/meos-idl.json
+```
+
+and CI checks that the committed files and deprecations are the tool's output.
+
 ## Contributing
 
-Only a subset of `meos` has been implemented, feel free to add wrappers for missing features.
+A class or member missing from the generated classes is added to the catalog or to the generator,
+never written by hand beside them.
 
 All added features needs to be tested and this being a C wrapper, CI runs the unit tests and examples under valgrind
 to check that no bugs / memory leaks are lurking.

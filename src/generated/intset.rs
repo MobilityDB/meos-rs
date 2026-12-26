@@ -1,0 +1,350 @@
+/*****************************************************************************
+ *
+ * This MobilityDB code is provided under The PostgreSQL License.
+ * Copyright (c) 2020-2026, Université libre de Bruxelles and MobilityDB
+ * contributors
+ *
+ * Permission to use, copy, modify, and distribute this software and its
+ * documentation for any purpose, without fee, and without a written
+ * agreement is hereby granted, provided that the above copyright notice and
+ * this paragraph and the following two paragraphs appear in all copies.
+ *
+ * IN NO EVENT SHALL UNIVERSITE LIBRE DE BRUXELLES BE LIABLE TO ANY PARTY FOR
+ * DIRECT, INDIRECT, SPECIAL, INCIDENTAL, OR CONSEQUENTIAL DAMAGES, INCLUDING
+ * LOST PROFITS, ARISING OUT OF THE USE OF THIS SOFTWARE AND ITS DOCUMENTATION,
+ * EVEN IF UNIVERSITE LIBRE DE BRUXELLES HAS BEEN ADVISED OF THE POSSIBILITY
+ * OF SUCH DAMAGE.
+ *
+ * UNIVERSITE LIBRE DE BRUXELLES SPECIFICALLY DISCLAIMS ANY WARRANTIES,
+ * INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY
+ * AND FITNESS FOR A PARTICULAR PURPOSE. THE SOFTWARE PROVIDED HEREUNDER IS ON
+ * AN "AS IS" BASIS, AND UNIVERSITE LIBRE DE BRUXELLES HAS NO OBLIGATIONS TO
+ * PROVIDE MAINTENANCE, SUPPORT, UPDATES, ENHANCEMENTS, OR MODIFICATIONS.
+ *
+ *****************************************************************************/
+
+//! The class of its name; see the module of the generated layer.
+// The documentation of each member is the catalog's prose.
+#![allow(clippy::doc_markdown)]
+
+use super::{ops, FloatSet, IntSpan, IntSpanSet, TBox};
+use crate::ParseError;
+use std::{ffi::c_void, hash::Hash, hash::Hasher, ptr};
+
+/// A IntSet of MEOS: the `Set` it owns, released when dropped.
+pub struct IntSet {
+    inner: ptr::NonNull<meos_sys::Set>,
+}
+
+// SAFETY: one block MEOS allocated, with no reference to the thread that made it.
+unsafe impl Send for IntSet {}
+
+impl Drop for IntSet {
+    fn drop(&mut self) {
+        unsafe { meos_sys::meos_free(self.inner.as_ptr().cast::<c_void>()) }
+    }
+}
+
+impl IntSet {
+    /// The `Set` the value owns.
+    pub fn inner(&self) -> *const meos_sys::Set {
+        self.inner.as_ptr()
+    }
+
+    /// The value owning `inner`, a `Set` MEOS allocated.
+    ///
+    /// # Panics
+    /// On a null pointer.
+    pub fn from_inner(inner: *mut meos_sys::Set) -> Self {
+        Self {
+            inner: ptr::NonNull::new(inner).expect("Null pointers not allowed"),
+        }
+    }
+
+    /// The value owning `inner`, or `None` where MEOS answers no Set.
+    pub fn from_nullable(inner: *mut meos_sys::Set) -> Option<Self> {
+        ptr::NonNull::new(inner).map(|inner| Self { inner })
+    }
+
+    methods! {
+
+    /// Return the Well-Known Binary (WKB) representation of a set.
+    #[doc(alias = "set_as_wkb")]
+    fn as_binary(&self, variant: impl Into<u8>) -> Vec<u8> = set_as_wkb(self.inner(), Into::<u8>::into(variant), &raw mut size_out) [sized size_out];
+
+    /// Return the ASCII hex-encoded Well-Known Binary (HexWKB) representation of a set.
+    #[doc(alias = "set_as_hexwkb")]
+    fn as_hexwkb(&self, variant: impl Into<u8>) -> String = set_as_hexwkb(self.inner(), Into::<u8>::into(variant), &raw mut size_out) [sized size_out];
+
+    /// Return the Well-Known Text (WKT) representation of a set, the output of every set type, as #set_as_wkb writes its Well-Known Binary.
+    #[doc(alias = "set_out")]
+    fn as_text(&self) -> String = set_out(self.inner(), 15, &raw mut size_out) [sized size_out];
+
+    /// Return true if the first set is contained in the second one.
+    #[doc(alias = "contained_set_set")]
+    fn contained(&self, s2: &IntSet) -> bool = contained_set_set(self.inner(), s2.inner());
+
+    /// Return the end value of an integer set.
+    #[doc(alias = "intset_end_value")]
+    fn end_value(&self) -> i32 = intset_end_value(self.inner());
+
+    /// Return a set from its Well-Known Binary (WKB) representation.
+    #[doc(alias = "set_from_wkb")]
+    fn from_binary(wkb: &[u8]) -> Result<IntSet, ParseError> = set_from_wkb(wkb, wkb.len()) [read];
+
+    /// Return a set from its ASCII hex-encoded Well-Known Binary (WKB) representation.
+    #[doc(alias = "set_from_hexwkb")]
+    fn from_hexwkb(hexwkb: &str) -> Result<IntSet, ParseError> = set_from_hexwkb(hexwkb) [read hexwkb];
+
+    /// Convert an integer into a set.
+    #[doc(alias = "int_to_set")]
+    fn from_int(i: impl Into<i32>) -> IntSet = int_to_set(Into::<i32>::into(i));
+
+    /// Return a set from its Well-Known Text (WKT) representation.
+    #[doc(alias = "intset_in")]
+    fn from_text(str: &str) -> Result<IntSet, ParseError> = intset_in(str) [read str];
+
+    /// Return the 64-bit hash of a set using a seed.
+    #[doc(alias = "set_hash_extended")]
+    fn hash_extended(&self, seed: impl Into<u64>) -> u64 = set_hash_extended(self.inner(), Into::<u64>::into(seed));
+
+    /// Return an integer set from an array of values.
+    #[doc(alias = "intset_make")]
+    fn make(values: &[i32]) -> IntSet = intset_make(values, values.len());
+
+    /// Return the size in bytes of a set.
+    #[doc(alias = "set_mem_size")]
+    fn mem_size(&self) -> i32 = set_mem_size(self.inner());
+
+    /// Return an array of spans obtained by merging the boxes of the consecutive elements of a set, each time the consecutive pair whose union adds the least size to theirs, until a box holds on average a number of them.
+    #[doc(alias = "set_merge_each_n_spans")]
+    fn merge_each_n_spans(&self, elems_per_span: impl Into<i32>) -> Vec<IntSpan> = set_merge_each_n_spans(self.inner(), Into::<i32>::into(elems_per_span), &raw mut count) [block count];
+
+    /// Return an array of N spans obtained by merging the boxes of the consecutive elements of a set, each time the consecutive pair whose union adds the least size to theirs.
+    #[doc(alias = "set_merge_n_spans")]
+    fn merge_n_spans(&self, span_count: impl Into<i32>) -> Vec<IntSpan> = set_merge_n_spans(self.inner(), Into::<i32>::into(span_count), &raw mut count) [block count];
+
+    /// Return an array of spans obtained by merging the boxes of the consecutive elements of a set into those a query of the width of a query span is expected to read least.
+    #[doc(alias = "set_merge_query_spans")]
+    fn merge_query_spans(&self, query: &IntSpan) -> Vec<IntSpan> = set_merge_query_spans(self.inner(), query.inner(), &raw mut count) [block count];
+
+    /// Return the number of values of a set.
+    #[doc(alias = "set_num_values")]
+    fn num_values(&self) -> i32 = set_num_values(self.inner());
+
+    /// Return true if two sets overlap.
+    #[doc(alias = "overlaps_set_set")]
+    fn overlaps(&self, s2: &IntSet) -> bool = overlaps_set_set(self.inner(), s2.inner());
+
+    /// Return a set with the precision of the values set to a number of decimal places.
+    #[doc(alias = "set_round")]
+    fn round(&self, maxdd: impl Into<i32>) -> IntSet = set_round(self.inner(), Into::<i32>::into(maxdd));
+
+    /// Return an integer set scaled to a width.
+    #[doc(alias = "intset_scale")]
+    fn scale(&self, width: impl Into<i32>) -> IntSet = intset_scale(self.inner(), Into::<i32>::into(width));
+
+    /// Return an integer set shifted by a value.
+    #[doc(alias = "intset_shift")]
+    fn shift(&self, shift: impl Into<i32>) -> IntSet = intset_shift(self.inner(), Into::<i32>::into(shift));
+
+    /// Return an integer set shifted by a value and scaled to a width.
+    #[doc(alias = "intset_shift_scale")]
+    fn shift_scale(&self, shift: impl Into<i32>, width: impl Into<i32>) -> IntSet = intset_shift_scale(self.inner(), Into::<i32>::into(shift), Into::<i32>::into(width));
+
+    /// Return the sort key of a set, the bytes whose unsigned byte order is the order of #set_cmp and whose byte equality is #set_eq.
+    #[doc(alias = "set_sortkey")]
+    fn sortkey(&self) -> Vec<u8> = set_sortkey(self.inner(), &raw mut size_out) [sized size_out];
+
+    /// Return an array of spans from the values of a set.
+    #[doc(alias = "set_spans")]
+    fn spans(&self) -> Vec<IntSpan> = set_spans(self.inner(), &raw mut count) [block count];
+
+    /// Return an array of spans from a set obtained by merging consecutive elements.
+    #[doc(alias = "set_split_each_n_spans")]
+    fn split_each_n_spans(&self, elems_per_span: impl Into<i32>) -> Vec<IntSpan> = set_split_each_n_spans(self.inner(), Into::<i32>::into(elems_per_span), &raw mut count) [block count];
+
+    /// Return an array of N spans from the values of a set.
+    #[doc(alias = "set_split_n_spans")]
+    fn split_n_spans(&self, span_count: impl Into<i32>) -> Vec<IntSpan> = set_split_n_spans(self.inner(), Into::<i32>::into(span_count), &raw mut count) [block count];
+
+    /// Return the start value of an integer set.
+    #[doc(alias = "intset_start_value")]
+    fn start_value(&self) -> i32 = intset_start_value(self.inner());
+
+    /// Convert an integer set into a float set.
+    #[doc(alias = "intset_to_floatset")]
+    fn to_floatset(&self) -> FloatSet = intset_to_floatset(self.inner());
+
+    /// Convert a set into a span.
+    #[doc(alias = "set_to_span")]
+    fn to_span(&self) -> IntSpan = set_to_span(self.inner());
+
+    /// Convert a set into a span set.
+    #[doc(alias = "set_to_spanset")]
+    fn to_spanset(&self) -> IntSpanSet = set_to_spanset(self.inner());
+
+    /// Convert a number or a timestamptz set into a temporal box.
+    #[doc(alias = "set_to_tbox")]
+    fn to_tbox(&self) -> TBox = set_to_tbox(self.inner());
+
+    /// Return in the last argument the n-th value of an integer set.
+    #[doc(alias = "intset_value_n")]
+    fn value_n(&self, n: impl Into<i32>) -> Option<i32> = intset_value_n(self.inner(), Into::<i32>::into(n), &raw mut result) [found result];
+
+    /// Return the array of values of an integer set.
+    #[doc(alias = "intset_values")]
+    fn values(&self) -> Vec<i32> = intset_values(self.inner(), &raw mut count) [array count];
+    }
+
+    /// Return true if a set contains an integer.
+    ///
+    /// Over each operand type `ops::Contains` is implemented for.
+    #[doc(alias = "contains_set_int")]
+    #[doc(alias = "contains_set_set")]
+    pub fn contains<O: ops::Contains<IntSet>>(&self, other: O) -> O::Output {
+        // SAFETY: the pointer is the receiver's own value, alive for the call.
+        unsafe { O::contains_of(self.inner(), other) }
+    }
+
+    /// Return the distance between a set and an integer.
+    ///
+    /// Over each operand type `ops::Distance` is implemented for.
+    #[doc(alias = "distance_intset_intset")]
+    #[doc(alias = "distance_intset_intspan")]
+    #[doc(alias = "distance_intset_intspanset")]
+    #[doc(alias = "distance_set_int")]
+    pub fn distance<O: ops::Distance<IntSet>>(&self, other: O) -> O::Output {
+        // SAFETY: the pointer is the receiver's own value, alive for the call.
+        unsafe { O::distance_of(self.inner(), other) }
+    }
+
+    /// Return the intersection of a set and a span.
+    ///
+    /// Over each operand type `ops::Intersection` is implemented for.
+    #[doc(alias = "intersection_set_int")]
+    #[doc(alias = "intersection_set_set")]
+    #[doc(alias = "intersection_set_span")]
+    #[doc(alias = "intersection_set_spanset")]
+    pub fn intersection<O: ops::Intersection<IntSet>>(&self, other: O) -> O::Output {
+        // SAFETY: the pointer is the receiver's own value, alive for the call.
+        unsafe { O::intersection_of(self.inner(), other) }
+    }
+
+    /// Return true if a set is to the left of an integer.
+    ///
+    /// Over each operand type `ops::Left` is implemented for.
+    #[doc(alias = "left_set_int")]
+    #[doc(alias = "left_set_set")]
+    pub fn left<O: ops::Left<IntSet>>(&self, other: O) -> O::Output {
+        // SAFETY: the pointer is the receiver's own value, alive for the call.
+        unsafe { O::left_of(self.inner(), other) }
+    }
+
+    /// Return the difference of a set and a span.
+    ///
+    /// Over each operand type `ops::Minus` is implemented for.
+    #[doc(alias = "minus_set_int")]
+    #[doc(alias = "minus_set_set")]
+    #[doc(alias = "minus_set_span")]
+    #[doc(alias = "minus_set_spanset")]
+    pub fn minus<O: ops::Minus<IntSet>>(&self, other: O) -> O::Output {
+        // SAFETY: the pointer is the receiver's own value, alive for the call.
+        unsafe { O::minus_of(self.inner(), other) }
+    }
+
+    /// Return true if a set does not extend to the right of an integer.
+    ///
+    /// Over each operand type `ops::Overleft` is implemented for.
+    #[doc(alias = "overleft_set_int")]
+    #[doc(alias = "overleft_set_set")]
+    pub fn overleft<O: ops::Overleft<IntSet>>(&self, other: O) -> O::Output {
+        // SAFETY: the pointer is the receiver's own value, alive for the call.
+        unsafe { O::overleft_of(self.inner(), other) }
+    }
+
+    /// Return true if a set does not extend to the left of an integer.
+    ///
+    /// Over each operand type `ops::Overright` is implemented for.
+    #[doc(alias = "overright_set_int")]
+    #[doc(alias = "overright_set_set")]
+    pub fn overright<O: ops::Overright<IntSet>>(&self, other: O) -> O::Output {
+        // SAFETY: the pointer is the receiver's own value, alive for the call.
+        unsafe { O::overright_of(self.inner(), other) }
+    }
+
+    /// Return true if a set is to the right of an integer.
+    ///
+    /// Over each operand type `ops::Right` is implemented for.
+    #[doc(alias = "right_set_int")]
+    #[doc(alias = "right_set_set")]
+    pub fn right<O: ops::Right<IntSet>>(&self, other: O) -> O::Output {
+        // SAFETY: the pointer is the receiver's own value, alive for the call.
+        unsafe { O::right_of(self.inner(), other) }
+    }
+
+    /// Return the union of a set and a span.
+    ///
+    /// Over each operand type `ops::Union` is implemented for.
+    #[doc(alias = "union_set_int")]
+    #[doc(alias = "union_set_set")]
+    #[doc(alias = "union_set_span")]
+    #[doc(alias = "union_set_spanset")]
+    pub fn union<O: ops::Union<IntSet>>(&self, other: O) -> O::Output {
+        // SAFETY: the pointer is the receiver's own value, alive for the call.
+        unsafe { O::union_of(self.inner(), other) }
+    }
+}
+
+impl crate::call::FromPtr for IntSet {
+    type C = meos_sys::Set;
+    fn from_ptr(ptr: *mut meos_sys::Set) -> Self {
+        Self::from_inner(ptr)
+    }
+}
+
+impl Clone for IntSet {
+    fn clone(&self) -> Self {
+        Self::from_inner(unsafe { meos_call!(meos_sys::set_copy(self.inner())) })
+    }
+}
+
+impl PartialEq for IntSet {
+    fn eq(&self, other: &Self) -> bool {
+        unsafe { meos_call!(meos_sys::set_eq(self.inner(), other.inner())) }
+    }
+}
+
+impl Eq for IntSet {}
+
+impl PartialOrd for IntSet {
+    fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
+        Some(Ord::cmp(self, other))
+    }
+}
+
+impl Ord for IntSet {
+    fn cmp(&self, other: &Self) -> std::cmp::Ordering {
+        unsafe { meos_call!(meos_sys::set_cmp(self.inner(), other.inner())) }.cmp(&0)
+    }
+}
+
+impl Hash for IntSet {
+    fn hash<H: Hasher>(&self, state: &mut H) {
+        state.write_u32(unsafe { meos_call!(meos_sys::set_hash(self.inner())) });
+    }
+}
+
+impl std::fmt::Display for IntSet {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        crate::utils::write_meos_text(f, |digits, size| unsafe {
+            meos_sys::set_out(self.inner(), digits, size)
+        })
+    }
+}
+
+impl std::fmt::Debug for IntSet {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        std::fmt::Display::fmt(self, f)
+    }
+}
